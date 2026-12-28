@@ -67,11 +67,20 @@ function getInstagramUrl() {
     return raw && /^https?:\/\//i.test(raw) ? raw : 'https://www.instagram.com/delyatyn_dmrc/';
 }
 
+const NEWS_SOURCE_LINKS = {
+    fb1: 'https://www.facebook.com/reel/1646600453389698/',
+    fb2: 'https://www.facebook.com/reel/1156121210661284/',
+    fb3: 'https://www.facebook.com/reel/2094278281326889/',
+    fb4: 'https://www.facebook.com/reel/40706014895679118/',
+    ig5: 'https://www.instagram.com/delyatyn_dmrc/reel/Df1jKi8I-Ai/',
+    ig6: 'https://www.instagram.com/delyatyn_dmrc/reel/De81e0Io4GV/'
+};
+
 const INSTAGRAM_REELS = [
-    { id: 'Df1jKi8I-Ai', cover: 'images/ig/reel_8.jpg', title: 'Підготовка за ПДР 2026', date: '17 лист. 2026' },
+    { id: 'DhXhM1KoWuT', cover: 'images/ig/christmas_dec25.jpg', title: 'Різдвяне привітання від колективу ДМРЦ', date: '25 груд. 2026' },
     { id: 'DgPIftDIClY', cover: 'images/ig/reel_5.jpg', title: 'Зустріч з Університетом Короля Данила', date: '26 лист. 2026' },
-    { id: 'DgXdDGGIZoh', cover: 'images/ig/reel_2.jpg', title: 'Набір на курси в Делятинському МРЦ', date: '30 лист. 2026' },
-    { id: 'DgVjo3PIWgr', cover: 'images/ig/reel_3.jpg', title: 'Атмосфера та події центру', date: '29 лист. 2026' }
+    { id: 'Df1jKi8I-Ai', cover: 'images/ig/reel_8.jpg', title: 'Актуальна підготовка за ПДР 2026', date: '17 лист. 2026' },
+    { id: 'De81e0Io4GV', cover: 'images/ig/masterclass.jpg', title: 'Майстер-клас для учнів 4-го класу', date: '26 жовт. 2026' }
 ];
 
 window.playInstagramReel = function(btn, reelId) {
@@ -125,20 +134,52 @@ let appState = {
     ],
     siteNews: [
         {
-            id: "sn1",
-            title: "Стартував набір на 2026-2027 навчальний рік",
-            excerpt: "Делятинський МРЦ запрошує учнів 9-11 класів на навчання за професіями: водій, кравець, оператор ПК, столяр.",
-            content: "Делятинський МРЦ розпочинає набір учнів на 2026-2027 навчальний рік. Запрошуємо випускників 9-11 класів отримати затребувану професію. Навчання проводиться за програмами: водій автотранспортних засобів (категорії В, С, С1), кравець, оператор комп'ютерного набору, столяр. Практичне навчання на сучасній базі з власним автопарком та майстернями.",
-            date: "2026-06-01",
-            imgUrl: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            id: "fb1",
+            title: "З Різдвом Христовим! Привітання від колективу ДМРЦ",
+            excerpt: "Святкове відеопривітання колективу Делятинського міжшкільного ресурсного центру з Різдвом Христовим.",
+            content: "Колектив Делятинського міжшкільного ресурсного центру щиро вітає учнів, батьків, випускників і партнерів із Різдвом Христовим! Оригінальна публікація у Facebook: https://www.facebook.com/reel/1646600453389698/",
+            date: "2026-12-25",
+            imgUrl: "images/ig/christmas_dec25.jpg"
         },
         {
-            id: "sn2",
-            title: "Перемога на обласному конкурсі «Кращий з професії»",
-            excerpt: "Наші учні посіли призові місця у обласному конкурсі професійної майстерності.",
-            content: "Учні Делятинського МРЦ взяли участь у обласному конкурсі «Кращий з професії» та здобули призові місця. Вітаємо переможців та їх наставників! Це свідчить про високий рівень підготовки та відданість наших педагогів.",
-            date: "2025-05-15",
-            imgUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            id: "fb2",
+            title: "Набір на курси — чекаємо на тебе!",
+            excerpt: "Триває набір на навчання в Делятинському МРЦ. Довідки за телефоном +380 (67) 150 86 59.",
+            content: "Запрошуємо на курси та професійну підготовку до Делятинського міжшкільного ресурсного центру. Звертайтеся за телефоном +380 (67) 150 86 59 або переглядайте допис у Facebook: https://www.facebook.com/reel/1156121210661284/",
+            date: "2026-11-30",
+            imgUrl: "images/ig/reel_2.jpg"
+        },
+        {
+            id: "fb3",
+            title: "Резиденція Святого Миколая у Делятинській громаді",
+            excerpt: "Святкові локації, ярмарок, розваги та зустріч зі Святим Миколаєм для дітей і дорослих громади.",
+            content: "У Делятинській громаді відкриває свої двері Резиденція Святого Миколая! На гостей чекають різноманітні святкові локації, казкова атмосфера, цікаві розваги, ярмарок і приємні сюрпризи. Оригінальний допис у Facebook: https://www.facebook.com/reel/2094278281326889/",
+            date: "2026-11-29",
+            imgUrl: "images/ig/reel_3.jpg"
+        },
+        {
+            id: "fb4",
+            title: "Знайомство з Університетом Короля Данила на базі ДМРЦ",
+            excerpt: "Профорієнтаційна зустріч представників УКД та Фахового коледжу зі здобувачами освіти Делятинського МРЦ.",
+            content: "На базі Делятинського міжшкільного ресурсного центру відбулася профорієнтаційна зустріч представників Університету Короля Данила та Фахового коледжу УКД зі здобувачами освіти Делятинського МРЦ та учнями Білославського ліцею імені Марійки Підгірянки. Оригінальний допис у Facebook: https://www.facebook.com/reel/40706014895679118/",
+            date: "2026-11-27",
+            imgUrl: "images/ig/reel_5.jpg"
+        },
+        {
+            id: "ig5",
+            title: "Актуальна підготовка за ПДР 2026",
+            excerpt: "Навчання водіїв у Делятинському МРЦ проходить за оновленими матеріалами та ілюстрованими посібниками ПДР 2026.",
+            content: "У Делятинському МРЦ теоретична підготовка майбутніх водіїв проводиться за актуальними посібниками «ПДР 2026 з коментарями та ілюстраціями», з використанням макетів перехресть, стендів та навчального тренажера. Дивіться в Instagram: https://www.instagram.com/delyatyn_dmrc/reel/Df1jKi8I-Ai/",
+            date: "2026-11-17",
+            imgUrl: "images/ig/reel_8.jpg"
+        },
+        {
+            id: "ig6",
+            title: "Майстер-клас для учнів 4-го класу",
+            excerpt: "Інтерактивне заняття та знайомство школярів із професіями у Делятинському МРЦ.",
+            content: "Викладачі Делятинського МРЦ провели цікавий майстер-клас для учнів 4-го класу — діти активно брали участь та знайомилися з практичними навичками. Дивіться відео в Instagram: https://www.instagram.com/delyatyn_dmrc/reel/De81e0Io4GV/",
+            date: "2026-10-26",
+            imgUrl: "images/ig/masterclass.jpg"
         }
     ],
     blocks: [
@@ -506,12 +547,15 @@ let appState = {
             data: {
                 heading: "Наш ресурсний центр у фото",
                 items: [
-                    { url: "images/ig/reel_8.jpg", alt: "Підготовка за ПДР 2026 у Делятинському МРЦ", category: "auto" },
-                    { url: "images/ig/reel_5.jpg", alt: "Зустріч з Університетом Короля Данила", category: "event" },
-                    { url: "images/ig/reel_2.jpg", alt: "Набір на курси в Делятинському МРЦ", category: "process" },
-                    { url: "images/ig/reel_3.jpg", alt: "Святкова атмосфера у Делятинському МРЦ", category: "event" },
-                    { url: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=600&h=400&fit=crop", alt: "Навчальна майстерня", category: "workshop" },
-                    { url: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&h=400&fit=crop", alt: "Практичне водіння", category: "auto" }
+                    { url: "images/ig/pdr_desk.jpg", alt: "Автоклас, тренажер водіння та макет перехрестя", category: "Автосправа" },
+                    { url: "images/ig/masterclass.jpg", alt: "Майстер-клас для учнів 4-го класу", category: "Навчання" },
+                    { url: "images/ig/reel_8.jpg", alt: "Актуальна підготовка за ПДР 2026", category: "Автосправа" },
+                    { url: "images/ig/reel_5.jpg", alt: "Зустріч з Університетом Короля Данила", category: "Події" },
+                    { url: "images/ig/christmas_dec25.jpg", alt: "Різдвяне привітання від колективу ДМРЦ", category: "Події" },
+                    { url: "images/ig/reel_3.jpg", alt: "Резиденція Святого Миколая у Делятинській громаді", category: "Події" },
+                    { url: "images/ig/reel_2.jpg", alt: "Набір на курси в Делятинському МРЦ", category: "Навчання" },
+                    { url: "images/ig/speaker_nov23.jpg", alt: "Психологічний тренінг «Чому я боюся думки інших?»", category: "Психологія" },
+                    { url: "images/ig/banner_speech.jpg", alt: "Виступ викладача Делятинського МРЦ", category: "Психологія" }
                 ]
             }
         },
@@ -728,14 +772,14 @@ function renderNewsPage() {
     const siteNewsHtml = appState.siteNews.map((item, i) => `
         <article class="reveal bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-hover transition-all duration-300 group" style="transition-delay: ${i * 0.1}s">
             <div class="relative overflow-hidden">
-                <img src="${item.imgUrl}" alt="${item.title}" class="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500 clickable-image" data-full-src="${item.imgUrl}">
+                <img src="${item.imgUrl}" alt="${escapeAttr(item.title)}" class="w-full h-56 object-cover object-top group-hover:scale-105 transition-transform duration-500 clickable-image" data-full-src="${item.imgUrl}" loading="lazy">
                 <span class="absolute top-4 left-4 bg-primary-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">${new Date(item.date).toLocaleDateString('uk-UA', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
             </div>
             <div class="p-6">
                 <h3 class="text-xl font-bold text-slate-900 mb-3 group-hover:text-primary-600 transition-colors heading-display">${item.title}</h3>
                 <p class="text-slate-600 font-medium leading-relaxed mb-4">${item.excerpt}</p>
                 <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Новина</span>
+                    ${NEWS_SOURCE_LINKS[item.id] ? `<a href="${NEWS_SOURCE_LINKS[item.id]}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-xs font-bold text-primary-600 hover:text-gold-600"><i class="ph-fill ${NEWS_SOURCE_LINKS[item.id].includes('instagram') ? 'ph-instagram-logo' : 'ph-facebook-logo'}"></i> Оригінал у ${NEWS_SOURCE_LINKS[item.id].includes('instagram') ? 'Instagram' : 'Facebook'} <i class="ph-bold ph-arrow-up-right"></i></a>` : `<span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Новина</span>`}
                     <div class="flex gap-2">
                         <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}" target="_blank" class="share-btn share-facebook" style="width:32px;height:32px;font-size:0.8rem" aria-label="Facebook"><i class="ph-fill ph-facebook-logo"></i></a>
                         <button onclick="navigator.clipboard.writeText(window.location.href);alert('Скопійовано!')" class="share-btn share-copy" style="width:32px;height:32px;font-size:0.8rem" aria-label="Копіювати"><i class="ph-bold ph-link"></i></button>
@@ -1579,7 +1623,7 @@ function renderHero(block) {
                 </div>
                 <div class="relative hidden md:block reveal" style="transition-delay: 0.2s">
                     <div class="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-indigo-900/20 border-[8px] border-white transform hover:scale-[1.02] transition-transform duration-500">
-                        <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="Навчання" class="w-full h-[550px] object-cover clickable-image" data-full-src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80">
+                        <img src="images/ig/pdr_desk.jpg" alt="Автоклас Делятинського МРЦ — викладачі, стенди ПДР та тренажер водіння" class="w-full h-[550px] object-cover object-top clickable-image" data-full-src="images/ig/pdr_desk.jpg">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/10 to-transparent"></div>
                     </div>
                     <!-- Плаваюча плашка з Glassmorphism -->
@@ -1628,18 +1672,22 @@ function renderStats(block) {
 }
 
 function renderFacebookFeed(block) {
-    const siteNewsHtml = appState.siteNews.slice(0, 3).map((item, i) => `
-        <article class="bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-hover transition-all duration-300 group cursor-pointer" onclick="navigateTo('news')">
+    const siteNewsHtml = appState.siteNews.slice(0, 4).map((item, i) => {
+        const srcUrl = NEWS_SOURCE_LINKS[item.id];
+        return `
+        <article class="bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-hover transition-all duration-300 group cursor-pointer flex flex-col" onclick="${srcUrl ? `window.open('${srcUrl}','_blank','noopener')` : `navigateTo('news')`}">
             <div class="relative overflow-hidden">
-                <img src="${item.imgUrl}" alt="${item.title}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500">
+                <img src="${item.imgUrl}" alt="${escapeAttr(item.title)}" class="w-full h-48 object-cover object-top group-hover:scale-105 transition-transform duration-500" loading="lazy">
                 <span class="absolute top-3 left-3 bg-primary-600 text-white text-xs font-bold px-3 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })}</span>
+                ${srcUrl ? `<span class="absolute top-3 right-3 bg-black/55 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><i class="ph-fill ${srcUrl.includes('instagram') ? 'ph-instagram-logo' : 'ph-facebook-logo'}"></i> ${srcUrl.includes('instagram') ? 'IG' : 'FB'}</span>` : ''}
             </div>
-            <div class="p-5">
-                <h3 class="font-bold text-slate-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">${item.title}</h3>
-                <p class="text-slate-500 text-sm font-medium line-clamp-2">${item.excerpt}</p>
+            <div class="p-5 flex-1 flex flex-col">
+                <h3 class="font-bold text-slate-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-2">${esc(item.title)}</h3>
+                <p class="text-slate-500 text-sm font-medium line-clamp-2 flex-1">${esc(item.excerpt)}</p>
+                ${srcUrl ? `<span class="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary-600">Читати оригінал <i class="ph-bold ph-arrow-up-right"></i></span>` : ''}
             </div>
-        </article>
-    `).join('');
+        </article>`;
+    }).join('');
 
     return `
     <section id="${block.id}" class="py-24 bg-gradient-to-b from-slate-50 to-white border-b border-slate-200/60 relative overflow-hidden">
@@ -5105,7 +5153,7 @@ function triggerAutoSave() {
     const dot = document.querySelector('.autosave-dot');
     if (dot) { dot.classList.add('saving'); setTimeout(() => dot.classList.remove('saving'), 1000); }
     // Зберігаємо в localStorage як резерв
-    try { localStorage.setItem('mnvk-autosave', JSON.stringify({ ...appState, stateVersion: 'mrc-2026-12' })); } catch(e) {}
+    try { localStorage.setItem('mnvk-autosave', JSON.stringify({ ...appState, stateVersion: 'mrc-2026-12-v2' })); } catch(e) {}
     // Зберігаємо в Firebase (з затримкою для економії)
     clearTimeout(window._firebaseSaveTimer);
     window._firebaseSaveTimer = setTimeout(() => saveToFirebase(), 3000);
@@ -5339,7 +5387,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             const saved = localStorage.getItem('mnvk-autosave');
             if (saved) {
                 const data = JSON.parse(saved);
-                if (data.stateVersion === 'mrc-2026-12') {
+                if (data.stateVersion === 'mrc-2026-12-v2') {
                     Object.assign(appState, data);
                 } else {
                     localStorage.removeItem('mnvk-autosave');

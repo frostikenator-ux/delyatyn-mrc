@@ -201,7 +201,9 @@ service cloud.firestore {
         isValidShortDateString(item.date) &&
         item.imgUrl is string &&
         item.imgUrl.size() <= 500 &&
-        (item.imgUrl == '' || isValidUrl(item.imgUrl));
+        (item.imgUrl == '' ||
+          isValidUrl(item.imgUrl) ||
+          (item.imgUrl.matches("^images/[A-Za-z0-9/_.-]+$") && !item.imgUrl.matches(".*\\.\\..*")));
     }
 
     function isValidFaqItem(item) {
