@@ -37,12 +37,13 @@
 - Додано посилання «Благодійники» у десктоп-меню (в один ряд без переносу), мобільне меню та футер; додано тип `'benefactors'` у `firestore.rules` і повторно задеплоєно правила у `mnvk-99dd7`.
 
 ## Залишилось (дії користувача в Firebase Console)
-1. **Активувати Email/Password у Firebase Auth:**  
-   `https://console.firebase.google.com/project/mnvk-99dd7/authentication/providers` → увімкнути **Email/Password** (без публічної самореєстрації).
+1. **Активувати Firebase Auth (Email/Password):** наразі `mnvk-99dd7` повертає `CONFIGURATION_NOT_FOUND` (Authentication ще не ініціалізовано). Відкрийте  
+   `https://console.firebase.google.com/project/mnvk-99dd7/authentication/providers` → натисніть **Get started** → увімкніть **Email/Password** (без публічної самореєстрації).
 2. **Створити обліковий запис адміністратора:**  
    `https://console.firebase.google.com/project/mnvk-99dd7/authentication/users` → *Add user* (Email + надійний пароль).
 3. **Додати авторизовані домени:**  
-   *Authentication → Settings → Authorized domains* → переконатися, що додані `localhost`, `frostikenator-ux.github.io` (і `mnvk-99dd7.web.app` при використанні Firebase Hosting).
+   *Authentication → Settings → Authorized domains* → додати `frostikenator-ux.github.io` (і `localhost`, якщо ще немає).
 4. **Посилити `isAdmin()` у `firestore.rules`:** після створення адмін-акаунта обмежити запис конкретним `request.auth.uid` або `request.auth.token.email == '<ваш-email>' && request.auth.token.email_verified == true` і повторно виконати `npx -y firebase-tools@13 deploy --only firestore:rules`.
-5. **Оновити старі тексти в хмарному документі `sites/mnvk-main`:** поточний документ у Firestore датований `2026-06-26` (у ньому лишились старі `МНВК` / `комбінат` / `2025-2026` / `photo-1523050854058` / `dQw4w9WgXcQ` / `#2563eb` / `45+`). Після створення адмін-акаунта увійдіть в адмінку й збережіть оновлені дані МРЦ.
-6. **Опціонально:** оновити контакти/Facebook/домен під МРЦ (коли будуть нові) та додати реальне відео туру у блок `video`.
+5. **Опціонально:** оновити контакти/Facebook/домен під МРЦ (коли будуть нові) та додати реальне відео туру у блок `video`.
+
+> **Виконано:** застарілий документ `sites/mnvk-main` від `2026-06-26` (МНВК, `2025-2026`, `dQw4w9WgXcQ`, `#2563eb`, `45+`, бите фото `photo-1523050854058`) **видалено** з Firestore (`firestore_mnvk_main_backup.json` збережено локально). Живий сайт на GitHub Pages (`https://frostikenator-ux.github.io/delyatyn-mrc/`) перевірено: 50/50 запитів HTTP `200`, нуль помилок сайту чи Firebase.
