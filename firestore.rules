@@ -1,0 +1,273 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Project: mnvk-99dd7 (Делятинський міжшкільний ресурсний центр / МРЦ)
+    //
+    // Collection: sites
+    // Document ID: 'mnvk-main' (single public CMS document; all other IDs denied)
+    // Note: Contains ONLY public institutional content (no user PII or accounts).
+    // Fields:
+    //   - blocks: list (required, 1..100 items) - Ordered page sections.
+    //       Each block (element [0] validated structurally due to CEL no-loop limit):
+    //         - id: string (required, 1..80 chars)
+    //         - type: string (required, enum of known CMS block types)
+    //         - title: string (required, 0..200 chars)
+    //         - visible: bool (required)
+    //         - data: map (required, <= 30 keys)
+    //   - settings: map (required, strict keys) - Public contact info & coordinates:
+    //       - address: string (required, 1..300 chars)
+    //       - phone1: string (required, 1..60 chars)
+    //       - phone2: string (optional, 0..60 chars)
+    //       - email: string (required, 3..120 chars, valid email format)
+    //       - schedule: string (required, 1..150 chars)
+    //       - mapLat: number (optional, -90..90)
+    //       - mapLng: number (optional, -180..180)
+    //       - facebook: string (optional, empty or http(s) URL <= 300 chars)
+    //       - instagram: string (optional, empty or http(s) URL <= 300 chars)
+    //   - siteNews: list (required, 0..200 items) - News items (item [0] validated):
+    //       - id: string (required, 1..80 chars)
+    //       - title: string (required, 1..250 chars)
+    //       - excerpt: string (required, 0..600 chars)
+    //       - content: string (required, 0..10000 chars)
+    //       - date: string (required, YYYY-MM-DD format)
+    //       - imgUrl: string (required, empty or http(s) URL <= 500 chars)
+    //   - faq: list (required, 0..100 items) - FAQ entries (item [0] validated):
+    //       - q: string (required, 1..300 chars)
+    //       - a: string (required, 1..3000 chars)
+    //   - testimonials: list (required, 0..100 items) - Reviews (item [0] validated):
+    //       - name: string (required, 1..120 chars)
+    //       - role: string (required, 0..120 chars)
+    //       - text: string (required, 1..2000 chars)
+    //       - avatar: string (optional, empty or http(s) URL <= 500 chars)
+    //   - colors: map (required, strict keys) - Theme palette & CSS styling:
+    //       - primary: string (required, hex color #rgb..#rrggbbaa)
+    //       - secondary: string (required, hex color #rgb..#rrggbbaa)
+    //       - accent: string (required, hex color #rgb..#rrggbbaa)
+    //       - bg: string (required, hex color #rgb..#rrggbbaa)
+    //       - text: string (optional, hex color #rgb..#rrggbbaa)
+    //       - bgGradient: string (optional, 0..300 chars)
+    //       - btnGradient: string (optional, 0..300 chars)
+    //       - headingGradient: string (optional, 0..300 chars)
+    //       - cardShadow: string (optional, 0..300 chars)
+    //   - updatedAt: timestamp (required, must equal request.time server timestamp)
+    //
+    // All other collections, documents, subcollections, and list queries are denied.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Current prototype trusts any signed-in Firebase Auth account because the
+    // admin account is not created yet. Once created, disable public sign-up in
+    // Firebase Console and tighten this check to a custom claim (e.g.
+    // request.auth.token.admin == true) or verified email / exact admin UID:
+    //   isAuthenticated() && request.auth.token.email_verified == true
+    //     && request.auth.token.email == 'admin@example.com'
+    function isAdmin() {
+      return isAuthenticated();
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidHexColor(val) {
+      return val is string &&
+        val.matches("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$");
+    }
+
+    function isValidMapString(m, key, minLen, maxLen) {
+      return (key in m) && m[key] is string &&
+        m[key].size() >= minLen && m[key].size() <= maxLen;
+    }
+
+    function isValidOptionalMapString(m, key, minLen, maxLen) {
+      return !(key in m) || (m[key] is string &&
+        m[key].size() >= minLen && m[key].size() <= maxLen);
+    }
+
+    function isValidOptionalMapUrl(m, key, maxLen) {
+      return !(key in m) || (m[key] is string &&
+        m[key].size() <= maxLen &&
+        (m[key] == '' || isValidUrl(m[key])));
+    }
+
+    function isValidOptionalMapHex(m, key) {
+      return !(key in m) || isValidHexColor(m[key]);
+    }
+
+    // Format check only (YYYY-MM-DD); does not validate calendar day bounds.
+    function isValidShortDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    }
+
+    // ===============================================================
+    // Domain Validators (used in BOTH create and update)
+    // ===============================================================
+
+    function isValidColors(colors) {
+      return colors is map &&
+        colors.keys().hasAll(['primary', 'secondary', 'accent', 'bg']) &&
+        colors.keys().hasOnly([
+          'primary', 'secondary', 'accent', 'bg', 'text',
+          'bgGradient', 'btnGradient', 'headingGradient', 'cardShadow'
+        ]) &&
+        isValidHexColor(colors.primary) &&
+        isValidHexColor(colors.secondary) &&
+        isValidHexColor(colors.accent) &&
+        isValidHexColor(colors.bg) &&
+        isValidOptionalMapHex(colors, 'text') &&
+        isValidOptionalMapString(colors, 'bgGradient', 0, 300) &&
+        isValidOptionalMapString(colors, 'btnGradient', 0, 300) &&
+        isValidOptionalMapString(colors, 'headingGradient', 0, 300) &&
+        isValidOptionalMapString(colors, 'cardShadow', 0, 300);
+    }
+
+    function isValidSettings(settings) {
+      return settings is map &&
+        settings.keys().hasAll(['address', 'phone1', 'email', 'schedule']) &&
+        settings.keys().hasOnly([
+          'address', 'phone1', 'phone2', 'email', 'schedule',
+          'mapLat', 'mapLng', 'facebook', 'instagram'
+        ]) &&
+        isValidMapString(settings, 'address', 1, 300) &&
+        isValidMapString(settings, 'phone1', 1, 60) &&
+        isValidOptionalMapString(settings, 'phone2', 0, 60) &&
+        isValidMapString(settings, 'email', 3, 120) &&
+        isValidEmail(settings.email) &&
+        isValidMapString(settings, 'schedule', 1, 150) &&
+        (!('mapLat' in settings) || (settings.mapLat is number && settings.mapLat >= -90 && settings.mapLat <= 90)) &&
+        (!('mapLng' in settings) || (settings.mapLng is number && settings.mapLng >= -180 && settings.mapLng <= 180)) &&
+        isValidOptionalMapUrl(settings, 'facebook', 300) &&
+        isValidOptionalMapUrl(settings, 'instagram', 300);
+    }
+
+    function isValidBlock(block) {
+      let allowedTypes = [
+        'hero', 'stats', 'facebook_feed', 'grid', 'article', 'team',
+        'graduates', 'list', 'faq', 'gallery', 'contact', 'testimonials',
+        'video', 'countdown'
+      ];
+      return block is map &&
+        block.keys().hasAll(['id', 'type', 'title', 'visible', 'data']) &&
+        block.keys().hasOnly(['id', 'type', 'title', 'visible', 'data']) &&
+        isValidMapString(block, 'id', 1, 80) &&
+        (block.type in allowedTypes) &&
+        isValidMapString(block, 'title', 0, 200) &&
+        block.visible is bool &&
+        block.data is map &&
+        block.data.size() <= 30;
+    }
+
+    function isValidNewsItem(item) {
+      return item is map &&
+        item.keys().hasAll(['id', 'title', 'excerpt', 'content', 'date', 'imgUrl']) &&
+        item.keys().hasOnly(['id', 'title', 'excerpt', 'content', 'date', 'imgUrl']) &&
+        isValidMapString(item, 'id', 1, 80) &&
+        isValidMapString(item, 'title', 1, 250) &&
+        isValidMapString(item, 'excerpt', 0, 600) &&
+        isValidMapString(item, 'content', 0, 10000) &&
+        isValidShortDateString(item.date) &&
+        item.imgUrl is string &&
+        item.imgUrl.size() <= 500 &&
+        (item.imgUrl == '' || isValidUrl(item.imgUrl));
+    }
+
+    function isValidFaqItem(item) {
+      return item is map &&
+        item.keys().hasAll(['q', 'a']) &&
+        item.keys().hasOnly(['q', 'a']) &&
+        isValidMapString(item, 'q', 1, 300) &&
+        isValidMapString(item, 'a', 1, 3000);
+    }
+
+    function isValidTestimonialItem(item) {
+      return item is map &&
+        item.keys().hasAll(['name', 'role', 'text']) &&
+        item.keys().hasOnly(['name', 'role', 'text', 'avatar']) &&
+        isValidMapString(item, 'name', 1, 120) &&
+        isValidMapString(item, 'role', 0, 120) &&
+        isValidMapString(item, 'text', 1, 2000) &&
+        isValidOptionalMapUrl(item, 'avatar', 500);
+    }
+
+    function isValidSiteDocument(data) {
+      let siteKeys = [
+        'blocks', 'settings', 'siteNews', 'faq',
+        'testimonials', 'colors', 'updatedAt'
+      ];
+      return hasRequiredFields(siteKeys) &&
+        hasOnlyAllowedFields(siteKeys) &&
+        isValidList(data.blocks, 100) &&
+        data.blocks.size() > 0 &&
+        isValidBlock(data.blocks[0]) &&
+        isValidSettings(data.settings) &&
+        isValidList(data.siteNews, 200) &&
+        (data.siteNews.size() == 0 || isValidNewsItem(data.siteNews[0])) &&
+        isValidList(data.faq, 100) &&
+        (data.faq.size() == 0 || isValidFaqItem(data.faq[0])) &&
+        isValidList(data.testimonials, 100) &&
+        (data.testimonials.size() == 0 || isValidTestimonialItem(data.testimonials[0])) &&
+        isValidColors(data.colors) &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /sites/{siteId} {
+      // Explicit public read ONLY for the single main CMS document.
+      // Collection listing and reads of arbitrary siteId values are denied.
+      allow get: if siteId == 'mnvk-main';
+      allow list: if false;
+
+      // Only the authenticated admin may create or update the main site document,
+      // and every write must pass full schema, type, and size validation.
+      allow create: if siteId == 'mnvk-main' &&
+        isAdmin() &&
+        isValidSiteDocument(request.resource.data);
+      allow update: if siteId == 'mnvk-main' &&
+        isAdmin() &&
+        isValidSiteDocument(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Default deny everything else (no undeclared collections or subcollections).
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

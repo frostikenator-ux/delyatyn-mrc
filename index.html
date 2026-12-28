@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Делятинський МРЦ - Офіційний сайт</title>
+    <meta name="description" content="Делятинський міжшкільний ресурсний центр. Професійна підготовка: водій, кравець, оператор ПК, столяр. Набір на навчання.">
+    <meta name="keywords" content="МРЦ, ДМРЦ, міжшкільний ресурсний центр, Делятин, професійна освіта, водій, кравець, столяр, навчання">
+    <meta property="og:title" content="Делятинський МРЦ - Офіційний сайт">
+    <meta property="og:description" content="Професійна підготовка для успішного майбутнього. Практичне навчання, досвідчені викладачі.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200&h=630&fit=crop">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://delyatynmnvk.jimdofree.com">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="quiz-data.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Playfair Display', 'serif'] },
+                    colors: {
+                        primary: {
+                            50: '#f0f4f8', 100: '#dce5ef', 200: '#b8cbe0', 400: '#2d5a8a',
+                            500: '#164576', 600: '#0d3156', 700: '#092440', 900: '#06182b'
+                        },
+                        gold: {
+                            50: '#fcf8ec', 100: '#f7ecc8', 400: '#e2c46c',
+                            500: '#d9b34d', 600: '#b89231', 700: '#8f6f20'
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px rgba(0, 0, 0, 0.05)',
+                        'hover': '0 10px 40px rgba(0, 0, 0, 0.08)',
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
+                    }
+                }
+            }
+        }
+    </script>
+
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden" id="app-root">
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor" class="custom-cursor"></div>
+
+    <!-- Particles Canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Scroll Progress Indicator -->
+    <div id="scroll-progress"></div>
+
+    <!-- Cursor Glow Effect -->
+    <div id="cursor-glow"></div>
+
+    <!-- Lightbox Gallery -->
+    <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox(event)">
+        <button class="lightbox-close" onclick="closeLightbox(event)"><i class="ph-bold ph-x"></i></button>
+        <button class="lightbox-nav lightbox-prev" onclick="navigateLightbox(event, -1)"><i class="ph-bold ph-caret-left"></i></button>
+        <button class="lightbox-nav lightbox-next" onclick="navigateLightbox(event, 1)"><i class="ph-bold ph-caret-right"></i></button>
+        <img id="lightbox-img" src="" alt="">
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+
+    <!-- Back to Top -->
+    <button id="back-to-top" class="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Нагору">
+        <i class="ph-bold ph-caret-up text-lg"></i>
+    </button>
+
+    <!-- Search Modal -->
+    <div id="search-modal" class="search-overlay" onclick="if(event.target===this)closeSearch()">
+        <div class="search-box">
+            <div class="flex items-center gap-3 px-6 py-4 border-b border-slate-100">
+                <i class="ph-bold ph-magnifying-glass text-slate-400 text-xl"></i>
+                <input id="search-input" type="text" placeholder="Пошук по сайту... (Ctrl+K)" oninput="performSearch(this.value)" autofocus>
+                <button onclick="closeSearch()" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <div id="search-results" class="search-results"></div>
+        </div>
+    </div>
+
+    <!-- Cookie Consent -->
+    <div id="cookie-banner" class="cookie-banner">
+        <p class="text-sm flex-1">Цей сайт використовує файли cookie для покращення роботи. Продовжуючи перегляд, ви погоджуєтесь з цим.</p>
+        <button onclick="acceptCookies()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-lg font-bold text-sm whitespace-nowrap transition-colors">Прийняти</button>
+    </div>
+
+    <!-- Back to Top -->
+    <button id="back-to-top" class="back-to-top" aria-label="Повернутися нагору">
+        <i class="ph-bold ph-caret-up text-lg"></i>
+    </button>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loader-overlay">
+        <div class="text-center">
+            <div class="w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden shadow-2xl border-2 border-white/30 bg-white">
+                <img src="logo.png" alt="Делятинський МРЦ" class="w-full h-full object-contain" onerror="this.parentElement.innerHTML='<div class=\'w-full h-full bg-white/10 flex items-center justify-center text-white text-3xl font-black rounded-2xl\'>Д</div>'">
+            </div>
+            <div class="loader-spinner mx-auto mb-4"></div>
+            <p class="text-white/70 font-semibold text-sm tracking-wider uppercase">Завантаження...</p>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

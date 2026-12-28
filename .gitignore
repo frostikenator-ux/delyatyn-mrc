@@ -1,0 +1,17 @@
+# System & editor junk
+.DS_Store
+~$*
+*.swp
+*.swo
+
+# Firebase local artifacts
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
+# Unrelated local documents & backups (do not publish)
+*.docx
+fixed_app_clean.html
+testi.txt
+logo_mnvk_backup.png
+firestore_mnvk_main_backup.json

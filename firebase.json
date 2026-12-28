@@ -1,0 +1,27 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true
+    }
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      ".firebaserc",
+      "firestore.rules",
+      ".git/**",
+      ".gitignore",
+      ".firebase/**",
+      "*.md",
+      "*.docx",
+      "~$*",
+      "testi.txt",
+      "fixed_app_clean.html",
+      "logo_mnvk_backup.png"
+    ]
+  }
+}
