@@ -62,6 +62,24 @@ function getFacebookEmbedUrl(height = 560) {
     return `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(pageUrl)}&tabs=timeline&width=500&height=${height}&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&appId`;
 }
 
+function getInstagramUrl() {
+    const raw = (appState.settings && appState.settings.instagram ? appState.settings.instagram : '').trim();
+    return raw && /^https?:\/\//i.test(raw) ? raw : 'https://www.instagram.com/delyatyn_dmrc/';
+}
+
+const INSTAGRAM_REELS = [
+    { id: 'Df1jKi8I-Ai', cover: 'images/ig/reel_8.jpg', title: 'Підготовка за ПДР 2026', date: '17 лист. 2026' },
+    { id: 'DgPIftDIClY', cover: 'images/ig/reel_5.jpg', title: 'Зустріч з Університетом Короля Данила', date: '26 лист. 2026' },
+    { id: 'DgXdDGGIZoh', cover: 'images/ig/reel_2.jpg', title: 'Набір на курси в Делятинському МРЦ', date: '30 лист. 2026' },
+    { id: 'DgVjo3PIWgr', cover: 'images/ig/reel_3.jpg', title: 'Атмосфера та події центру', date: '29 лист. 2026' }
+];
+
+window.playInstagramReel = function(btn, reelId) {
+    const card = btn.closest('.ig-reel-card');
+    if (!card || !/^[A-Za-z0-9_-]+$/.test(reelId)) return;
+    card.innerHTML = `<iframe src="https://www.instagram.com/reel/${reelId}/embed/" class="w-full h-full border-0 bg-white" allowfullscreen loading="lazy" title="Instagram Reel ${reelId}"></iframe>`;
+};
+
 function escapeAttr(val) {
     return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -82,6 +100,7 @@ let appState = {
         phone1: "(03475) 43218",
         phone2: "097-690-89-12",
         email: "delyatynmnvk@gmail.com",
+        instagram: "https://www.instagram.com/delyatyn_dmrc/",
         schedule: "Пн-Пт: 10:00 - 15:00",
         mapLat: 48.4625,
         mapLng: 24.6208
@@ -487,12 +506,12 @@ let appState = {
             data: {
                 heading: "Наш ресурсний центр у фото",
                 items: [
-                    { url: "https://images.unsplash.com/photo-1562774053-701939374585?w=600&h=400&fit=crop", alt: "Навчальний корпус", category: "building" },
-                    { url: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=600&h=400&fit=crop", alt: "Майстерня", category: "workshop" },
-                    { url: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=600&h=400&fit=crop", alt: "Навчальний процес", category: "process" },
-                    { url: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&h=400&fit=crop", alt: "Автопарк", category: "auto" },
-                    { url: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&h=400&fit=crop", alt: "Захід", category: "event" },
-                    { url: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=600&h=400&fit=crop", alt: "Бібліотека", category: "process" }
+                    { url: "images/ig/reel_8.jpg", alt: "Підготовка за ПДР 2026 у Делятинському МРЦ", category: "auto" },
+                    { url: "images/ig/reel_5.jpg", alt: "Зустріч з Університетом Короля Данила", category: "event" },
+                    { url: "images/ig/reel_2.jpg", alt: "Набір на курси в Делятинському МРЦ", category: "process" },
+                    { url: "images/ig/reel_3.jpg", alt: "Святкова атмосфера у Делятинському МРЦ", category: "event" },
+                    { url: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=600&h=400&fit=crop", alt: "Навчальна майстерня", category: "workshop" },
+                    { url: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=600&h=400&fit=crop", alt: "Практичне водіння", category: "auto" }
                 ]
             }
         },
@@ -1212,7 +1231,7 @@ function renderGallery(block) {
     const cats = ['all', ...new Set(block.data.items.map(i => i.category))];
     const itemsHtml = block.data.items.map((item, i) => `
         <div class="img-overlay reveal" style="transition-delay: ${i * 0.05}s" data-cat="${item.category}">
-            <img src="${item.url}" alt="${item.alt}" class="w-full h-64 object-cover cursor-pointer clickable-image" data-full-src="${item.url}">
+            <img src="${item.url}" alt="${item.alt}" class="w-full h-64 object-cover object-top cursor-pointer clickable-image" data-full-src="${item.url}">
             <div class="overlay-text">${item.alt}</div>
         </div>
     `).join('');
@@ -1231,6 +1250,45 @@ function renderGallery(block) {
             </div>
             <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 ${itemsHtml}
+            </div>
+            <!-- Живі Reels з Instagram @delyatyn_dmrc -->
+            <div class="mt-20 pt-14 border-t border-slate-200/70 reveal">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-pink-500/70 bg-white shrink-0">
+                            <img src="logo.png" alt="@delyatyn_dmrc" class="w-full h-full object-contain">
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-black text-slate-900 heading-display leading-tight">Instagram та Reels</h3>
+                            <p class="text-slate-500 text-sm font-medium">@delyatyn_dmrc • 696 читачів • 205 дописів</p>
+                        </div>
+                    </div>
+                    <a href="${escapeAttr(getInstagramUrl())}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white px-6 py-2.5 rounded-full font-bold text-sm shadow-md hover:opacity-95 transition-opacity whitespace-nowrap">
+                        <i class="ph-bold ph-instagram-logo text-lg"></i> Підписатися в Instagram
+                    </a>
+                </div>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    ${INSTAGRAM_REELS.map(r => `
+                    <div class="ig-reel-card relative aspect-[9/16] rounded-2xl overflow-hidden shadow-soft border border-slate-200/80 bg-slate-900 group">
+                        <img src="${r.cover}" alt="${escapeAttr(r.title)}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
+                        <span class="absolute top-3 left-3 inline-flex items-center gap-1 bg-black/55 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
+                            <i class="ph-fill ph-play"></i> Reel
+                        </span>
+                        <button type="button" onclick="playInstagramReel(this, '${r.id}')" class="absolute inset-0 flex items-center justify-center cursor-pointer" aria-label="Дивитися ${escapeAttr(r.title)}">
+                            <span class="w-14 h-14 rounded-full bg-white/90 text-primary-600 shadow-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                                <i class="ph-fill ph-play text-2xl ml-0.5"></i>
+                            </span>
+                        </button>
+                        <div class="absolute bottom-3 left-3 right-3 text-white pointer-events-none">
+                            <p class="font-bold text-xs sm:text-sm leading-snug line-clamp-2 mb-1">${esc(r.title)}</p>
+                            <p class="text-[11px] text-white/75">${esc(r.date)}</p>
+                        </div>
+                        <a href="https://www.instagram.com/delyatyn_dmrc/reel/${r.id}/" target="_blank" rel="noopener" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/55 hover:bg-pink-600 text-white flex items-center justify-center transition-colors" title="Відкрити в Instagram" aria-label="Відкрити в Instagram">
+                            <i class="ph-bold ph-arrow-up-right text-sm"></i>
+                        </a>
+                    </div>`).join('')}
+                </div>
             </div>
         </div>
     </section>
@@ -2303,8 +2361,11 @@ function renderFooter() {
                     <p class="text-gold-400 text-[11px] font-bold uppercase tracking-wider mb-6">Навчаємо • Розвиваємо • Створюємо можливості</p>
                     <!-- Social Icons -->
                     <div class="flex items-center gap-3">
-                        <a href="${escapeAttr(getFacebookPageUrl())}" target="_blank" rel="noopener" class="social-icon w-10 h-10 bg-slate-800 hover:bg-primary-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all">
+                        <a href="${escapeAttr(getFacebookPageUrl())}" target="_blank" rel="noopener" class="social-icon w-10 h-10 bg-slate-800 hover:bg-primary-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all" aria-label="Facebook">
                             <i class="ph-fill ph-facebook-logo text-lg"></i>
+                        </a>
+                        <a href="${escapeAttr(getInstagramUrl())}" target="_blank" rel="noopener" class="social-icon w-10 h-10 bg-slate-800 hover:bg-pink-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all" aria-label="Instagram">
+                            <i class="ph-bold ph-instagram-logo text-lg"></i>
                         </a>
                         <a href="mailto:${appState.settings.email}" class="social-icon w-10 h-10 bg-slate-800 hover:bg-primary-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all">
                             <i class="ph-fill ph-envelope-simple text-lg"></i>

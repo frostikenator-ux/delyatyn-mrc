@@ -36,6 +36,10 @@
   - інтерактивним модальним вікном **«Як допомогти Делятинському МРЦ»** (вибір напряму, згода на публічну подяку, відправлення готового листа на email, копіювання заявки для Viber/Telegram/Facebook, швидкі номери й посилання на Facebook).
 - Додано посилання «Благодійники» у десктоп-меню (в один ряд без переносу), мобільне меню та футер; додано тип `'benefactors'` у `firestore.rules` і повторно задеплоєно правила у `mnvk-99dd7`.
 
+### Етап 5 — Живі фото та Reels з Instagram (`@delyatyn_dmrc`)
+- Завантажено 4 реальні публічні обкладинки з `@delyatyn_dmrc` у `images/ig/` (всього ~132 КБ — без протухаючих посилань CDN): `reel_2.jpg`, `reel_3.jpg`, `reel_5.jpg`, `reel_8.jpg`.
+- Оновлено галерею `#gallery` (`object-top`, щоб не обрізати обличчя), додано блок **«Instagram та Reels — @delyatyn_dmrc»** із 4 картками (відкриття офіційного плеєра `/reel/<id>/embed/` по кліку без зайвого уповільнення сторінки) та іконку Instagram у футері.
+
 ## Залишилось (дії користувача в Firebase Console)
 1. **Активувати Firebase Auth (Email/Password):** наразі `mnvk-99dd7` повертає `CONFIGURATION_NOT_FOUND` (Authentication ще не ініціалізовано). Відкрийте  
    `https://console.firebase.google.com/project/mnvk-99dd7/authentication/providers` → натисніть **Get started** → увімкніть **Email/Password** (без публічної самореєстрації).
