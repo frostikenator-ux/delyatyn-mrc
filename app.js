@@ -13,6 +13,59 @@ const db = firebase.firestore();
 const auth = firebase.auth();
 
 // Глобальний стан додатку (CMS)
+const DEFAULT_BENEFACTORS_BLOCK = {
+    id: "benefactors",
+    type: "benefactors",
+    title: "Благодійники",
+    visible: true,
+    data: {
+        heading: "Благодійники та партнери",
+        subheading: "Щиро дякуємо кожному, хто допомагає розвивати практичне навчання, майстерні та можливості для молоді Делятинського МРЦ.",
+        ctaHeading: "Хочете допомогти? Натискай тут!",
+        ctaText: "Ми відкриті до прозорої співпраці з бізнесом, випускниками, волонтерами та міжнародними партнерами. Долучайтеся до розвитку сучасної професійної освіти в нашій громаді.",
+        items: [
+            {
+                name: "Місцевий бізнес та підприємці",
+                category: "Партнери громади",
+                desc: "Підтримка витратними матеріалами, інструментами та обладнанням для практичних занять і майстерень.",
+                icon: "ph-storefront"
+            },
+            {
+                name: "Випускники центру",
+                category: "Спільнота випускників",
+                desc: "Наставництво для учнів, консультації з автосправи та посильна допомога в оновленні навчальної бази.",
+                icon: "ph-graduation-cap"
+            },
+            {
+                name: "Волонтерські та громадські ініціативи",
+                category: "Громадська підтримка",
+                desc: "Спільні освітні заходи, психологічна підтримка молоді та зміцнення безпеки освітнього простору.",
+                icon: "ph-hand-heart"
+            },
+            {
+                name: "Батьки та друзі закладу",
+                category: "Щоденна турбота",
+                desc: "Участь у благоустрої, організації конкурсів професійної майстерності та розвитку умов навчання.",
+                icon: "ph-users-three"
+            }
+        ]
+    }
+};
+
+function getFacebookPageUrl() {
+    const raw = (appState.settings && appState.settings.facebook ? appState.settings.facebook : '').trim();
+    return raw && /^https?:\/\//i.test(raw) ? raw : 'https://www.facebook.com/delyatynmnvk';
+}
+
+function getFacebookEmbedUrl(height = 560) {
+    const pageUrl = getFacebookPageUrl();
+    return `https://www.facebook.com/plugins/page.php?href=${encodeURIComponent(pageUrl)}&tabs=timeline&width=500&height=${height}&small_header=false&adapt_container_width=true&hide_cover=false&show_facepile=true&appId`;
+}
+
+function escapeAttr(val) {
+    return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 let appState = {
     view: 'public',
     page: 'home',
@@ -464,6 +517,7 @@ let appState = {
             visible: true,
             data: { heading: "Віртуальний тур по ресурсному центру", videoUrl: "" }
         },
+        JSON.parse(JSON.stringify(DEFAULT_BENEFACTORS_BLOCK)),
         {
             id: "countdown",
             type: "countdown",
@@ -556,6 +610,9 @@ function renderPublicSite() {
         const block = appState.blocks.find(b => b.id === appState.page);
         if (block) html += renderArticle(block);
         else html += renderNotFound();
+    } else if (appState.page === 'benefactors') {
+        const bBlock = appState.blocks.find(b => b.id === 'benefactors') || DEFAULT_BENEFACTORS_BLOCK;
+        html += renderBenefactorsSection(bBlock, true);
     } else if (appState.page === 'quiz') {
         html += renderQuizPage();
         setTimeout(initQuizTopics, 100);
@@ -597,8 +654,12 @@ function renderPublicSite() {
             else if (block.type === 'faq') html += renderFAQ(block);
             else if (block.type === 'gallery') html += renderGallery(block);
             else if (block.type === 'testimonials') html += renderTestimonials(block);
+            else if (block.type === 'benefactors') html += renderBenefactorsSection(block, false);
             else if (block.type === 'countdown') html += renderCountdown(block);
         });
+        if (!appState.blocks.some(b => b.id === 'benefactors')) {
+            html += renderBenefactorsSection(DEFAULT_BENEFACTORS_BLOCK, false);
+        }
         // Блок тестування після FAQ
         html += renderQuizPreview();
     }
@@ -683,21 +744,46 @@ function renderNewsPage() {
             </div>
 
             <!-- Facebook Banner -->
-            <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-3xl p-6 md:p-8 mb-12 flex flex-col md:flex-row items-center gap-6 text-white reveal">
-                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center shrink-0">
+            <div class="bg-gradient-to-r from-primary-900 via-primary-600 to-blue-700 rounded-3xl p-6 md:p-8 mb-12 flex flex-col md:flex-row items-center gap-6 text-white border border-gold-500/30 reveal">
+                <div class="w-16 h-16 bg-white/15 rounded-2xl flex items-center justify-center shrink-0">
                     <i class="ph-fill ph-facebook-logo text-4xl"></i>
                 </div>
                 <div class="flex-1 text-center md:text-left">
-                    <h3 class="font-bold text-xl mb-1">Слідкуйте за нами в Facebook</h3>
-                    <p class="text-blue-100 text-sm">Отримуйте останні новини та оголошення першими</p>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-400 mb-1">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Синхронізовано з офіційною сторінкою Facebook
+                    </div>
+                    <h3 class="font-bold text-xl mb-1">Живі новини та оголошення закладу</h3>
+                    <p class="text-slate-200 text-sm">Усі свіжі публікації автоматично відображаються у стрічці нижче прямо з Facebook.</p>
                 </div>
-                <a href="https://www.facebook.com/delyatynmnvk" target="_blank" class="bg-white text-blue-600 px-6 py-3 rounded-xl font-bold hover:bg-blue-50 transition-colors whitespace-nowrap">
-                    Сторінка Facebook <i class="ph-bold ph-arrow-up-right ml-1"></i>
+                <a href="${escapeAttr(getFacebookPageUrl())}" target="_blank" rel="noopener" class="bg-white text-primary-700 px-6 py-3 rounded-xl font-bold hover:bg-gold-50 transition-colors whitespace-nowrap">
+                    Відкрити Facebook <i class="ph-bold ph-arrow-up-right ml-1"></i>
                 </a>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                ${siteNewsHtml}
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <div class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    ${siteNewsHtml}
+                </div>
+                <aside class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl shadow-soft border border-slate-100 overflow-hidden">
+                        <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                            <span class="font-bold text-slate-900 flex items-center gap-2"><i class="ph-fill ph-facebook-logo text-blue-600 text-xl"></i> Стрічка Facebook</span>
+                            <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">Наживо</span>
+                        </div>
+                        <iframe
+                            src="${escapeAttr(getFacebookEmbedUrl(620))}"
+                            width="100%"
+                            height="620"
+                            style="border:none;overflow:hidden;display:block;"
+                            scrolling="no"
+                            frameborder="0"
+                            allowfullscreen="true"
+                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                            loading="lazy"
+                            title="Стрічка новин Facebook Делятинського МРЦ">
+                        </iframe>
+                    </div>
+                </aside>
             </div>
         </div>
     </section>
@@ -1278,8 +1364,9 @@ function renderHeader() {
                 
                 <!-- Десктопне меню -->
                 <nav class="hidden md:flex space-x-1 lg:space-x-4 items-center text-sm lg:text-base">
-                    <a href="#home" onclick="navigateTo('home');closeMobileMenu()" class="text-slate-600 hover:text-primary-600 font-semibold px-3 py-2 transition-colors link-underline">Головна</a>
-                    <a href="#news" onclick="navigateTo('news')" class="text-slate-600 hover:text-primary-600 font-semibold px-3 py-2 transition-colors link-underline">Новини</a>
+                    <a href="#home" onclick="navigateTo('home');closeMobileMenu()" class="text-slate-600 hover:text-primary-600 font-semibold px-2.5 py-2 transition-colors link-underline whitespace-nowrap">Головна</a>
+                    <a href="#news" onclick="navigateTo('news')" class="text-slate-600 hover:text-primary-600 font-semibold px-2.5 py-2 transition-colors link-underline whitespace-nowrap">Новини</a>
+                    <a href="#benefactors" onclick="navigateTo('benefactors')" class="text-gold-700 hover:text-primary-600 font-bold px-2.5 py-2 transition-colors link-underline whitespace-nowrap">Благодійники</a>
                     
                     <!-- Випадаюче меню: Про нас -->
                     <div class="relative group">
@@ -1348,6 +1435,7 @@ function renderHeader() {
             <div class="px-4 pt-2 pb-6 flex flex-col space-y-2">
                 <a href="#home" onclick="navigateTo('home');closeMobileMenu()" class="mobile-menu-item block px-3 py-3 text-base font-semibold text-slate-700 hover:text-primary-600 hover:bg-primary-50 rounded-lg">Головна</a>
                 <a href="#news" onclick="navigateTo('news');closeMobileMenu()" class="mobile-menu-item block px-3 py-3 text-base font-semibold text-slate-700 hover:text-primary-600 hover:bg-primary-50 rounded-lg">Новини</a>
+                <a href="#benefactors" onclick="navigateTo('benefactors');closeMobileMenu()" class="mobile-menu-item block px-3 py-3 text-base font-bold text-gold-700 bg-gold-50/70 hover:bg-gold-100 rounded-lg flex items-center gap-2"><i class="ph-fill ph-hand-heart text-gold-600"></i> Благодійники / Допомогти</a>
                 
                 <!-- Мобільний акордеон: Про нас -->
                 <details class="group">
@@ -1507,9 +1595,9 @@ function renderFacebookFeed(block) {
                 <p class="text-slate-500 text-lg font-medium">Останні події, новини та оголошення ресурсного центру</p>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12 items-start">
                 <!-- Сайтові новини -->
-                <div class="lg:col-span-2 reveal">
+                <div class="lg:col-span-7 reveal">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="font-bold text-slate-900 text-lg">Останні новини</h3>
                         <button onclick="navigateTo('news')" class="text-primary-600 hover:text-primary-700 font-bold text-sm flex items-center gap-1 transition-colors">
@@ -1522,30 +1610,37 @@ function renderFacebookFeed(block) {
                 </div>
 
                 <!-- Facebook -->
-                <div class="reveal" style="transition-delay: 0.2s">
-                    <div class="flex items-center gap-2 mb-6">
-                        <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white">
-                            <i class="ph-fill ph-facebook-logo text-xl"></i>
+                <div class="lg:col-span-5 reveal" style="transition-delay: 0.2s">
+                    <div class="flex items-center justify-between gap-2 mb-6">
+                        <div class="flex items-center gap-2">
+                            <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white">
+                                <i class="ph-fill ph-facebook-logo text-xl"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-900 text-lg leading-tight">Facebook</h3>
+                                <p class="text-slate-400 text-xs">Жива стрічка ресурсного центру</p>
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="font-bold text-slate-900 text-lg">Facebook</h3>
-                            <p class="text-slate-400 text-xs">Сторінка ресурсного центру</p>
-                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Синхронізовано
+                        </span>
                     </div>
                     <div class="bg-white rounded-2xl shadow-soft border border-slate-100 overflow-hidden">
-                        <iframe 
-                            src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fdelyatynmnvk%2F&tabs=timeline&width=400&height=500&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=true&appId" 
-                            width="100%" 
-                            height="500" 
-                            style="border:none;overflow:hidden;border-radius:1rem;" 
-                            scrolling="no" 
-                            frameborder="0" 
-                            allowfullscreen="true" 
-                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share">
+                        <iframe
+                            src="${escapeAttr(getFacebookEmbedUrl(560))}"
+                            width="100%"
+                            height="560"
+                            style="border:none;overflow:hidden;display:block;border-radius:1rem;"
+                            scrolling="no"
+                            frameborder="0"
+                            allowfullscreen="true"
+                            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                            loading="lazy"
+                            title="Стрічка новин Facebook Делятинського МРЦ">
                         </iframe>
                     </div>
-                    <a href="https://www.facebook.com/delyatynmnvk" target="_blank" class="mt-4 flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold transition-colors">
-                        <i class="ph-fill ph-facebook-logo"></i> Слідкувати
+                    <a href="${escapeAttr(getFacebookPageUrl())}" target="_blank" rel="noopener" class="mt-4 flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white py-3 rounded-xl font-bold transition-colors border border-gold-500/30">
+                        <i class="ph-fill ph-facebook-logo text-lg"></i> Усі дописи на Facebook
                     </a>
                 </div>
             </div>
@@ -1979,6 +2074,216 @@ function renderList(block) {
     `;
 }
 
+
+function renderBenefactorsSection(block, isFullPage = false) {
+    const d = (block && block.data) || DEFAULT_BENEFACTORS_BLOCK.data;
+    const items = Array.isArray(d.items) ? d.items : DEFAULT_BENEFACTORS_BLOCK.data.items;
+    const cardsHtml = items.map((item, i) => `
+        <div class="bg-white rounded-2xl p-6 shadow-soft border border-slate-100 hover:border-gold-500/50 hover:shadow-hover transition-all duration-300 group reveal" style="transition-delay: ${i * 0.08}s">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-primary-50 border border-gold-500/30 text-primary-600 group-hover:bg-primary-600 group-hover:text-gold-400 flex items-center justify-center shrink-0 transition-colors">
+                    <i class="ph-duotone ${escapeAttr(item.icon || 'ph-handshake')} text-2xl"></i>
+                </div>
+                <div>
+                    ${item.category ? `<span class="inline-block text-[11px] font-bold uppercase tracking-wider text-gold-600 mb-1">${esc(item.category)}</span>` : ''}
+                    <h3 class="font-bold text-slate-900 text-lg leading-snug mb-2">${esc(item.name)}</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">${esc(item.desc)}</p>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    const benefits = [
+        { icon: 'ph-megaphone', title: 'Медійне охоплення', text: 'Публічна подяка на офіційному сайті, у Facebook-сторінці закладу та матеріалах громади — з логотипом і посиланням за вашою згодою.' },
+        { icon: 'ph-file-text', title: 'Документальний супровід', text: 'Офіційний лист-подяка, договір благодійної допомоги, акт приймання-передачі та оприбуткування майна на баланс закладу.' },
+        { icon: 'ph-chart-pie-slice', title: 'Прозора звітність', text: 'Відкритий фото- та відеозвіт про отримання і фактичне використання кожної одиниці допомоги чи внеску.' },
+        { icon: 'ph-target', title: 'Цільове спрямування', text: 'Ви самі обираєте напрям підтримки: автосправа й ПДР, швейна або столярна майстерня, комп’ютерний клас чи безпека простору.' },
+        { icon: 'ph-users', title: 'Живе знайомство з результатом', text: 'Запрошення на відкриті заняття, конкурс «Кращий з професії» та вручення свідоцтв — щоб на власні очі бачити користь.' },
+        { icon: 'ph-medal', title: 'Іменне визнання', text: 'Розміщення у розділі «Благодійники» на сайті та на стенді партнерів у закладі (або повна анонімність за вашим бажанням).' }
+    ];
+
+    const benefitsHtml = benefits.map(b => `
+        <div class="bg-white/5 border border-white/10 hover:border-gold-400/50 rounded-2xl p-5 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-400/30 text-gold-400 flex items-center justify-center mb-3">
+                <i class="ph-duotone ${b.icon} text-xl"></i>
+            </div>
+            <h4 class="text-white font-bold mb-1.5">${b.title}</h4>
+            <p class="text-slate-300 text-sm leading-relaxed">${b.text}</p>
+        </div>
+    `).join('');
+
+    return `
+    <section id="benefactors" class="${isFullPage ? 'pt-32 pb-24 min-h-screen' : 'py-24'} bg-gradient-to-b from-white via-slate-50/70 to-white border-b border-slate-200/60 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            ${isFullPage ? `
+            <button onclick="navigateTo('home');closeMobileMenu()" class="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 font-semibold mb-6 transition-colors">
+                <i class="ph-bold ph-arrow-left"></i> Назад на головну
+            </button>
+            <nav class="breadcrumb mb-6" aria-label="Хлібні крихти">
+                <a href="#home" onclick="navigateTo('home');closeMobileMenu()">Головна</a>
+                <span class="breadcrumb-sep">/</span>
+                <span class="text-slate-500">Благодійники</span>
+            </nav>` : ''}
+
+            <div class="text-center max-w-3xl mx-auto mb-12 reveal">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-50 border border-gold-500/40 text-gold-700 font-bold text-sm mb-5">
+                    <i class="ph-fill ph-hand-heart text-lg text-gold-600"></i> Вдячність і партнерство
+                </div>
+                <${isFullPage ? 'h1' : 'h2'} class="text-3xl md:text-5xl font-black text-primary-600 mb-4 heading-display">${esc(d.heading || 'Благодійники та партнери')}</${isFullPage ? 'h1' : 'h2'}>
+                <p class="text-slate-600 text-lg font-medium">${esc(d.subheading || '')}</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                ${cardsHtml}
+            </div>
+            <p class="text-center text-xs text-slate-400 mb-14">Іменні картки конкретних благодійників, логотипи партнерів та посилання на фотозвіти можна додавати й оновлювати через панель адміністратора.</p>
+
+            <!-- CTA: Хочете допомогти? -->
+            <div class="rounded-3xl bg-gradient-to-br from-primary-900 via-primary-600 to-primary-700 border-2 border-gold-500/50 p-6 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden reveal">
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-gold-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 mb-10">
+                        <div class="max-w-2xl">
+                            <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-400 text-xs font-bold uppercase tracking-wider mb-4">
+                                <i class="ph-fill ph-sparkle"></i> Відкрите партнерство
+                            </span>
+                            <h3 class="text-2xl sm:text-4xl font-black text-white heading-display mb-3">${esc(d.ctaHeading || 'Хочете допомогти? Натискай тут!')}</h3>
+                            <p class="text-slate-200 text-base sm:text-lg leading-relaxed">${esc(d.ctaText || '')}</p>
+                        </div>
+                        <div class="shrink-0">
+                            <button type="button" onclick="openHelpModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-500 text-primary-900 px-8 py-4 rounded-full font-black text-base sm:text-lg shadow-xl shadow-black/25 hover:-translate-y-0.5 transition-all cursor-pointer">
+                                <i class="ph-fill ph-hand-heart text-xl"></i>
+                                Допомогти зараз
+                                <i class="ph-bold ph-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="border-t border-white/15 pt-8">
+                        <p class="text-gold-400 font-bold uppercase tracking-wider text-xs mb-5">Що ви отримуєте від нас:</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${benefitsHtml}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    `;
+}
+
+window.openHelpModal = function() {
+    document.getElementById('help-partner-modal')?.remove();
+    const fbUrl = getFacebookPageUrl();
+    const directions = ['Автосправа / ПДР', 'Швейна майстерня', 'Столярна майстерня', 'Комп’ютерний клас', 'Безпека та укриття', 'Інша допомога'];
+    const modal = document.createElement('div');
+    modal.id = 'help-partner-modal';
+    modal.className = 'fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4';
+    modal.onclick = function(e) { if (e.target === modal) modal.remove(); };
+    modal.innerHTML = `
+        <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-8 relative">
+            <button type="button" onclick="document.getElementById('help-partner-modal')?.remove()" class="absolute top-4 right-4 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100" aria-label="Закрити"><i class="ph-bold ph-x text-xl"></i></button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-primary-600 text-gold-400 flex items-center justify-center shrink-0 border border-gold-500/40">
+                    <i class="ph-fill ph-hand-heart text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-black text-primary-600 heading-display">Як допомогти Делятинському МРЦ</h3>
+                    <p class="text-slate-500 text-sm">Медійне охоплення • Документальний супровід • Прозора звітність</p>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Оберіть напрям підтримки</p>
+                <div class="flex flex-wrap gap-2" id="help-directions">
+                    ${directions.map((dir, i) => `
+                        <button type="button" data-dir="${escapeAttr(dir)}" onclick="this.classList.toggle('bg-primary-600');this.classList.toggle('text-white');this.classList.toggle('border-primary-600');this.classList.toggle('bg-slate-50');this.classList.toggle('text-slate-700');" class="help-dir-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${i === 0 ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-primary-400'}">${esc(dir)}</button>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="space-y-3 mb-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="help-name" type="text" class="form-input text-sm" placeholder="Ім'я або назва організації">
+                    <input id="help-contact" type="text" class="form-input text-sm" placeholder="Телефон або email для зв'язку">
+                </div>
+                <textarea id="help-message" class="form-input text-sm" rows="3" placeholder="Коротко опишіть, чим бажаєте допомогти або яке партнерство вас цікавить..."></textarea>
+                <label class="flex items-start gap-2.5 text-sm text-slate-600 cursor-pointer">
+                    <input id="help-publicity" type="checkbox" checked class="mt-1 accent-primary-600">
+                    <span>Погоджуюсь на публічну подяку, медійне охоплення (сайт / Facebook) та згадку у звітності.</span>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                <button type="button" onclick="submitHelpRequest()" class="bg-primary-600 hover:bg-primary-700 text-white py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors">
+                    <i class="ph-bold ph-envelope-simple"></i> Надіслати на email
+                </button>
+                <button type="button" onclick="copyHelpRequest()" class="bg-gold-50 hover:bg-gold-100 text-primary-700 border border-gold-500/50 py-3 px-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors">
+                    <i class="ph-bold ph-copy"></i> Скопіювати заявку
+                </button>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+                <div class="flex flex-wrap gap-4">
+                    <a href="tel:${escapeAttr(appState.settings.phone1)}" class="inline-flex items-center gap-1.5 font-bold text-primary-600 hover:text-gold-600"><i class="ph-fill ph-phone"></i> ${esc(appState.settings.phone1)}</a>
+                    <a href="tel:${escapeAttr(appState.settings.phone2)}" class="inline-flex items-center gap-1.5 font-bold text-primary-600 hover:text-gold-600"><i class="ph-fill ph-device-mobile"></i> ${esc(appState.settings.phone2)}</a>
+                </div>
+                <a href="${escapeAttr(fbUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-bold text-blue-600 hover:text-blue-700"><i class="ph-fill ph-facebook-logo text-lg"></i> Написати у Facebook</a>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+};
+
+function buildHelpRequestText() {
+    const name = (document.getElementById('help-name')?.value || '').trim() || 'Не вказано';
+    const contact = (document.getElementById('help-contact')?.value || '').trim() || 'Не вказано';
+    const message = (document.getElementById('help-message')?.value || '').trim() || 'Хочу обговорити можливу допомогу закладу.';
+    const publicity = document.getElementById('help-publicity')?.checked ? 'Так (згода на публічну подяку / медійне охоплення)' : 'Ні (бажано анонімно)';
+    const dirs = Array.from(document.querySelectorAll('.help-dir-btn.bg-primary-600')).map(b => b.dataset.dir);
+    return [
+        'Заявка на благодійну допомогу — Делятинський МРЦ',
+        `Благодійник / організація: ${name}`,
+        `Контакт: ${contact}`,
+        `Напрямки: ${dirs.length ? dirs.join(', ') : 'Не обрано'}`,
+        `Медійне охоплення: ${publicity}`,
+        `Опис допомоги: ${message}`
+    ].join('\n');
+}
+
+window.submitHelpRequest = function() {
+    const email = appState.settings.email || 'delyatynmnvk@gmail.com';
+    const subject = encodeURIComponent('Благодійна допомога для Делятинського МРЦ');
+    const body = encodeURIComponent(buildHelpRequestText());
+    window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    showToast('Відкрито поштовий клієнт із готовим листом', 'success');
+};
+
+window.copyHelpRequest = async function() {
+    const text = buildHelpRequestText();
+    try {
+        await navigator.clipboard.writeText(text);
+        showToast('Текст заявки скопійовано — можна вставити у Viber/Facebook', 'success');
+    } catch (e) {
+        prompt('Скопіюйте текст заявки:', text);
+    }
+};
+
+window.addBenefactorItem = function(blockIndex) {
+    const b = appState.blocks[blockIndex];
+    if (!b) return;
+    if (!Array.isArray(b.data.items)) b.data.items = [];
+    b.data.items.push({ name: 'Новий партнер / благодійник', category: 'Партнер', desc: 'Опис підтримки або внеску', icon: 'ph-handshake' });
+    openBlockEditor(blockIndex);
+};
+
+window.removeBenefactorItem = function(blockIndex, itemIndex) {
+    const b = appState.blocks[blockIndex];
+    if (!b || !Array.isArray(b.data.items)) return;
+    b.data.items.splice(itemIndex, 1);
+    openBlockEditor(blockIndex);
+};
+
 function renderFooter() {
     return `
     <footer id="footer" class="bg-slate-900 text-slate-300 pt-20 pb-10 border-t-4 border-primary-600 relative overflow-hidden">
@@ -1998,7 +2303,7 @@ function renderFooter() {
                     <p class="text-gold-400 text-[11px] font-bold uppercase tracking-wider mb-6">Навчаємо • Розвиваємо • Створюємо можливості</p>
                     <!-- Social Icons -->
                     <div class="flex items-center gap-3">
-                        <a href="https://www.facebook.com/delyatynmnvk" target="_blank" rel="noopener" class="social-icon w-10 h-10 bg-slate-800 hover:bg-primary-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all">
+                        <a href="${escapeAttr(getFacebookPageUrl())}" target="_blank" rel="noopener" class="social-icon w-10 h-10 bg-slate-800 hover:bg-primary-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all">
                             <i class="ph-fill ph-facebook-logo text-lg"></i>
                         </a>
                         <a href="mailto:${appState.settings.email}" class="social-icon w-10 h-10 bg-slate-800 hover:bg-primary-600 rounded-xl flex items-center justify-center text-slate-400 hover:text-white transition-all">
@@ -2021,7 +2326,7 @@ function renderFooter() {
             </div>
             <div class="pt-8 pr-16 md:pr-20 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4 text-sm font-medium text-slate-400">
                 <p>&copy; 2026 Делятинський МРЦ. Всі права захищені.</p>
-                <button data-action="open-admin" class="hover:text-white transition-colors flex items-center gap-2"><i class="ph-bold ph-gear"></i> Вхід для адміністратора</button>
+                <div class="flex flex-wrap items-center gap-5"><a href="#benefactors" onclick="navigateTo('benefactors')" class="text-gold-400 hover:text-gold-100 transition-colors flex items-center gap-1.5 font-bold"><i class="ph-fill ph-hand-heart"></i> Благодійники / Допомогти</a><button data-action="open-admin" class="hover:text-white transition-colors flex items-center gap-2"><i class="ph-bold ph-gear"></i> Вхід для адміністратора</button></div>
             </div>
         </div>
     </footer>
@@ -2033,7 +2338,7 @@ function renderFooter() {
 // ==========================================
 function renderAdminPanel() {
     let blocksHtml = appState.blocks.map((block, index) => {
-        const typeIcons = { hero: 'ph-star', stats: 'ph-chart-bar', facebook_feed: 'ph-facebook-logo', grid: 'ph-grid-four', article: 'ph-article', team: 'ph-users', graduates: 'ph-graduation-cap', list: 'ph-list-bullets', faq: 'ph-question', gallery: 'ph-images', contact: 'ph-envelope', testimonials: 'ph-chat-circle-text', video: 'ph-video-camera', countdown: 'ph-timer' };
+        const typeIcons = { hero: 'ph-star', stats: 'ph-chart-bar', facebook_feed: 'ph-facebook-logo', grid: 'ph-grid-four', article: 'ph-article', team: 'ph-users', graduates: 'ph-graduation-cap', list: 'ph-list-bullets', faq: 'ph-question', gallery: 'ph-images', contact: 'ph-envelope', testimonials: 'ph-chat-circle-text', video: 'ph-video-camera', countdown: 'ph-timer', benefactors: 'ph-hand-heart' };
         const icon = typeIcons[block.type] || 'ph-squares-four';
         return `
         <div class="admin-block-item bg-white border border-slate-200 rounded-xl p-4 mb-3 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 transition-all hover:border-primary-300 hover:shadow-md">
@@ -3283,6 +3588,29 @@ window.openBlockEditor = function(index) {
         </div>`;
     }
 
+    // Благодійники
+    if (block.type === 'benefactors') {
+        const bItems = Array.isArray(d.items) ? d.items : [];
+        fields += `<div class="border-t border-slate-100 pt-4 mt-2">
+            <div class="flex items-center justify-between mb-3">
+                <p class="text-xs font-bold text-slate-400 uppercase">Благодійники та партнери (${bItems.length})</p>
+                <button type="button" onclick="addBenefactorItem(${index})" class="text-xs font-bold text-primary-600 hover:text-primary-700 flex items-center gap-1"><i class="ph-bold ph-plus"></i> Додати</button>
+            </div>
+            ${bItems.map((item, i) => `
+            <div class="p-3 bg-slate-50 rounded-lg mb-2 space-y-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input data-benefactor-idx="${i}" data-benefactor-key="name" value="${esc(item.name)}" class="border border-slate-200 rounded px-2 py-1 text-sm font-bold benefactor-field modal-field" placeholder="Назва / ім'я">
+                    <input data-benefactor-idx="${i}" data-benefactor-key="category" value="${esc(item.category)}" class="border border-slate-200 rounded px-2 py-1 text-sm benefactor-field modal-field" placeholder="Категорія">
+                </div>
+                <textarea data-benefactor-idx="${i}" data-benefactor-key="desc" class="w-full border border-slate-200 rounded px-2 py-1 text-sm h-16 benefactor-field modal-field" placeholder="Опис допомоги">${esc(item.desc)}</textarea>
+                <div class="flex items-center justify-between gap-2">
+                    <input data-benefactor-idx="${i}" data-benefactor-key="icon" value="${esc(item.icon || 'ph-handshake')}" class="border border-slate-200 rounded px-2 py-1 text-xs benefactor-field modal-field" placeholder="ph-handshake">
+                    <button type="button" onclick="removeBenefactorItem(${index},${i})" class="text-xs text-red-500 hover:text-red-700 font-bold"><i class="ph-bold ph-trash"></i> Видалити</button>
+                </div>
+            </div>`).join('')}
+        </div>`;
+    }
+
     // Контактна форма
     if (block.type === 'contact') {
         fields += `<div class="border-t border-slate-100 pt-4 mt-2">
@@ -3382,7 +3710,8 @@ const seoData = {
     'mental-health': { title: 'Ментальне здоров\'я - Делятинський МРЦ', desc: 'Програма ментального здоров\'я' },
     'auto-courses': { title: 'Курси з автосправи - Делятинський МРЦ', desc: 'Навчання водіння' },
     'career-guidance': { title: 'Профорієнтація - Делятинський МРЦ', desc: 'Профорієнтаційна робота' },
-    contests: { title: 'Конкурси - Делятинський МРЦ', desc: 'Конкурс «Кращий з професії»' }
+    contests: { title: 'Конкурси - Делятинський МРЦ', desc: 'Конкурс «Кращий з професії»' },
+    benefactors: { title: 'Благодійники та партнери - Делятинський МРЦ', desc: 'Благодійники, прозора звітність, медійне охоплення та документальний супровід допомоги Делятинському МРЦ.' }
 };
 
 function updateSEO(page) {
@@ -4555,6 +4884,17 @@ window.saveBlockEdit = function(index) {
             const idx = parseInt(el.dataset.idx);
             if (!isNaN(idx) && d.items[idx] !== undefined) {
                 d.items[idx] = el.value;
+            }
+        });
+    }
+
+    // Благодійники зберігання
+    if (block.type === 'benefactors') {
+        document.querySelectorAll('[data-benefactor-idx]').forEach(el => {
+            const idx = parseInt(el.dataset.benefactorIdx);
+            const key = el.dataset.benefactorKey;
+            if (Array.isArray(block.data.items) && block.data.items[idx] && key) {
+                block.data.items[idx][key] = el.value;
             }
         });
     }

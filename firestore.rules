@@ -177,7 +177,7 @@ service cloud.firestore {
       let allowedTypes = [
         'hero', 'stats', 'facebook_feed', 'grid', 'article', 'team',
         'graduates', 'list', 'faq', 'gallery', 'contact', 'testimonials',
-        'video', 'countdown'
+        'video', 'countdown', 'benefactors'
       ];
       return block is map &&
         block.keys().hasAll(['id', 'type', 'title', 'visible', 'data']) &&
