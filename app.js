@@ -4047,7 +4047,7 @@ function renderAdminPanel() {
                     <h3 class="font-bold text-slate-800 mb-4">Google Preview</h3>
                     <div class="seo-preview">
                         <div class="seo-title" id="seo-preview-title">Делятинський МРЦ - Офіційний сайт</div>
-                        <div class="seo-url">dmrc-4bi.pages.dev</div>
+                        <div class="seo-url">delyatynmrc.org</div>
                         <div class="seo-desc" id="seo-preview-desc">Делятинський міжшкільний ресурсний центр. Професійна підготовка...</div>
                     </div>
                 </div>
@@ -5147,7 +5147,7 @@ function updateSEO(page) {
         }
     }
     if (!data) data = seoData.home;
-    const baseUrl = 'https://dmrc-4bi.pages.dev/';
+    const baseUrl = 'https://delyatynmrc.org/';
     const pageUrl = (!page || page === 'home') ? baseUrl : `${baseUrl}#${page}`;
     document.title = data.title;
     const setMeta = (sel, val) => { const el = document.querySelector(sel); if (el) el.setAttribute('content', val); };
