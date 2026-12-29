@@ -582,7 +582,8 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
     document.getElementById('media-editor-modal')?.remove();
     const modal = document.createElement('div');
     modal.id = 'media-editor-modal';
-    modal.className = 'fixed inset-0 z-[120] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4';
+    modal.className = 'fixed inset-0 z-[100000] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4';
+    modal.style.zIndex = '100000';
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
     modal.innerHTML = `
         <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
@@ -818,6 +819,7 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
         modal.remove();
         triggerAutoSave();
         if (document.getElementById('media-manager-root')) renderMediaManager();
+        if (slotKey.startsWith('prof:') && document.getElementById('prof-editor-scroll')) openProfessionsEditor();
         showToast('Скинуто до стандартного центрування', 'success');
     });
 
@@ -842,6 +844,7 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
         modal.remove();
         triggerAutoSave();
         if (document.getElementById('media-manager-root')) renderMediaManager();
+        if (slotKey.startsWith('prof:') && document.getElementById('prof-editor-scroll')) openProfessionsEditor();
         // If opened from block editor, keep input synced
         if (slotKey.startsWith('block:')) {
             const inp = document.getElementById('edit-imgUrl');
@@ -6000,12 +6003,17 @@ window.openBlockEditor = function(index) {
 
     // Професії (grid)
     if (block.type === 'grid' && d.items) {
+        fields += `<div class="mb-3 p-3 rounded-xl bg-primary-50 border border-primary-100 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-primary-700">Фотографії, деталі навчання та кадрування професій:</span>
+            <button type="button" onclick="saveBlockEdit(${index});openProfessionsEditor()" class="px-3 py-1.5 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center gap-1"><i class="ph-bold ph-images"></i> Фото та деталі</button>
+        </div>`;
         fields += itemsEditor(index, d.items, 'grid', (item, i) => `
             <div class="p-3 bg-slate-50 rounded-lg mb-2 space-y-2">
                 <div class="grid grid-cols-2 gap-2">
                     <input data-idx="${i}" data-key="title" value="${esc(item.title)}" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="Назва">
                     <select data-idx="${i}" data-key="color" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field">
                         <option value="blue" ${item.color==='blue'?'selected':''}>Синій</option>
+                        <option value="green" ${item.color==='green'?'selected':''}>Зелений</option>
                         <option value="rose" ${item.color==='rose'?'selected':''}>Рожевий</option>
                         <option value="purple" ${item.color==='purple'?'selected':''}>Фіолетовий</option>
                         <option value="amber" ${item.color==='amber'?'selected':''}>Жовтий</option>
@@ -6569,15 +6577,34 @@ window.saveHeroEditor = function() {
 };
 
 // === PROFESSION EDITOR ===
+function syncProfEditorFields() {
+    const block = appState.blocks.find(b => b.type === 'grid');
+    if (!block) return;
+    document.querySelectorAll('[data-prof-field]').forEach(el => {
+        const [i, key] = el.dataset.profField.split('-');
+        if (block.data.items[i]) block.data.items[i][key] = el.value;
+    });
+    document.querySelectorAll('[data-prof-detail]').forEach(el => {
+        const [i, key] = el.dataset.profDetail.split('-');
+        if (block.data.items[i]) {
+            if (!block.data.items[i].detail) block.data.items[i].detail = {};
+            block.data.items[i].detail[key] = el.value;
+        }
+    });
+}
+
 window.openProfessionsEditor = function() {
     const block = appState.blocks.find(b => b.type === 'grid');
     if (!block) return showToast('Блок професій не знайдено', 'error');
-    
+
+    const prevScroll = document.getElementById('prof-editor-scroll')?.scrollTop || 0;
+    document.getElementById('full-editor-modal')?.remove();
+
     let content = `
         <div class="space-y-4">
             <div class="flex items-center justify-between mb-4">
                 <h4 class="font-bold text-slate-800">Професії (${block.data.items.length})</h4>
-                <button onclick="addNewProfession()" class="text-sm font-bold text-primary-600 hover:text-primary-700 flex items-center gap-1 bg-primary-50 px-3 py-1.5 rounded-lg"><i class="ph-bold ph-plus"></i> Додати</button>
+                <button type="button" onclick="syncProfEditorFields();addNewProfession()" class="text-sm font-bold text-primary-600 hover:text-primary-700 flex items-center gap-1 bg-primary-50 px-3 py-1.5 rounded-lg"><i class="ph-bold ph-plus"></i> Додати</button>
             </div>
             ${block.data.items.map((prof, i) => `
                 <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 mb-4">
@@ -6587,12 +6614,13 @@ window.openProfessionsEditor = function() {
                             <input data-prof-field="${i}-title" value="${esc(prof.title)}" class="font-bold text-sm border border-slate-200 rounded px-2 py-1 w-64 modal-field" placeholder="Назва">
                             <select data-prof-field="${i}-color" class="border border-slate-200 rounded px-2 py-1 text-xs modal-field">
                                 <option value="blue" ${prof.color==='blue'?'selected':''}>Синій</option>
+                                <option value="green" ${prof.color==='green'?'selected':''}>Зелений</option>
                                 <option value="rose" ${prof.color==='rose'?'selected':''}>Рожевий</option>
                                 <option value="purple" ${prof.color==='purple'?'selected':''}>Фіолетовий</option>
                                 <option value="amber" ${prof.color==='amber'?'selected':''}>Жовтий</option>
                             </select>
                         </div>
-                        <button onclick="removeProfession(${i})" class="text-red-400 hover:text-red-600 p-1"><i class="ph-bold ph-trash"></i></button>
+                        <button type="button" onclick="syncProfEditorFields();removeProfession(${i})" class="text-red-400 hover:text-red-600 p-1"><i class="ph-bold ph-trash"></i></button>
                     </div>
                     <textarea data-prof-field="${i}-desc" class="w-full border border-slate-200 rounded px-3 py-2 text-sm h-16 mb-3 modal-field" placeholder="Короткий опис">${esc(prof.desc)}</textarea>
                     <div class="bg-white rounded-xl p-4 border border-slate-200">
@@ -6607,23 +6635,29 @@ window.openProfessionsEditor = function() {
                             <label class="text-xs font-bold text-slate-500 mb-2 block">Фото (${prof.detail?.images?.length || 0})</label>
                             <div class="flex flex-wrap gap-2 mb-2">
                                 ${(prof.detail?.images || []).map((img, j) => `
-                                    <div class="relative group w-20 h-16">
-                                        <img src="${esc(img)}" class="w-full h-full object-cover rounded-lg border border-slate-200">
-                                        <button onclick="removeProfImage(${i},${j})" class="absolute top-0 right-0 w-5 h-5 bg-red-500 text-white rounded-full text-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><i class="ph-bold ph-x"></i></button>
+                                    <div class="relative group w-24 h-16 rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+                                        <img ${imgSrcAttrs(img)} class="w-full h-full object-cover" alt="">
+                                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
+                                            <button type="button" onclick="openMediaEditor('prof:${i}:${j}')" class="w-6 h-6 bg-white text-primary-700 rounded-full text-xs flex items-center justify-center" title="Кадрувати / Замінити"><i class="ph-bold ph-crop"></i></button>
+                                            <button type="button" onclick="syncProfEditorFields();removeProfImage(${i},${j})" class="w-6 h-6 bg-red-500 text-white rounded-full text-xs flex items-center justify-center" title="Видалити"><i class="ph-bold ph-x"></i></button>
+                                        </div>
                                     </div>
                                 `).join('')}
                             </div>
-                            <div class="flex gap-2">
-                                <input id="prof-img-${i}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-xs modal-field" placeholder="URL зображення">
-                                <label class="cursor-pointer"><input type="file" accept="image/*" class="hidden" onchange="handleProfImageUpload(${i}, this)"><div class="px-3 py-1 bg-primary-50 text-primary-600 rounded text-xs font-bold hover:bg-primary-100"><i class="ph-bold ph-upload"></i></div></label>
-                                <button onclick="addProfImage(${i})" class="px-3 py-1 bg-green-500 text-white rounded text-xs font-bold hover:bg-green-600"><i class="ph-bold ph-plus"></i></button>
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-xs font-bold transition-colors shrink-0">
+                                    <i class="ph-bold ph-upload-simple"></i> <span>З ПК</span>
+                                    <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/*" class="hidden" onchange="handleProfImageUpload(${i}, this)">
+                                </label>
+                                <input id="prof-img-${i}" class="flex-1 min-w-[160px] border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs modal-field" placeholder="Або URL / шлях images/...">
+                                <button type="button" onclick="syncProfEditorFields();addProfImage(${i})" class="px-3 py-1.5 bg-green-600 text-white rounded-lg text-xs font-bold hover:bg-green-700 inline-flex items-center gap-1"><i class="ph-bold ph-plus"></i> Додати</button>
                             </div>
                         </div>
                     </div>
                 </div>
             `).join('')}
         </div>`;
-    
+
     const modal = document.createElement('div');
     modal.id = 'full-editor-modal';
     modal.className = 'fixed inset-0 z-[99999] bg-black/50 flex items-center justify-center p-4';
@@ -6632,15 +6666,18 @@ window.openProfessionsEditor = function() {
         <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col">
             <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
                 <h3 class="text-lg font-bold text-slate-900">Професії та напрямки</h3>
-                <button onclick="document.getElementById('full-editor-modal').remove()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i class="ph-bold ph-x"></i></button>
+                <button type="button" onclick="document.getElementById('full-editor-modal').remove()" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"><i class="ph-bold ph-x"></i></button>
             </div>
-            <div class="overflow-y-auto flex-1 px-6 py-5">${content}</div>
+            <div id="prof-editor-scroll" class="overflow-y-auto flex-1 px-6 py-5">${content}</div>
             <div class="flex gap-3 px-6 py-4 border-t border-slate-100 shrink-0 bg-slate-50 rounded-b-2xl">
-                <button onclick="saveProfessionsEditor()" class="flex-1 bg-gradient-to-r from-primary-600 to-primary-700 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all">Зберегти</button>
-                <button onclick="document.getElementById('full-editor-modal').remove()" class="px-6 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-200">Скасувати</button>
+                <button type="button" onclick="saveProfessionsEditor()" class="flex-1 bg-gradient-to-r from-primary-600 to-primary-700 text-white py-3 rounded-xl font-bold hover:shadow-lg transition-all">Зберегти</button>
+                <button type="button" onclick="document.getElementById('full-editor-modal').remove()" class="px-6 py-3 rounded-xl font-bold text-slate-600 hover:bg-slate-200">Скасувати</button>
             </div>
         </div>`;
     document.body.appendChild(modal);
+    const scroller = document.getElementById('prof-editor-scroll');
+    if (scroller && prevScroll) scroller.scrollTop = prevScroll;
+    if (typeof hydrateFbMedia === 'function') hydrateFbMedia(modal);
 };
 
 window.addNewProfession = function() {
@@ -6660,53 +6697,55 @@ window.removeProfession = function(i) {
 window.addProfImage = function(profIndex) {
     const input = document.getElementById('prof-img-' + profIndex);
     const block = appState.blocks.find(b => b.type === 'grid');
-    if (input && input.value && block) {
+    const val = (input?.value || '').trim();
+    if (!val) { showToast('Введіть URL/шлях або натисніть «З ПК»', 'error'); return; }
+    if (!isSafeMediaUrl(val)) { showToast('Невірний URL (дозволено https://..., images/... або fbmedia://...)', 'error'); return; }
+    if (block && block.data.items[profIndex]) {
         if (!block.data.items[profIndex].detail) block.data.items[profIndex].detail = {};
         if (!block.data.items[profIndex].detail.images) block.data.items[profIndex].detail.images = [];
-        block.data.items[profIndex].detail.images.push(input.value);
+        block.data.items[profIndex].detail.images.push(val);
         input.value = '';
+        triggerAutoSave();
         openProfessionsEditor();
+        showToast('Фото додано', 'success');
     }
 };
 window.removeProfImage = function(profIndex, imgIndex) {
     const block = appState.blocks.find(b => b.type === 'grid');
-    if (block && block.data.items[profIndex].detail?.images) {
+    if (block && block.data.items[profIndex]?.detail?.images) {
         block.data.items[profIndex].detail.images.splice(imgIndex, 1);
+        triggerAutoSave();
         openProfessionsEditor();
     }
 };
-window.handleProfImageUpload = function(profIndex, input) {
-    const file = input.files[0];
+window.handleProfImageUpload = async function(profIndex, input) {
+    const file = input && input.files ? input.files[0] : null;
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) return showToast('Зображення занадто велике', 'error');
-    const reader = new FileReader();
-    reader.onload = function(e) {
+    const lbl = input.closest('label')?.querySelector('span');
+    if (lbl) lbl.textContent = 'Завантаження...';
+    try {
+        syncProfEditorFields();
+        const res = await uploadImageFileToFirestore(file, 1200);
         const block = appState.blocks.find(b => b.type === 'grid');
-        if (block) {
+        if (block && block.data.items[profIndex]) {
             if (!block.data.items[profIndex].detail) block.data.items[profIndex].detail = {};
             if (!block.data.items[profIndex].detail.images) block.data.items[profIndex].detail.images = [];
-            block.data.items[profIndex].detail.images.push(e.target.result);
+            block.data.items[profIndex].detail.images.push(res.ref);
+            triggerAutoSave();
             openProfessionsEditor();
-            showToast('Зображення завантажено', 'success');
+            showToast(`Фото завантажено (${res.kbOrig} КБ → ${res.kbNew} КБ)`, 'success');
         }
-    };
-    reader.readAsDataURL(file);
+    } catch (e) {
+        console.error('Prof upload error:', e);
+        showToast(e.message || 'Помилка завантаження фото', 'error');
+    } finally {
+        input.value = '';
+        if (lbl) lbl.textContent = 'З ПК';
+    }
 };
 window.saveProfessionsEditor = function() {
-    const block = appState.blocks.find(b => b.type === 'grid');
-    if (!block) return;
-    document.querySelectorAll('[data-prof-field]').forEach(el => {
-        const [i, key] = el.dataset.profField.split('-');
-        if (block.data.items[i]) block.data.items[i][key] = el.value;
-    });
-    document.querySelectorAll('[data-prof-detail]').forEach(el => {
-        const [i, key] = el.dataset.profDetail.split('-');
-        if (block.data.items[i]) {
-            if (!block.data.items[i].detail) block.data.items[i].detail = {};
-            block.data.items[i].detail[key] = el.value;
-        }
-    });
-    document.getElementById('full-editor-modal').remove();
+    syncProfEditorFields();
+    document.getElementById('full-editor-modal')?.remove();
     logActivity('Оновлено професії', '#22c55e');
     showToast('Професії збережено', 'success');
     triggerAutoSave();
