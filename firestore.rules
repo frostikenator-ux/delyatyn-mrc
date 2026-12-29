@@ -36,7 +36,7 @@ service cloud.firestore {
     //       - excerpt: string (required, 0..600 chars)
     //       - content: string (required, 0..10000 chars)
     //       - date: string (required, YYYY-MM-DD format)
-    //       - imgUrl: string (required, empty or http(s) URL <= 500 chars)
+    //       - imgUrl: string (required, empty, http(s) URL, safe images/... path, or fbmedia://<id>, <= 500 chars)
     //   - faq: list (required, 0..100 items) - FAQ entries (item [0] validated):
     //       - q: string (required, 1..300 chars)
     //       - a: string (required, 1..3000 chars)
@@ -44,7 +44,7 @@ service cloud.firestore {
     //       - name: string (required, 1..120 chars)
     //       - role: string (required, 0..120 chars)
     //       - text: string (required, 1..2000 chars)
-    //       - avatar: string (optional, empty or http(s) URL <= 500 chars)
+    //       - avatar: string (optional, empty, http(s) URL, safe images/... path, or fbmedia://<id>, <= 500 chars)
     //   - colors: map (required, strict keys) - Theme palette & CSS styling:
     //       - primary: string (required, hex color #rgb..#rrggbbaa)
     //       - secondary: string (required, hex color #rgb..#rrggbbaa)
@@ -55,6 +55,14 @@ service cloud.firestore {
     //       - btnGradient: string (optional, 0..300 chars)
     //       - headingGradient: string (optional, 0..300 chars)
     //       - cardShadow: string (optional, 0..300 chars)
+    //   - updatedAt: timestamp (required, must equal request.time server timestamp)
+    //
+    // Collection: media
+    // Document ID: [A-Za-z0-9_-]{4,80} (public single-doc get; NO list; admin writes)
+    // Note: Stores compressed raster images as base64 data URLs (no Storage on Spark plan).
+    // Fields:
+    //   - dataUrl: string (required, 30..700000 chars, data:image/(jpeg|png|webp);base64,<b64> matching mimeType)
+    //   - mimeType: string (required, 'image/jpeg' | 'image/png' | 'image/webp')
     //   - updatedAt: timestamp (required, must equal request.time server timestamp)
     //
     // All other collections, documents, subcollections, and list queries are denied.
@@ -94,6 +102,25 @@ service cloud.firestore {
     function isValidUrl(url) {
       return url is string &&
         (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidFbMediaRef(val) {
+      return val is string &&
+        val.matches("^fbmedia://[A-Za-z0-9_-]{4,80}$");
+    }
+
+    function isValidMediaId(mediaId) {
+      return mediaId is string &&
+        mediaId.matches("^[A-Za-z0-9_-]{4,80}$");
+    }
+
+    function isValidImageRef(val, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        (val == '' ||
+          isValidUrl(val) ||
+          (val.matches("^images/[A-Za-z0-9/_.-]+$") && !val.matches(".*\\.\\..*")) ||
+          isValidFbMediaRef(val));
     }
 
     function isValidEmail(email) {
@@ -199,11 +226,7 @@ service cloud.firestore {
         isValidMapString(item, 'excerpt', 0, 600) &&
         isValidMapString(item, 'content', 0, 10000) &&
         isValidShortDateString(item.date) &&
-        item.imgUrl is string &&
-        item.imgUrl.size() <= 500 &&
-        (item.imgUrl == '' ||
-          isValidUrl(item.imgUrl) ||
-          (item.imgUrl.matches("^images/[A-Za-z0-9/_.-]+$") && !item.imgUrl.matches(".*\\.\\..*")));
+        isValidImageRef(item.imgUrl, 500);
     }
 
     function isValidFaqItem(item) {
@@ -221,7 +244,22 @@ service cloud.firestore {
         isValidMapString(item, 'name', 1, 120) &&
         isValidMapString(item, 'role', 0, 120) &&
         isValidMapString(item, 'text', 1, 2000) &&
-        isValidOptionalMapUrl(item, 'avatar', 500);
+        (!('avatar' in item) || isValidImageRef(item.avatar, 500));
+    }
+
+    function isValidMediaDocument(data) {
+      let mediaKeys = ['dataUrl', 'mimeType', 'updatedAt'];
+      return data is map &&
+        data.keys().hasAll(mediaKeys) &&
+        data.keys().hasOnly(mediaKeys) &&
+        data.mimeType is string &&
+        data.mimeType in ['image/jpeg', 'image/png', 'image/webp'] &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 30 &&
+        data.dataUrl.size() <= 700000 &&
+        data.dataUrl.matches("^data:" + data.mimeType + ";base64,[A-Za-z0-9+/=]+$") &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
     }
 
     function isValidSiteDocument(data) {
@@ -265,6 +303,20 @@ service cloud.firestore {
         isAdmin() &&
         isValidSiteDocument(request.resource.data);
       allow delete: if false;
+    }
+
+    match /media/{mediaId} {
+      // Explicit public single-document read only (images referenced via fbmedia://<id>).
+      // Collection listing is denied to prevent enumeration.
+      allow get: if isValidMediaId(mediaId);
+      allow list: if false;
+
+      // Only the authenticated admin may create, update, or delete media items.
+      // Full schema, MIME/dataUrl match, size, and server timestamp validation run on BOTH create and update.
+      allow create, update: if isValidMediaId(mediaId) &&
+        isAdmin() &&
+        isValidMediaDocument(request.resource.data);
+      allow delete: if isValidMediaId(mediaId) && isAdmin();
     }
 
     // Default deny everything else (no undeclared collections or subcollections).

@@ -108,11 +108,178 @@ function ensureMediaOverrides() {
     return g.data.mediaOverrides;
 }
 
+const FBMEDIA_RE = /^fbmedia:\/\/([A-Za-z0-9_-]{4,80})$/;
+const EMPTY_IMG_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+window._fbMediaCache = window._fbMediaCache || {};
+window._fbMediaInflight = window._fbMediaInflight || {};
+
 function isSafeMediaUrl(url) {
     if (url === '') return true;
     if (typeof url !== 'string' || url.length > 500) return false;
-    return /^https?:\/\//i.test(url) || (/^images\/[A-Za-z0-9/_.-]+$/.test(url) && !url.includes('..'));
+    return /^https?:\/\//i.test(url) || FBMEDIA_RE.test(url) || (/^images\/[A-Za-z0-9/_.-]+$/.test(url) && !url.includes('..'));
 }
+
+function getFbMediaId(url) {
+    const m = typeof url === 'string' ? url.match(FBMEDIA_RE) : null;
+    return m ? m[1] : null;
+}
+
+function resolveImgSrc(url) {
+    const id = getFbMediaId(url);
+    if (!id) return url || '';
+    return window._fbMediaCache[id] || EMPTY_IMG_PIXEL;
+}
+
+function imgSrcAttrs(url) {
+    const id = getFbMediaId(url);
+    if (!id) {
+        const safe = escapeAttr(url || '');
+        return `src="${safe}" data-full-src="${safe}"`;
+    }
+    const cached = window._fbMediaCache[id];
+    const disp = escapeAttr(cached || EMPTY_IMG_PIXEL);
+    return `src="${disp}" data-full-src="${disp}" data-fbmedia="${id}"`;
+}
+
+window.hydrateFbMedia = async function(rootEl) {
+    const scope = rootEl || document;
+    const nodes = Array.from(scope.querySelectorAll('img[data-fbmedia]'));
+    if (!nodes.length) return;
+    const ids = [...new Set(nodes.map(n => n.getAttribute('data-fbmedia')).filter(Boolean))];
+    await Promise.all(ids.map(async id => {
+        if (window._fbMediaCache[id]) return window._fbMediaCache[id];
+        if (!window._fbMediaInflight[id]) {
+            window._fbMediaInflight[id] = db.collection('media').doc(id).get()
+                .then(snap => {
+                    const dataUrl = snap.exists && snap.data() ? snap.data().dataUrl : '';
+                    if (dataUrl && /^data:image\/(jpeg|png|webp);base64,/.test(dataUrl)) {
+                        window._fbMediaCache[id] = dataUrl;
+                    }
+                    return window._fbMediaCache[id] || '';
+                })
+                .catch(err => {
+                    console.error('fbmedia load error:', id, err);
+                    return '';
+                })
+                .finally(() => { delete window._fbMediaInflight[id]; });
+        }
+        return window._fbMediaInflight[id];
+    }));
+    nodes.forEach(img => {
+        const id = img.getAttribute('data-fbmedia');
+        const dataUrl = window._fbMediaCache[id];
+        if (dataUrl && img.getAttribute('src') !== dataUrl) {
+            img.src = dataUrl;
+            img.setAttribute('data-full-src', dataUrl);
+            img.style.display = 'block';
+        }
+    });
+};
+
+// Стиснення фото в браузері (Canvas -> WebP/JPEG <= 520 КБ base64)
+async function compressImageFile(file, maxDim = 1200) {
+    if (!file || !String(file.type || '').startsWith('image/')) {
+        throw new Error('Оберіть файл зображення (JPG, PNG або WebP).');
+    }
+    if (file.type === 'image/svg+xml') {
+        throw new Error('Формат SVG не підтримується з міркувань безпеки. Використайте JPG, PNG або WebP.');
+    }
+    if (file.size > 20 * 1024 * 1024) {
+        throw new Error('Файл занадто великий (макс. 20 МБ).');
+    }
+    let bitmap;
+    let revokeUrl = '';
+    try {
+        if (typeof createImageBitmap === 'function') {
+            bitmap = await createImageBitmap(file);
+        } else {
+            throw new Error('no createImageBitmap');
+        }
+    } catch (_) {
+        const objUrl = URL.createObjectURL(file);
+        revokeUrl = objUrl;
+        bitmap = await new Promise((resolve, reject) => {
+            const im = new Image();
+            im.onload = () => resolve(im);
+            im.onerror = () => reject(new Error('Не вдалося прочитати зображення. Спробуйте JPG або PNG.'));
+            im.src = objUrl;
+        });
+    }
+    try {
+        const srcW = bitmap.width || bitmap.naturalWidth;
+        const srcH = bitmap.height || bitmap.naturalHeight;
+        if (!srcW || !srcH) throw new Error('Порожнє зображення.');
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const formats = file.type === 'image/png' ? ['image/webp', 'image/jpeg', 'image/png'] : ['image/webp', 'image/jpeg'];
+        const dimSteps = [maxDim, Math.min(maxDim, 900), Math.min(maxDim, 700)];
+        const qualities = [0.82, 0.72, 0.60, 0.48];
+        for (const dim of dimSteps) {
+            const ratio = Math.min(1, dim / Math.max(srcW, srcH));
+            canvas.width = Math.max(1, Math.round(srcW * ratio));
+            canvas.height = Math.max(1, Math.round(srcH * ratio));
+            for (const mime of formats) {
+                for (const q of (mime === 'image/png' ? [undefined] : qualities)) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+                    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL(mime, q);
+                    if (dataUrl.startsWith(`data:${mime};base64,`) && dataUrl.length <= 520000) {
+                        return { dataUrl, mimeType: mime, width: canvas.width, height: canvas.height, origBytes: file.size };
+                    }
+                }
+            }
+        }
+        throw new Error('Не вдалося стиснути фото до ліміту Firestore. Спробуйте менше зображення.');
+    } finally {
+        if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+        if (revokeUrl) URL.revokeObjectURL(revokeUrl);
+    }
+}
+
+window.uploadImageFileToFirestore = async function(file, maxDim = 1200) {
+    if (!auth.currentUser || !passwordVerified) {
+        throw new Error('Спочатку увійдіть як адміністратор (Firebase Auth), щоб завантажувати фото в хмару.');
+    }
+    const comp = await compressImageFile(file, maxDim);
+    const id = 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    await db.collection('media').doc(id).set({
+        dataUrl: comp.dataUrl,
+        mimeType: comp.mimeType,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    window._fbMediaCache[id] = comp.dataUrl;
+    const kbOrig = Math.max(1, Math.round(comp.origBytes / 1024));
+    const kbNew = Math.max(1, Math.round((comp.dataUrl.length * 0.75) / 1024));
+    return { ref: `fbmedia://${id}`, dataUrl: comp.dataUrl, kbOrig, kbNew, width: comp.width, height: comp.height };
+};
+
+window.uploadFieldImage = async function(input, fieldId, previewId, maxDim = 1200) {
+    const file = input && input.files ? input.files[0] : null;
+    if (!file) return;
+    const label = input.closest('label');
+    const prevHtml = label ? label.querySelector('span')?.textContent : '';
+    if (label && label.querySelector('span')) label.querySelector('span').textContent = 'Завантаження...';
+    try {
+        const res = await uploadImageFileToFirestore(file, maxDim);
+        const field = document.getElementById(fieldId);
+        const preview = document.getElementById(previewId);
+        if (field) { field.value = res.ref; field.dispatchEvent(new Event('input')); }
+        if (preview) {
+            preview.src = res.dataUrl;
+            preview.setAttribute('data-full-src', res.dataUrl);
+            preview.setAttribute('data-fbmedia', getFbMediaId(res.ref) || '');
+            preview.style.display = 'block';
+        }
+        showToast(`Фото завантажено (${res.kbOrig} КБ → ${res.kbNew} КБ)`, 'success');
+    } catch (e) {
+        console.error('Upload error:', e);
+        showToast(e.message || 'Помилка завантаження фото', 'error');
+    } finally {
+        input.value = '';
+        if (label && label.querySelector('span') && prevHtml) label.querySelector('span').textContent = prevHtml;
+    }
+};
 
 function parsePosXY(pos) {
     const m = String(pos || '50% 50%').trim().match(/^(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%$/);
@@ -143,7 +310,7 @@ function getMediaCfg(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 
 
 function mediaImgAttrs(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 'cover') {
     const c = getMediaCfg(slotKey, fallbackUrl, defaultPos, defaultFit);
-    return `src="${escapeAttr(c.url)}" data-full-src="${escapeAttr(c.url)}" style="${c.style}"`;
+    return `${imgSrcAttrs(c.url)} style="${c.style}"`;
 }
 
 // Збирає каталог усіх фотографій на сайті для вкладки «Фото та кадрування»
@@ -276,7 +443,7 @@ window.renderMediaManager = function() {
                 return `
                 <div class="rounded-2xl border ${c.isCustom ? 'border-gold-500/80 bg-gold-50/30' : 'border-slate-200 bg-white'} overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
                     <div class="relative h-40 bg-slate-100 overflow-hidden cursor-pointer" onclick="openMediaEditor('${escapeAttr(s.key)}')">
-                        <img src="${escapeAttr(c.url)}" alt="${escapeAttr(s.label)}" class="w-full h-full" style="${c.style}" loading="lazy">
+                        <img ${imgSrcAttrs(c.url)} alt="${escapeAttr(s.label)}" class="w-full h-full" style="${c.style}" loading="lazy">
                         <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">${esc(s.group)}</span>
                         ${c.isCustom ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-gold-500 text-primary-900 text-[10px] font-black">Змінено</span>` : ''}
                     </div>
@@ -290,6 +457,7 @@ window.renderMediaManager = function() {
                 </div>`;
             }).join('') || '<p class="col-span-full text-center text-slate-400 py-8 text-sm">Нічого не знайдено</p>'}
         </div>`;
+    hydrateFbMedia(host);
 };
 
 function syncMediaUrlBack(slotKey, newUrl) {
@@ -355,10 +523,11 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
             <div class="p-6 overflow-y-auto space-y-5">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
                     <div class="md:col-span-7">
-                        <p class="text-xs font-bold text-slate-500 mb-2">Натисніть або перетягніть точку фокусу прямо на фото:</p>
+                        <p class="text-xs font-bold text-slate-500 mb-2">Натисніть або перетягніть точку фокусу прямо на фото (або перетягніть файл із ПК):</p>
                         <div id="me-stage" class="relative w-full ${slot.aspect} max-h-[360px] mx-auto rounded-2xl overflow-hidden border-2 border-primary-200 bg-slate-100 cursor-crosshair select-none touch-none shadow-inner">
-                            <img id="me-preview" src="${escapeAttr(cfg.url)}" alt="" class="w-full h-full pointer-events-none" style="${cfg.style}">
+                            <img id="me-preview" ${imgSrcAttrs(cfg.url)} alt="" class="w-full h-full pointer-events-none" style="${cfg.style}">
                             <div id="me-crosshair" class="absolute w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border-2 border-white bg-gold-500/80 shadow-lg pointer-events-none ring-2 ring-primary-900/50" style="left:${initXY.x}%;top:${initXY.y}%;"></div>
+                            <div id="me-drop-hint" class="hidden absolute inset-0 bg-primary-900/75 text-white flex flex-col items-center justify-center gap-2 font-bold text-sm pointer-events-none"><i class="ph-bold ph-upload-simple text-3xl text-gold-400"></i> Відпустіть файл, щоб завантажити</div>
                         </div>
                     </div>
                     <div class="md:col-span-5 space-y-4">
@@ -394,9 +563,17 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
                     </div>
                 </div>
                 <div class="border-t border-slate-100 pt-4 space-y-3">
+                    <div class="flex flex-wrap items-center gap-3 p-3.5 rounded-2xl bg-primary-50/70 border border-primary-100">
+                        <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm cursor-pointer shadow-sm transition-colors">
+                            <i class="ph-bold ph-upload-simple text-base"></i>
+                            <span id="me-upload-label">Завантажити фото з ПК</span>
+                            <input id="me-file-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/*" class="hidden">
+                        </label>
+                        <p id="me-upload-status" class="text-xs text-slate-600 font-medium flex-1 min-w-[180px]">JPG, PNG або WebP — автоматично стискається та зберігається у ваш Firebase (без URL).</p>
+                    </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Шлях або URL зображення</label>
-                        <input id="me-url" type="text" value="${escapeAttr(cfg.url)}" placeholder="images/... або https://..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Або шлях / URL зображення</label>
+                        <input id="me-url" type="text" value="${escapeAttr(cfg.url)}" placeholder="images/... , https://... або fbmedia://..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-500 mb-1">Або обрати з локальних фото проєкту</label>
@@ -468,10 +645,53 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
         const [px, py] = b.dataset.mePreset.split(',').map(Number);
         state.x = px; state.y = py; applyPreview();
     }));
-    urlEl.addEventListener('input', () => { state.url = urlEl.value.trim(); prev.src = state.url; });
-    modal.querySelector('#me-local-pick').addEventListener('change', (e) => {
-        if (e.target.value) { urlEl.value = e.target.value; state.url = e.target.value; prev.src = state.url; }
+    const handleMeFile = async (file) => {
+        if (!file) return;
+        const lbl = modal.querySelector('#me-upload-label');
+        const st = modal.querySelector('#me-upload-status');
+        if (lbl) lbl.textContent = 'Стиснення й завантаження...';
+        if (st) st.textContent = 'Обробка файлу ' + file.name + '...';
+        try {
+            const maxDim = (slot.group === 'Адміністрація' || slot.group === 'Викладачі' || slot.group === 'Випускники' || slot.group === 'Відгуки') ? 600 : 1200;
+            const res = await uploadImageFileToFirestore(file, maxDim);
+            state.url = res.ref;
+            urlEl.value = res.ref;
+            prev.src = res.dataUrl;
+            prev.setAttribute('data-fbmedia', getFbMediaId(res.ref) || '');
+            state.x = 50; state.y = 50; state.z = 100;
+            applyPreview();
+            if (st) st.textContent = `✓ Завантажено (${res.width}×${res.height}, ${res.kbOrig} КБ → ${res.kbNew} КБ). Налаштуйте кадр і натисніть «Зберегти».`;
+            showToast(`Фото завантажено (${res.kbNew} КБ)`, 'success');
+        } catch (err) {
+            console.error('PC upload failed:', err);
+            if (st) st.textContent = '⚠ ' + (err.message || 'Помилка завантаження');
+            showToast(err.message || 'Помилка завантаження', 'error');
+        } finally {
+            if (lbl) lbl.textContent = 'Завантажити фото з ПК';
+        }
+    };
+    const fileInput = modal.querySelector('#me-file-input');
+    if (fileInput) fileInput.addEventListener('change', (e) => { handleMeFile(e.target.files && e.target.files[0]); e.target.value = ''; });
+    const dropHint = modal.querySelector('#me-drop-hint');
+    stage.addEventListener('dragover', (e) => { e.preventDefault(); if (dropHint) dropHint.classList.remove('hidden'); });
+    stage.addEventListener('dragleave', () => { if (dropHint) dropHint.classList.add('hidden'); });
+    stage.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (dropHint) dropHint.classList.add('hidden');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleMeFile(f);
     });
+
+    urlEl.addEventListener('input', () => {
+        state.url = urlEl.value.trim();
+        const fid = getFbMediaId(state.url);
+        if (fid) { prev.setAttribute('data-fbmedia', fid); prev.src = resolveImgSrc(state.url); hydrateFbMedia(modal); }
+        else { prev.removeAttribute('data-fbmedia'); prev.src = state.url; }
+    });
+    modal.querySelector('#me-local-pick').addEventListener('change', (e) => {
+        if (e.target.value) { urlEl.value = e.target.value; state.url = e.target.value; prev.removeAttribute('data-fbmedia'); prev.src = state.url; }
+    });
+    hydrateFbMedia(modal);
 
     modal.querySelector('#me-reset-btn').addEventListener('click', () => {
         const ov = ensureMediaOverrides();
@@ -508,7 +728,7 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
             const inp = document.getElementById('edit-imgUrl');
             const pr = document.getElementById('img-preview-modal');
             if (inp && cleanUrl) inp.value = cleanUrl;
-            if (pr) { if (cleanUrl) pr.src = cleanUrl; pr.style.objectFit = entry.fit; pr.style.objectPosition = entry.pos; }
+            if (pr) { if (cleanUrl) { pr.src = resolveImgSrc(cleanUrl); const fid = getFbMediaId(cleanUrl); if (fid) pr.setAttribute('data-fbmedia', fid); } pr.style.objectFit = entry.fit; pr.style.objectPosition = entry.pos; }
         }
         showToast('Налаштування фото збережено', 'success');
     });
@@ -2479,6 +2699,7 @@ function renderApp() {
         root.innerHTML = renderAdminPanel();
     }
     attachEventListeners();
+    if (typeof hydrateFbMedia === 'function') hydrateFbMedia(root);
 }
 
 // Маршрутизація
@@ -2958,6 +3179,7 @@ window.openNewsArticle = function(id) {
             </div>
         </div>`;
     document.body.appendChild(modal);
+    if (typeof hydrateFbMedia === 'function') hydrateFbMedia(modal);
 };
 
 window.filterNewsArchive = function(year) {
@@ -4590,7 +4812,7 @@ function renderAdminPanel() {
     let newsHtml = appState.siteNews.map((item, index) => `
         <div class="bg-white border border-slate-200 rounded-xl p-4 mb-3 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 hover:border-primary-300 hover:shadow-md transition-all">
             <div class="flex items-center gap-3">
-                <img src="${item.imgUrl}" alt="" class="w-14 h-14 rounded-lg object-cover border border-slate-100">
+                <img ${imgSrcAttrs(item.imgUrl)} alt="" class="w-14 h-14 rounded-lg object-cover border border-slate-100">
                 <div>
                     <span class="text-xs font-bold text-slate-400">${item.date}</span>
                     <h3 class="font-bold text-slate-800 text-sm">${item.title}</h3>
@@ -5684,7 +5906,7 @@ window.openBlockEditor = function(index) {
                     <input data-idx="${i}" data-key="role" value="${esc(item.role)}" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="Посада">
                 </div>
                 <textarea data-idx="${i}" data-key="desc" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field w-full h-16" placeholder="Опис">${esc(item.desc)}</textarea>
-                ${item.imgUrl ? `<div class="flex gap-2 items-center"><input data-idx="${i}" data-key="imgUrl" value="${esc(item.imgUrl)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="URL фото"><img src="${esc(item.imgUrl)}" class="w-10 h-10 rounded-lg object-cover object-top border border-slate-200"><button type="button" onclick="openMediaEditor('${block.id === 'administration' ? 'admin' : 'teacher'}:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>` : ''}
+                ${item.imgUrl ? `<div class="flex gap-2 items-center"><input data-idx="${i}" data-key="imgUrl" value="${esc(item.imgUrl)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="URL фото"><img ${imgSrcAttrs(item.imgUrl)} class="w-10 h-10 rounded-lg object-cover object-top border border-slate-200"><button type="button" onclick="openMediaEditor('${block.id === 'administration' ? 'admin' : 'teacher'}:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>` : ''}
             </div>`);
     }
 
@@ -5698,7 +5920,7 @@ window.openBlockEditor = function(index) {
                     <input data-idx="${i}" data-key="profession" value="${esc(item.profession)}" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="Професія">
                 </div>
                 <textarea data-idx="${i}" data-key="story" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field w-full h-16" placeholder="Історія">${esc(item.story)}</textarea>
-                ${item.avatar ? `<div class="flex gap-2 items-center"><input data-idx="${i}" data-key="avatar" value="${esc(item.avatar)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="URL аватара"><img src="${esc(item.avatar)}" class="w-10 h-10 rounded-full object-cover border border-slate-200"><button type="button" onclick="openMediaEditor('grad:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>` : ''}
+                ${item.avatar ? `<div class="flex gap-2 items-center"><input data-idx="${i}" data-key="avatar" value="${esc(item.avatar)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="URL аватара"><img ${imgSrcAttrs(item.avatar)} class="w-10 h-10 rounded-full object-cover border border-slate-200"><button type="button" onclick="openMediaEditor('grad:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>` : ''}
             </div>`);
     }
 
@@ -5757,7 +5979,7 @@ window.openBlockEditor = function(index) {
                     <input data-testimonial-idx="${i}" data-testimonial-key="role" value="${esc(item.role)}" class="border border-slate-200 rounded px-2 py-1 text-sm testimonial-field modal-field" placeholder="Роль">
                 </div>
                 <textarea data-testimonial-idx="${i}" data-testimonial-key="text" class="border border-slate-200 rounded px-2 py-1 text-sm h-16 testimonial-field modal-field w-full" placeholder="Відгук">${esc(item.text)}</textarea>
-                <div class="flex gap-2 items-center"><input data-testimonial-idx="${i}" data-testimonial-key="avatar" value="${esc(item.avatar)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm testimonial-field modal-field" placeholder="URL аватара"><img src="${esc(item.avatar)}" class="w-8 h-8 rounded-full object-cover border border-slate-200"><button type="button" onclick="openMediaEditor('testimonial:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>
+                <div class="flex gap-2 items-center"><input data-testimonial-idx="${i}" data-testimonial-key="avatar" value="${esc(item.avatar)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm testimonial-field modal-field" placeholder="URL аватара"><img ${imgSrcAttrs(item.avatar)} class="w-8 h-8 rounded-full object-cover border border-slate-200"><button type="button" onclick="openMediaEditor('testimonial:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>
             </div>`).join('')}
         </div>`;
     }
@@ -5817,6 +6039,7 @@ window.openBlockEditor = function(index) {
             </div>
         </div>`;
     document.body.appendChild(modal);
+    if (typeof hydrateFbMedia === 'function') hydrateFbMedia(modal);
     
     // Auto-focus на перше поле
     setTimeout(() => {
@@ -5832,7 +6055,17 @@ function fieldTextarea(key, label, value) {
     return `<div><label class="block text-xs font-bold text-slate-500 mb-1.5 uppercase tracking-wide">${label}</label><textarea id="edit-${key}" class="modal-field w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium h-28 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none">${esc(value)}</textarea></div>`;
 }
 function fieldImage(key, label, value) {
-    return `<div><label class="block text-xs font-bold text-slate-500 mb-1">${label}</label><input id="edit-${key}" value="${esc(value)}" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none" oninput="var p=document.getElementById('img-preview-modal');if(p){p.src=this.value;p.style.display='block'}"></div><div class="rounded-xl overflow-hidden border border-slate-100 bg-slate-50 mt-2"><img id="img-preview-modal" src="${esc(value)}" class="w-full h-32 object-cover" onerror="this.style.display='none'" onload="this.style.display='block'"></div>`;
+    return `<div>
+        <label class="block text-xs font-bold text-slate-500 mb-1">${label}</label>
+        <div class="flex flex-wrap gap-2 items-center">
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold cursor-pointer shrink-0 transition-colors">
+                <i class="ph-bold ph-upload-simple"></i> <span>З ПК</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/*" class="hidden" onchange="uploadFieldImage(this, 'edit-${key}', 'img-preview-modal')">
+            </label>
+            <input id="edit-${key}" value="${esc(value)}" placeholder="images/... , https://... або завантажте з ПК" class="flex-1 min-w-[180px] border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-primary-500 outline-none" oninput="var p=document.getElementById('img-preview-modal');if(p){p.src=resolveImgSrc(this.value);p.style.display='block'}">
+        </div>
+    </div>
+    <div class="rounded-xl overflow-hidden border border-slate-100 bg-slate-50 mt-2"><img id="img-preview-modal" ${imgSrcAttrs(value)} class="w-full h-32 object-cover" onerror="this.style.display='none'" onload="this.style.display='block'"></div>`;
 }
 function itemsEditor(blockIndex, items, type, renderItem) {
     return `<div class="border-t border-slate-100 pt-4 mt-2">
@@ -6375,24 +6608,7 @@ function createImageUploader(fieldId, previewId) {
 }
 
 window.handleImageUpload = function(input, fieldId, previewId) {
-    const file = input.files[0];
-    if (!file) return;
-    
-    if (file.size > 2 * 1024 * 1024) {
-        showToast('Зображення занадто велике (макс 2 МБ)', 'error');
-        return;
-    }
-    
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        const field = document.getElementById(fieldId);
-        const preview = document.getElementById(previewId);
-        if (field) field.value = dataUrl;
-        if (preview) { preview.src = dataUrl; preview.style.display = 'block'; }
-        showToast('Зображення завантажено', 'success');
-    };
-    reader.readAsDataURL(file);
+    return uploadFieldImage(input, fieldId, previewId, 800);
 };
 window.openFullEditor = function(type) {
     let content = '';
@@ -7003,7 +7219,17 @@ function handleClicks(e) {
                     <div><label class="block text-sm font-bold text-slate-600 mb-1">Заголовок</label><input id="news-title" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium"></div>
                     <div><label class="block text-sm font-bold text-slate-600 mb-1">Короткий опис</label><input id="news-excerpt" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium"></div>
                     <div><label class="block text-sm font-bold text-slate-600 mb-1">Повний текст</label><textarea id="news-content" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium h-32"></textarea></div>
-                    <div><label class="block text-sm font-bold text-slate-600 mb-1">URL зображення</label><input id="news-img" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium" placeholder="https://..."></div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-600 mb-1">Зображення новини</label>
+                        <div class="flex gap-2 items-center mb-2">
+                            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold cursor-pointer shrink-0">
+                                <i class="ph-bold ph-upload-simple"></i> <span>З ПК</span>
+                                <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/*" class="hidden" onchange="uploadFieldImage(this, 'news-img', 'news-img-preview')">
+                            </label>
+                            <input id="news-img" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium" placeholder="images/... або https://..." oninput="var p=document.getElementById('news-img-preview');if(p){p.src=resolveImgSrc(this.value);p.style.display='block'}">
+                        </div>
+                        <img id="news-img-preview" class="w-full h-32 object-cover rounded-lg border border-slate-200 hidden" onerror="this.style.display='none'">
+                    </div>
                 </div>
                 <div class="flex gap-3 mt-6">
                     <button onclick="saveNewNews()" class="bg-primary-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-primary-700 transition-colors">Опублікувати</button>
@@ -7021,7 +7247,17 @@ function handleClicks(e) {
                     <div><label class="block text-sm font-bold text-slate-600 mb-1">Заголовок</label><input id="news-title" value="${item.title.replace(/"/g, '&quot;')}" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium"></div>
                     <div><label class="block text-sm font-bold text-slate-600 mb-1">Короткий опис</label><input id="news-excerpt" value="${item.excerpt.replace(/"/g, '&quot;')}" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium"></div>
                     <div><label class="block text-sm font-bold text-slate-600 mb-1">Повний текст</label><textarea id="news-content" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium h-32">${item.content}</textarea></div>
-                    <div><label class="block text-sm font-bold text-slate-600 mb-1">URL зображення</label><input id="news-img" value="${item.imgUrl}" class="w-full border border-slate-300 rounded-lg px-3 py-2 font-medium"></div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-600 mb-1">Зображення новини</label>
+                        <div class="flex gap-2 items-center mb-2">
+                            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold cursor-pointer shrink-0">
+                                <i class="ph-bold ph-upload-simple"></i> <span>З ПК</span>
+                                <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/*" class="hidden" onchange="uploadFieldImage(this, 'news-img', 'news-img-preview')">
+                            </label>
+                            <input id="news-img" value="${escapeAttr(item.imgUrl)}" class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium" placeholder="images/... або https://..." oninput="var p=document.getElementById('news-img-preview');if(p){p.src=resolveImgSrc(this.value);p.style.display='block'}">
+                        </div>
+                        <img id="news-img-preview" ${imgSrcAttrs(item.imgUrl)} class="w-full h-32 object-cover rounded-lg border border-slate-200" onerror="this.style.display='none'">
+                    </div>
                 </div>
                 <div class="flex gap-3 mt-6">
                     <button onclick="saveEditNews(${index})" class="bg-primary-600 text-white px-5 py-2.5 rounded-lg font-bold hover:bg-primary-700 transition-colors">Зберегти</button>
@@ -7030,6 +7266,7 @@ function handleClicks(e) {
             </div>
         </div>`;
         document.body.insertAdjacentHTML('beforeend', modal);
+        hydrateFbMedia(document.getElementById('news-modal'));
     } else if (action === 'delete-news') {
         if (confirm('Видалити цю новину?')) {
             appState.siteNews.splice(index, 1);
