@@ -263,7 +263,8 @@ details > summary::-webkit-details-marker { display: none; }
 section img:not([src*="logo.png"]),
 #news-reader-modal img,
 .clickable-image { cursor: zoom-in; }
-section .ig-reel-card img { cursor: pointer; }
+section .ig-reel-card img,
+section [data-team-card] img { cursor: pointer; }
 .clickable-image { transition: transform 0.3s ease, box-shadow 0.3s ease; }
 .clickable-image:not([style*="transform"]):hover { transform: scale(1.02); box-shadow: 0 15px 50px rgba(0,0,0,0.15); }
 

@@ -4637,9 +4637,9 @@ function renderTeam(block) {
     const items = showOnHome ? block.data.items.slice(0, 3) : block.data.items;
     
     let cards = items.map((item, index) => `
-        <div class="reveal bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 text-center group card-glow" style="transition-delay: ${index * 0.15}s">
+        <div role="button" tabindex="0" data-team-card onclick="openTeamLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamLightbox(this)}" class="reveal cursor-pointer bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:shadow-hover hover:-translate-y-1 transition-all duration-300 text-center group card-glow" style="transition-delay: ${index * 0.15}s">
             <div class="w-32 h-32 mx-auto rounded-full overflow-hidden mb-6 border-4 border-primary-50 group-hover:border-primary-200 transition-colors relative shadow-inner"${mediaBoxAttr((block.id === 'administration' ? 'admin:' : 'teacher:') + index, true)}>
-                <img ${mediaImgAttrs((block.id === 'administration' ? 'admin:' : 'teacher:') + index, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full transform group-hover:scale-110 transition-transform duration-500">
+                <img ${mediaImgAttrs((block.id === 'administration' ? 'admin:' : 'teacher:') + index, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" data-caption="${escapeAttr(item.name + ' — ' + item.role)}" class="w-full h-full transform group-hover:scale-110 transition-transform duration-500">
             </div>
             <h3 class="text-xl font-bold text-slate-900 mb-1">${item.name}</h3>
             <p class="text-primary-600 font-bold text-sm uppercase tracking-wide mb-4">${item.role}</p>
@@ -4674,10 +4674,10 @@ function renderTeam(block) {
 function renderPeopleCombined(allItems) {
     const showItems = allItems.slice(0, 3);
     let cards = showItems.map((item, index) => `
-        <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.12}s">
+        <div role="button" tabindex="0" data-team-card onclick="openTeamLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamLightbox(this)}" class="reveal cursor-pointer bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover hover:-translate-y-1 transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.12}s">
             <div class="flex gap-4 items-start">
                 <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm"${mediaBoxAttr(item._slotKey || ('admin:' + index), true)}>
-                    <img ${mediaImgAttrs(item._slotKey || ('admin:' + index), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
+                    <img ${mediaImgAttrs(item._slotKey || ('admin:' + index), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" data-caption="${escapeAttr(item.name + ' — ' + item.role)}" class="w-full h-full">
                 </div>
                 <div class="flex-1 min-w-0">
                     <h3 class="font-bold text-slate-900 mb-0.5">${item.name}</h3>
@@ -4720,10 +4720,10 @@ function renderTeamPage(blockId) {
     if (!block) return renderNotFound();
     
     let cards = block.data.items.map((item, index) => `
-        <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.08}s">
+        <div role="button" tabindex="0" data-team-card onclick="openTeamLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamLightbox(this)}" class="reveal cursor-pointer bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover hover:-translate-y-1 transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.08}s">
             <div class="flex gap-5">
                 <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 border-2 border-primary-100 group-hover:border-primary-300 transition-colors shadow-md"${mediaBoxAttr((blockId === 'administration' ? 'admin:' : 'teacher:') + index, true)}>
-                    <img ${mediaImgAttrs((blockId === 'administration' ? 'admin:' : 'teacher:') + index, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full transform group-hover:scale-110 transition-transform duration-500">
+                    <img ${mediaImgAttrs((blockId === 'administration' ? 'admin:' : 'teacher:') + index, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" data-caption="${escapeAttr(item.name + ' — ' + item.role)}" class="w-full h-full transform group-hover:scale-110 transition-transform duration-500">
                 </div>
                 <div class="flex-1 min-w-0">
                     <h3 class="text-lg font-bold text-slate-900 mb-1">${item.name}</h3>
@@ -4755,9 +4755,9 @@ function renderTeamPage(blockId) {
                 <h2 class="text-2xl font-bold text-slate-900 mb-6 heading-display reveal">Керівництво</h2>
                 <div class="grid grid-cols-1 md:grid-cols-${Math.min(leadership.length, 3)} gap-6">
                     ${leadership.map((item, i) => `
-                    <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft text-center card-glow" style="transition-delay: ${i * 0.1}s">
-                        <div class="w-28 h-28 mx-auto rounded-full overflow-hidden mb-4 border-3 border-primary-100 shadow-md"${mediaBoxAttr('admin:' + (item._origIdx ?? i), true)}>
-                            <img ${mediaImgAttrs('admin:' + (item._origIdx ?? i), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
+                    <div role="button" tabindex="0" data-team-card onclick="openTeamLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamLightbox(this)}" class="reveal cursor-pointer bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover hover:-translate-y-1 transition-all duration-300 text-center group card-glow" style="transition-delay: ${i * 0.1}s">
+                        <div class="w-28 h-28 mx-auto rounded-full overflow-hidden mb-4 border-3 border-primary-100 group-hover:border-primary-300 transition-colors shadow-md"${mediaBoxAttr('admin:' + (item._origIdx ?? i), true)}>
+                            <img ${mediaImgAttrs('admin:' + (item._origIdx ?? i), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" data-caption="${escapeAttr(item.name + ' — ' + item.role)}" class="w-full h-full transform group-hover:scale-105 transition-transform duration-500">
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-1">${item.name}</h3>
                         <p class="text-primary-600 font-bold text-xs uppercase tracking-wide mb-3">${item.role}</p>
@@ -4767,10 +4767,10 @@ function renderTeamPage(blockId) {
             </div>` : '';
         
         teachersHtml = other.map((item, index) => `
-            <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.05}s">
+            <div role="button" tabindex="0" data-team-card onclick="openTeamLightbox(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTeamLightbox(this)}" class="reveal cursor-pointer bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover hover:-translate-y-1 transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.05}s">
                 <div class="flex gap-4 items-start">
                     <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm"${mediaBoxAttr('admin:' + (item._origIdx ?? index), true)}>
-                        <img ${mediaImgAttrs('admin:' + (item._origIdx ?? index), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
+                        <img ${mediaImgAttrs('admin:' + (item._origIdx ?? index), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" data-caption="${escapeAttr(item.name + ' — ' + item.role)}" class="w-full h-full">
                     </div>
                     <div class="flex-1 min-w-0">
                         <h3 class="font-bold text-slate-900 mb-0.5">${item.name}</h3>
@@ -5980,11 +5980,24 @@ document.addEventListener('keydown', (e) => {
 function isLightboxableImg(img) {
     if (!img || appState.view === 'admin' || appState.page === 'admin') return false;
     if (!img.closest('section, #news-reader-modal')) return false;
-    if (img.closest('#lightbox, header, footer, .ig-reel-card, #full-editor-modal, #edit-modal, #media-editor-modal, #news-modal')) return false;
+    if (img.closest('#lightbox, header, footer, .ig-reel-card, [data-team-card], #full-editor-modal, #edit-modal, #media-editor-modal, #news-modal')) return false;
     const raw = img.dataset.fullSrc || img.getAttribute('src') || '';
     if (!raw || raw.includes('logo.png') || raw.startsWith('data:image/gif')) return false;
     return img.naturalWidth > 0 || raw.startsWith('data:image/') || /^https?:|^images\//.test(raw);
 }
+
+window.openTeamLightbox = function(card) {
+    const img = card && card.querySelector('img');
+    if (!img) return;
+    const scope = card.closest('section') || document;
+    const items = Array.from(scope.querySelectorAll('[data-team-card] img')).map(el => ({
+        src: el.dataset.fullSrc || el.currentSrc || el.src,
+        caption: el.dataset.caption || el.alt || ''
+    })).filter(it => it.src && !it.src.startsWith('data:image/gif'));
+    const clickedSrc = img.dataset.fullSrc || img.currentSrc || img.src;
+    if (!clickedSrc || clickedSrc.startsWith('data:image/gif')) return;
+    openLightbox(clickedSrc, img.dataset.caption || img.alt || '', items.length ? items : [{ src: clickedSrc, caption: img.dataset.caption || img.alt || '' }]);
+};
 
 function attachLightboxToImages() {
     if (window._lightboxDelegated) return;
