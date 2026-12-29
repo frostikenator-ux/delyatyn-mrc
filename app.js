@@ -93,6 +93,428 @@ function escapeAttr(val) {
     return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// === СИСТЕМА РЕДАГУВАННЯ ФОТО ТА КАДРУВАННЯ (100% сумісна з firestore.rules) ===
+function getMediaOverrides() {
+    const g = appState.blocks && appState.blocks.find(b => b.id === 'gallery' || b.type === 'gallery');
+    if (!g || !g.data || typeof g.data.mediaOverrides !== 'object' || !g.data.mediaOverrides) return {};
+    return g.data.mediaOverrides;
+}
+
+function ensureMediaOverrides() {
+    let g = appState.blocks && appState.blocks.find(b => b.id === 'gallery' || b.type === 'gallery');
+    if (!g) return null;
+    if (!g.data || typeof g.data !== 'object') g.data = {};
+    if (!g.data.mediaOverrides || typeof g.data.mediaOverrides !== 'object') g.data.mediaOverrides = {};
+    return g.data.mediaOverrides;
+}
+
+function isSafeMediaUrl(url) {
+    if (url === '') return true;
+    if (typeof url !== 'string' || url.length > 500) return false;
+    return /^https?:\/\//i.test(url) || (/^images\/[A-Za-z0-9/_.-]+$/.test(url) && !url.includes('..'));
+}
+
+function parsePosXY(pos) {
+    const m = String(pos || '50% 50%').trim().match(/^(\d{1,3}(?:\.\d+)?)%\s+(\d{1,3}(?:\.\d+)?)%$/);
+    if (m) {
+        return {
+            x: Math.max(0, Math.min(100, Math.round(parseFloat(m[1])))),
+            y: Math.max(0, Math.min(100, Math.round(parseFloat(m[2]))))
+        };
+    }
+    const low = String(pos || '').toLowerCase();
+    return {
+        x: low.includes('left') ? 0 : low.includes('right') ? 100 : 50,
+        y: low.includes('top') ? 0 : low.includes('bottom') ? 100 : 50
+    };
+}
+
+function getMediaCfg(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 'cover') {
+    const ov = getMediaOverrides()[slotKey] || {};
+    const url = (ov.url !== undefined && isSafeMediaUrl(ov.url) && ov.url !== '') ? ov.url : (fallbackUrl || '');
+    const pos = typeof ov.pos === 'string' && ov.pos.trim() ? ov.pos.trim() : defaultPos;
+    const fit = (ov.fit === 'contain' || ov.fit === 'cover') ? ov.fit : defaultFit;
+    const scaleNum = parseFloat(ov.scale);
+    const scale = (!isNaN(scaleNum) && scaleNum >= 1 && scaleNum <= 2) ? Math.round(scaleNum * 100) / 100 : 1;
+    const transform = scale > 1 ? `transform:scale(${scale});transform-origin:${pos};` : '';
+    const style = `object-fit:${fit};object-position:${pos};${transform}`;
+    return { url, pos, fit, scale, style, isCustom: !!getMediaOverrides()[slotKey] };
+}
+
+function mediaImgAttrs(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 'cover') {
+    const c = getMediaCfg(slotKey, fallbackUrl, defaultPos, defaultFit);
+    return `src="${escapeAttr(c.url)}" data-full-src="${escapeAttr(c.url)}" style="${c.style}"`;
+}
+
+// Збирає каталог усіх фотографій на сайті для вкладки «Фото та кадрування»
+function collectAllMediaSlots() {
+    const slots = [];
+    const add = (key, group, label, url, aspect = 'aspect-[16/10]', defaultPos = '50% 50%', defaultFit = 'cover') => {
+        if (!url && key !== 'hero:main') return;
+        slots.push({ key, group, label, url: url || '', aspect, defaultPos, defaultFit });
+    };
+
+    // 1. Hero
+    add('hero:main', 'Hero', 'Головне фото (Hero)', 'images/ig/pdr_desk.jpg', 'aspect-[4/5]', '50% 0%', 'cover');
+
+    // 2. Свіжі новини + Архів
+    (appState.siteNews || []).forEach(n => {
+        const isArch = String(n.id || '').startsWith('jimdo-');
+        add(`news:${n.id}`, isArch ? 'Архів новин' : 'Новини 2026', `${n.date} — ${n.title}`, n.imgUrl, 'aspect-[16/10]', '50% 0%', 'cover');
+    });
+
+    // 3. Instagram Reels
+    (INSTAGRAM_REELS || []).forEach(r => {
+        add(`ig:${r.id}`, 'Instagram Reels', `${r.title} (${r.date})`, r.cover, 'aspect-[9/16]', '50% 0%', 'cover');
+    });
+
+    // 4. Галерея
+    const galBlock = appState.blocks.find(b => b.type === 'gallery');
+    if (galBlock && Array.isArray(galBlock.data.items)) {
+        galBlock.data.items.forEach((it, i) => {
+            add(`gallery:${i}`, 'Галерея', it.alt || `Фото ${i + 1}`, it.url, 'aspect-[16/10]', '50% 0%', 'cover');
+        });
+    }
+
+    // 5. Адміністрація та Викладачі
+    const adminBlock = appState.blocks.find(b => b.id === 'administration');
+    if (adminBlock && Array.isArray(adminBlock.data.items)) {
+        adminBlock.data.items.forEach((it, i) => {
+            add(`admin:${i}`, 'Адміністрація', `${it.name} (${it.role})`, it.imgUrl, 'aspect-square', '50% 0%', 'cover');
+        });
+    }
+    const teachersBlock = appState.blocks.find(b => b.id === 'teachers');
+    if (teachersBlock && Array.isArray(teachersBlock.data.items)) {
+        teachersBlock.data.items.forEach((it, i) => {
+            add(`teacher:${i}`, 'Викладачі', `${it.name} (${it.role})`, it.imgUrl, 'aspect-square', '50% 0%', 'cover');
+        });
+    }
+
+    // 6. Випускники та Відгуки
+    const gradBlock = appState.blocks.find(b => b.id === 'graduates');
+    if (gradBlock && Array.isArray(gradBlock.data.items)) {
+        gradBlock.data.items.forEach((it, i) => {
+            add(`grad:${i}`, 'Випускники', `${it.name} (${it.profession})`, it.avatar, 'aspect-square', '50% 50%', 'cover');
+        });
+    }
+    (appState.testimonials || []).forEach((it, i) => {
+        add(`testimonial:${i}`, 'Відгуки', `${it.name} (${it.role})`, it.avatar, 'aspect-square', '50% 50%', 'cover');
+    });
+
+    // 7. Професії
+    const profBlock = appState.blocks.find(b => b.type === 'grid');
+    if (profBlock && Array.isArray(profBlock.data.items)) {
+        profBlock.data.items.forEach((p, pi) => {
+            const imgs = (p.detail && Array.isArray(p.detail.images)) ? p.detail.images : [];
+            imgs.forEach((url, ii) => {
+                add(`prof:${pi}:${ii}`, 'Професії', `${p.title} — фото ${ii + 1}`, url, 'aspect-[16/10]', '50% 50%', 'cover');
+            });
+        });
+    }
+
+    // 8. Обкладинки сторінок / статей
+    appState.blocks.forEach(b => {
+        if (b.type === 'article' && b.data && b.data.imgUrl) {
+            add(`block:${b.id}`, 'Сторінки', `${b.title} (головне фото)`, b.data.imgUrl, 'aspect-[16/9]', '50% 50%', 'cover');
+        }
+    });
+
+    // 9. Архів історії, ресурсів, плакати, ментальне здоров'я, профорієнтація, QR
+    JIMDO_HISTORY_PHOTOS.forEach((p, i) => add(`history:${i}`, 'Історія', p.alt, p.url, 'aspect-[16/10]', '50% 0%', 'cover'));
+    JIMDO_RESOURCE_PHOTOS.forEach((p, i) => add(`resources:${i}`, 'Ресурси', p.alt, p.url, 'aspect-[16/10]', '50% 50%', 'cover'));
+    JIMDO_TRAFFICKING_POSTERS.forEach((p, i) => add(`trafficking:${i}`, 'Плакати / Картки', p.alt, p.url, 'aspect-[4/3]', '50% 50%', 'contain'));
+    JIMDO_MENTAL_PHOTOS.forEach((p, i) => add(`mental:${i}`, 'Плакати / Картки', p.alt, p.url, 'aspect-[16/10]', '50% 50%', 'cover'));
+    JIMDO_CAREER_ITEMS.forEach((c, i) => add(`career:${i}`, 'Плакати / Картки', `Профорієнтація: ${c.title}`, c.img, 'aspect-[16/10]', '50% 50%', 'cover'));
+    add('cyber:qr', 'Плакати / Картки', 'Кібер Брама — QR-код', CYBER_QR_IMG, 'aspect-square', '50% 50%', 'contain');
+
+    return slots;
+}
+
+window._mediaActiveGroup = 'Усі';
+window._mediaSearchQuery = '';
+
+window.filterMediaTab = function(group) {
+    window._mediaActiveGroup = group || 'Усі';
+    renderMediaManager();
+};
+
+window.searchMediaTab = function(q) {
+    window._mediaSearchQuery = String(q || '').toLowerCase().trim();
+    renderMediaManager();
+};
+
+window.renderMediaManager = function() {
+    const host = document.getElementById('media-manager-root');
+    if (!host) return;
+    const allSlots = collectAllMediaSlots();
+    const groups = ['Усі', ...new Set(allSlots.map(s => s.group))];
+    const q = window._mediaSearchQuery || '';
+    const ag = window._mediaActiveGroup || 'Усі';
+    const overrides = getMediaOverrides();
+    const filtered = allSlots.filter(s => {
+        if (ag !== 'Усі' && s.group !== ag) return false;
+        if (q && !(s.label.toLowerCase().includes(q) || s.group.toLowerCase().includes(q) || s.url.toLowerCase().includes(q) || s.key.toLowerCase().includes(q))) return false;
+        return true;
+    });
+    const customCount = Object.keys(overrides).length;
+    host.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+            <div class="text-sm text-slate-600">Всього фото-слотів: <strong>${allSlots.length}</strong> • Змінено вручну: <strong class="text-primary-700">${customCount}</strong></div>
+            <input type="search" value="${esc(window._mediaSearchQuery || '')}" oninput="searchMediaTab(this.value)" placeholder="Пошук по блоку, назві або шляху..." class="w-full md:w-72 border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-5">
+            ${groups.map(g => {
+                const cnt = g === 'Усі' ? allSlots.length : allSlots.filter(s => s.group === g).length;
+                const active = g === ag;
+                return `<button type="button" onclick="filterMediaTab('${escapeAttr(g)}')" class="px-3 py-1.5 rounded-full text-xs font-bold transition-colors ${active ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${esc(g)} (${cnt})</button>`;
+            }).join('')}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filtered.map(s => {
+                const c = getMediaCfg(s.key, s.url, s.defaultPos, s.defaultFit);
+                const { x, y } = parsePosXY(c.pos);
+                return `
+                <div class="rounded-2xl border ${c.isCustom ? 'border-gold-500/80 bg-gold-50/30' : 'border-slate-200 bg-white'} overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+                    <div class="relative h-40 bg-slate-100 overflow-hidden cursor-pointer" onclick="openMediaEditor('${escapeAttr(s.key)}')">
+                        <img src="${escapeAttr(c.url)}" alt="${escapeAttr(s.label)}" class="w-full h-full" style="${c.style}" loading="lazy">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">${esc(s.group)}</span>
+                        ${c.isCustom ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-gold-500 text-primary-900 text-[10px] font-black">Змінено</span>` : ''}
+                    </div>
+                    <div class="p-3 flex-1 flex flex-col">
+                        <p class="text-xs font-bold text-slate-800 line-clamp-2 mb-1">${esc(s.label)}</p>
+                        <p class="text-[11px] text-slate-400 font-medium mb-2">X:${x}% • Y:${y}% • ${c.fit}${c.scale > 1 ? ` • ${Math.round(c.scale*100)}%` : ''}</p>
+                        <button type="button" onclick="openMediaEditor('${escapeAttr(s.key)}')" class="mt-auto w-full py-2 rounded-xl bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-crop"></i> Налаштувати / Замінити
+                        </button>
+                    </div>
+                </div>`;
+            }).join('') || '<p class="col-span-full text-center text-slate-400 py-8 text-sm">Нічого не знайдено</p>'}
+        </div>`;
+};
+
+function syncMediaUrlBack(slotKey, newUrl) {
+    if (!newUrl && slotKey !== 'hero:main') return;
+    if (slotKey.startsWith('block:')) {
+        const b = appState.blocks.find(x => x.id === slotKey.slice(6));
+        if (b && b.data) b.data.imgUrl = newUrl;
+    } else if (slotKey.startsWith('news:')) {
+        const n = appState.siteNews.find(x => x.id === slotKey.slice(5));
+        if (n) n.imgUrl = newUrl;
+    } else if (slotKey.startsWith('gallery:')) {
+        const i = parseInt(slotKey.slice(8), 10);
+        const g = appState.blocks.find(x => x.type === 'gallery');
+        if (g && g.data.items && g.data.items[i]) g.data.items[i].url = newUrl;
+    } else if (slotKey.startsWith('admin:')) {
+        const i = parseInt(slotKey.slice(6), 10);
+        const b = appState.blocks.find(x => x.id === 'administration');
+        if (b && b.data.items && b.data.items[i]) b.data.items[i].imgUrl = newUrl;
+    } else if (slotKey.startsWith('teacher:')) {
+        const i = parseInt(slotKey.slice(8), 10);
+        const b = appState.blocks.find(x => x.id === 'teachers');
+        if (b && b.data.items && b.data.items[i]) b.data.items[i].imgUrl = newUrl;
+    } else if (slotKey.startsWith('grad:')) {
+        const i = parseInt(slotKey.slice(5), 10);
+        const b = appState.blocks.find(x => x.id === 'graduates');
+        if (b && b.data.items && b.data.items[i]) b.data.items[i].avatar = newUrl;
+    } else if (slotKey.startsWith('testimonial:')) {
+        const i = parseInt(slotKey.slice(12), 10);
+        if (appState.testimonials && appState.testimonials[i]) appState.testimonials[i].avatar = newUrl;
+    } else if (slotKey.startsWith('prof:')) {
+        const parts = slotKey.split(':');
+        const pi = parseInt(parts[1], 10);
+        const ii = parseInt(parts[2], 10);
+        const pb = appState.blocks.find(x => x.type === 'grid');
+        if (pb && pb.data.items && pb.data.items[pi] && pb.data.items[pi].detail && Array.isArray(pb.data.items[pi].detail.images)) {
+            pb.data.items[pi].detail.images[ii] = newUrl;
+        }
+    }
+}
+
+window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '') {
+    const slot = collectAllMediaSlots().find(s => s.key === slotKey) || {
+        key: slotKey, group: 'Фото', label: labelOverride || slotKey, url: fallbackUrl, aspect: 'aspect-[16/10]', defaultPos: '50% 50%', defaultFit: 'cover'
+    };
+    const cfg = getMediaCfg(slotKey, slot.url || fallbackUrl, slot.defaultPos, slot.defaultFit);
+    const initXY = parsePosXY(cfg.pos);
+    const localChoices = [...new Set(collectAllMediaSlots().map(s => s.url).filter(u => u && u.startsWith('images/')))].sort();
+
+    document.getElementById('media-editor-modal')?.remove();
+    const modal = document.createElement('div');
+    modal.id = 'media-editor-modal';
+    modal.className = 'fixed inset-0 z-[120] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4';
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-primary-600">${esc(slot.group)}</span>
+                    <h3 class="text-lg font-bold text-slate-900 truncate">${esc(labelOverride || slot.label)}</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('media-editor-modal').remove()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0"><i class="ph-bold ph-x"></i></button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+                    <div class="md:col-span-7">
+                        <p class="text-xs font-bold text-slate-500 mb-2">Натисніть або перетягніть точку фокусу прямо на фото:</p>
+                        <div id="me-stage" class="relative w-full ${slot.aspect} max-h-[360px] mx-auto rounded-2xl overflow-hidden border-2 border-primary-200 bg-slate-100 cursor-crosshair select-none touch-none shadow-inner">
+                            <img id="me-preview" src="${escapeAttr(cfg.url)}" alt="" class="w-full h-full pointer-events-none" style="${cfg.style}">
+                            <div id="me-crosshair" class="absolute w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border-2 border-white bg-gold-500/80 shadow-lg pointer-events-none ring-2 ring-primary-900/50" style="left:${initXY.x}%;top:${initXY.y}%;"></div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-5 space-y-4">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Горизонталь (X)</span><span id="me-x-val">${initXY.x}%</span></div>
+                            <input id="me-x" type="range" min="0" max="100" value="${initXY.x}" class="w-full accent-primary-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Вертикаль (Y)</span><span id="me-y-val">${initXY.y}%</span></div>
+                            <input id="me-y" type="range" min="0" max="100" value="${initXY.y}" class="w-full accent-primary-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Масштаб (Zoom)</span><span id="me-z-val">${Math.round(cfg.scale * 100)}%</span></div>
+                            <input id="me-z" type="range" min="100" max="200" step="5" value="${Math.round(cfg.scale * 100)}" class="w-full accent-primary-600">
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-600 mb-1.5">Режим відображення</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" data-me-fit="cover" class="me-fit-btn py-2 rounded-xl text-xs font-bold border ${cfg.fit === 'cover' ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">Заповнити (cover)</button>
+                                <button type="button" data-me-fit="contain" class="me-fit-btn py-2 rounded-xl text-xs font-bold border ${cfg.fit === 'contain' ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200'}">Ціле фото (contain)</button>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-600 mb-1.5">Швидке центрування</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-me-preset="50,0" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary-50 text-xs font-bold text-slate-700">Верх</button>
+                                <button type="button" data-me-preset="50,50" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary-50 text-xs font-bold text-slate-700">Центр</button>
+                                <button type="button" data-me-preset="50,100" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary-50 text-xs font-bold text-slate-700">Низ</button>
+                                <button type="button" data-me-preset="0,50" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary-50 text-xs font-bold text-slate-700">Ліво</button>
+                                <button type="button" data-me-preset="100,50" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary-50 text-xs font-bold text-slate-700">Право</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-slate-100 pt-4 space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Шлях або URL зображення</label>
+                        <input id="me-url" type="text" value="${escapeAttr(cfg.url)}" placeholder="images/... або https://..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Або обрати з локальних фото проєкту</label>
+                        <select id="me-local-pick" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50">
+                            <option value="">— вибрати існуюче фото —</option>
+                            ${localChoices.map(u => `<option value="${escapeAttr(u)}" ${u === cfg.url ? 'selected' : ''}>${esc(u)}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" id="me-reset-btn" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-red-50 hover:text-red-600 text-xs font-bold text-slate-600 transition-colors">Скинути на стандартне</button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="document.getElementById('media-editor-modal').remove()" class="px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold">Скасувати</button>
+                    <button type="button" id="me-save-btn" class="px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-md flex items-center gap-1.5"><i class="ph-bold ph-check"></i> Зберегти</button>
+                </div>
+            </div>
+        </div>`;
+    document.body.appendChild(modal);
+
+    let state = { x: initXY.x, y: initXY.y, z: Math.round(cfg.scale * 100), fit: cfg.fit, url: cfg.url };
+    const prev = modal.querySelector('#me-preview');
+    const cross = modal.querySelector('#me-crosshair');
+    const xEl = modal.querySelector('#me-x');
+    const yEl = modal.querySelector('#me-y');
+    const zEl = modal.querySelector('#me-z');
+    const urlEl = modal.querySelector('#me-url');
+    const stage = modal.querySelector('#me-stage');
+
+    const applyPreview = () => {
+        const pos = `${state.x}% ${state.y}%`;
+        const scale = state.z / 100;
+        prev.style.objectFit = state.fit;
+        prev.style.objectPosition = pos;
+        prev.style.transformOrigin = pos;
+        prev.style.transform = scale > 1 ? `scale(${scale})` : '';
+        cross.style.left = state.x + '%';
+        cross.style.top = state.y + '%';
+        modal.querySelector('#me-x-val').textContent = state.x + '%';
+        modal.querySelector('#me-y-val').textContent = state.y + '%';
+        modal.querySelector('#me-z-val').textContent = state.z + '%';
+        xEl.value = state.x;
+        yEl.value = state.y;
+        zEl.value = state.z;
+        modal.querySelectorAll('.me-fit-btn').forEach(b => {
+            const on = b.dataset.meFit === state.fit;
+            b.className = 'me-fit-btn py-2 rounded-xl text-xs font-bold border ' + (on ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200');
+        });
+    };
+
+    const setFromPointer = (ev) => {
+        const rect = stage.getBoundingClientRect();
+        const cx = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const cy = ev.touches ? ev.touches[0].clientY : ev.clientY;
+        state.x = Math.max(0, Math.min(100, Math.round(((cx - rect.left) / rect.width) * 100)));
+        state.y = Math.max(0, Math.min(100, Math.round(((cy - rect.top) / rect.height) * 100)));
+        applyPreview();
+    };
+    let dragging = false;
+    stage.addEventListener('pointerdown', e => { dragging = true; stage.setPointerCapture?.(e.pointerId); setFromPointer(e); });
+    stage.addEventListener('pointermove', e => { if (dragging) setFromPointer(e); });
+    stage.addEventListener('pointerup', () => { dragging = false; });
+
+    xEl.addEventListener('input', () => { state.x = parseInt(xEl.value, 10) || 0; applyPreview(); });
+    yEl.addEventListener('input', () => { state.y = parseInt(yEl.value, 10) || 0; applyPreview(); });
+    zEl.addEventListener('input', () => { state.z = parseInt(zEl.value, 10) || 100; applyPreview(); });
+    modal.querySelectorAll('.me-fit-btn').forEach(b => b.addEventListener('click', () => { state.fit = b.dataset.meFit; applyPreview(); }));
+    modal.querySelectorAll('[data-me-preset]').forEach(b => b.addEventListener('click', () => {
+        const [px, py] = b.dataset.mePreset.split(',').map(Number);
+        state.x = px; state.y = py; applyPreview();
+    }));
+    urlEl.addEventListener('input', () => { state.url = urlEl.value.trim(); prev.src = state.url; });
+    modal.querySelector('#me-local-pick').addEventListener('change', (e) => {
+        if (e.target.value) { urlEl.value = e.target.value; state.url = e.target.value; prev.src = state.url; }
+    });
+
+    modal.querySelector('#me-reset-btn').addEventListener('click', () => {
+        const ov = ensureMediaOverrides();
+        if (ov) delete ov[slotKey];
+        modal.remove();
+        triggerAutoSave();
+        if (document.getElementById('media-manager-root')) renderMediaManager();
+        showToast('Скинуто до стандартного центрування', 'success');
+    });
+
+    modal.querySelector('#me-save-btn').addEventListener('click', () => {
+        const cleanUrl = urlEl.value.trim();
+        if (!isSafeMediaUrl(cleanUrl)) {
+            showToast('Невірний URL (дозволено https://... або images/...)', 'error');
+            return;
+        }
+        const ov = ensureMediaOverrides();
+        if (!ov) { showToast('Блок галереї не знайдено', 'error'); return; }
+        const entry = {
+            pos: `${state.x}% ${state.y}%`,
+            fit: state.fit,
+            scale: Math.round(state.z) / 100
+        };
+        if (cleanUrl && cleanUrl !== slot.url) {
+            entry.url = cleanUrl;
+            syncMediaUrlBack(slotKey, cleanUrl);
+        }
+        ov[slotKey] = entry;
+        modal.remove();
+        triggerAutoSave();
+        if (document.getElementById('media-manager-root')) renderMediaManager();
+        // If opened from block editor, keep input synced
+        if (slotKey.startsWith('block:')) {
+            const inp = document.getElementById('edit-imgUrl');
+            const pr = document.getElementById('img-preview-modal');
+            if (inp && cleanUrl) inp.value = cleanUrl;
+            if (pr) { if (cleanUrl) pr.src = cleanUrl; pr.style.objectFit = entry.fit; pr.style.objectPosition = entry.pos; }
+        }
+        showToast('Налаштування фото збережено', 'success');
+    });
+};
+
+
 // === ДАНІ, ПЕРЕНЕСЕНІ ЗІ СТАРОГО САЙТУ (ОФЛАЙН-ЛОКАЛЬНІ РЕСУРСИ) ===
 const DMRC_DOCS = [
     {
@@ -2109,7 +2531,7 @@ function renderPublicSite() {
         const profIndex = parseInt(appState.page.replace('profession-', ''));
         const profBlock = appState.blocks.find(b => b.type === 'grid');
         if (profBlock && profBlock.data.items[profIndex]) {
-            html += renderProfessionPage(profBlock.data.items[profIndex]);
+            html += renderProfessionPage(profBlock.data.items[profIndex], profIndex);
         } else {
             html += renderNotFound();
         }
@@ -2146,7 +2568,8 @@ function renderPublicSite() {
             if (!block.visible) return;
             // Збираємо людей для об'єднаного блоку
             if (block.id === 'administration' || block.id === 'teachers') {
-                teamCombined.push(...block.data.items);
+                const pfx = block.id === 'administration' ? 'admin' : 'teacher';
+                teamCombined.push(...block.data.items.map((it, idx) => ({ ...it, _slotKey: pfx + ':' + idx })));
                 return;
             }
             // Блоки які НЕ показуються на головній (тільки через меню)
@@ -2333,7 +2756,7 @@ function renderFullPageExtras(block) {
                 </ul>
             </div>
             <div class="bg-white rounded-3xl p-6 border border-slate-200 flex flex-col items-center text-center">
-                <img src="${CYBER_QR_IMG}" alt="QR-код Кібер Брама" class="w-48 h-48 object-contain border border-slate-100 rounded-xl p-2 bg-white mb-3">
+                <div class="w-48 h-48 overflow-hidden border border-slate-100 rounded-xl p-2 bg-white mb-3"><img ${mediaImgAttrs('cyber:qr', CYBER_QR_IMG, '50% 50%', 'contain')} alt="QR-код Кібер Брама" class="w-full h-full"></div>
                 <p class="text-sm font-semibold text-slate-600">Скануйте QR-код та переходьте до матеріалів «Кібер Брама»</p>
             </div>
         </div>
@@ -2408,7 +2831,7 @@ function renderFullPageExtras(block) {
         <div class="mt-10">
             <h2 class="text-2xl font-bold text-slate-900 mb-5 heading-display">Інформаційні матеріали та пам’ятки</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${JIMDO_TRAFFICKING_POSTERS.map(p => `<img src="${p.url}" alt="${escapeAttr(p.alt)}" class="w-full rounded-2xl border border-slate-200 shadow-soft clickable-image bg-white" data-full-src="${p.url}" loading="lazy">`).join('')}
+                ${JIMDO_TRAFFICKING_POSTERS.map((p, i) => `<div class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-white"><img ${mediaImgAttrs('trafficking:' + i, p.url, '50% 50%', 'contain')} alt="${escapeAttr(p.alt)}" class="w-full clickable-image" loading="lazy"></div>`).join('')}
             </div>
         </div>`;
     }
@@ -2418,7 +2841,7 @@ function renderFullPageExtras(block) {
             <a href="https://www.youtube.com/playlist?list=PLC_UdmXsjq2ceMYVM6IUZVl2GLi1zFpw" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm"><i class="ph-fill ph-youtube-logo text-xl"></i> Дивитися комікс «Ден і Рора проти корпорації»</a>
         </div>
         <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${JIMDO_MENTAL_PHOTOS.map(p => `<img src="${p.url}" alt="${escapeAttr(p.alt)}" class="w-full h-72 object-cover rounded-2xl border border-slate-200 shadow-soft clickable-image" data-full-src="${p.url}" loading="lazy">`).join('')}
+            ${JIMDO_MENTAL_PHOTOS.map((p, i) => `<div class="h-72 rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-slate-100"><img ${mediaImgAttrs('mental:' + i, p.url, '50% 50%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>`).join('')}
         </div>`;
     }
     if (block.id === 'occupational-safety') return renderEduTestsHtml('ohrana');
@@ -2427,9 +2850,9 @@ function renderFullPageExtras(block) {
     if (block.id === 'career-guidance') {
         return `
         <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            ${JIMDO_CAREER_ITEMS.map(c => `
+            ${JIMDO_CAREER_ITEMS.map((c, i) => `
             <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-soft flex flex-col">
-                <img src="${c.img}" alt="${escapeAttr(c.title)}" class="w-full h-44 object-cover" loading="lazy">
+                <div class="w-full h-44 overflow-hidden bg-slate-100"><img ${mediaImgAttrs('career:' + i, c.img, '50% 50%', 'cover')} alt="${escapeAttr(c.title)}" class="w-full h-full" loading="lazy"></div>
                 <div class="p-5 flex-1 flex flex-col">
                     <h3 class="font-bold text-slate-900 text-lg mb-2">${esc(c.title)}</h3>
                     <p class="text-sm text-slate-600 flex-1 mb-4">${esc(c.desc)}</p>
@@ -2492,7 +2915,7 @@ function renderFullPage(block) {
                 </nav>
                 <span class="text-primary-600 font-black tracking-widest uppercase text-xs mb-3 block">${block.title}</span>
                 <h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 mb-8 heading-display">${block.data.heading}</h1>
-                ${block.data.imgUrl ? `<img src="${block.data.imgUrl}" alt="${block.title}" class="w-full h-[400px] object-cover rounded-3xl shadow-xl mb-8 clickable-image" data-full-src="${block.data.imgUrl}">` : ''}
+                ${block.data.imgUrl ? `<div class="w-full h-[400px] rounded-3xl overflow-hidden shadow-xl mb-8 bg-slate-100"><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>` : ''}
                 <div class="prose prose-lg max-w-none text-slate-700 leading-relaxed font-medium text-lg">
                     <p>${block.data.content}</p>
                 </div>
@@ -2523,7 +2946,7 @@ window.openNewsArticle = function(id) {
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
     modal.innerHTML = `
         <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-            ${item.imgUrl ? `<img src="${escapeAttr(item.imgUrl)}" alt="${escapeAttr(item.title)}" class="w-full max-h-80 object-cover object-top rounded-t-3xl">` : ''}
+            ${item.imgUrl ? `<div class="w-full h-72 overflow-hidden rounded-t-3xl bg-slate-100"><img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-full"></div>` : ''}
             <div class="p-6 md:p-8">
                 <div class="flex items-center justify-between gap-4 mb-3">
                     <span class="text-xs font-bold text-primary-700 bg-primary-50 px-3 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
@@ -2558,7 +2981,7 @@ function renderNewsPage() {
     const siteNewsHtml = freshNews.map((item, i) => `
         <article class="reveal bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-hover transition-all duration-300 group" style="transition-delay: ${i * 0.1}s">
             <div class="relative overflow-hidden">
-                <img src="${item.imgUrl}" alt="${escapeAttr(item.title)}" class="w-full h-56 object-cover object-top group-hover:scale-105 transition-transform duration-500 clickable-image" data-full-src="${item.imgUrl}" loading="lazy">
+                <img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-56 group-hover:scale-105 transition-transform duration-500 clickable-image" loading="lazy">
                 <span class="absolute top-4 left-4 bg-primary-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">${new Date(item.date).toLocaleDateString('uk-UA', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
             </div>
             <div class="p-6">
@@ -2651,7 +3074,7 @@ function renderNewsPage() {
                 <div id="jimdo-archive-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     ${archiveNews.map(item => `
                     <article class="archive-news-card bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-hover transition-all flex flex-col cursor-pointer border border-slate-100" data-year="${esc(String(item.date || '').slice(0, 4))}" onclick="openNewsArticle('${escapeAttr(item.id)}')">
-                        ${item.imgUrl ? `<div class="relative overflow-hidden h-44"><img src="${escapeAttr(item.imgUrl)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover object-top" loading="lazy"><span class="absolute top-3 left-3 bg-primary-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA')}</span></div>` : ''}
+                        ${item.imgUrl ? `<div class="relative overflow-hidden h-44"><img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-full" loading="lazy"><span class="absolute top-3 left-3 bg-primary-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA')}</span></div>` : ''}
                         <div class="p-5 flex-1 flex flex-col">
                             <h3 class="font-bold text-slate-900 mb-2 line-clamp-2">${esc(item.title)}</h3>
                             <p class="text-slate-500 text-sm line-clamp-2 flex-1">${esc(item.excerpt)}</p>
@@ -2678,7 +3101,7 @@ function renderNotFound() {
 }
 
 // Сторінка професії
-function renderProfessionPage(prof) {
+function renderProfessionPage(prof, profIdx = 0) {
     const d = prof.detail || {};
     const colorMap = { blue: 'from-blue-600 to-blue-700', rose: 'from-rose-600 to-rose-700', purple: 'from-purple-600 to-purple-700', amber: 'from-amber-600 to-amber-700', green: 'from-emerald-600 to-emerald-700' };
     const gradient = colorMap[prof.color] || colorMap.blue;
@@ -2723,7 +3146,7 @@ function renderProfessionPage(prof) {
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     ${images.map((img, i) => `
                         <div class="img-overlay rounded-2xl reveal" style="transition-delay: ${i * 0.1}s">
-                            <img src="${img}" alt="${prof.title}" class="w-full h-56 object-cover cursor-pointer clickable-image" data-full-src="${img}">
+                            <img ${mediaImgAttrs('prof:' + profIdx + ':' + i, img, '50% 50%', 'cover')} alt="${escapeAttr(prof.title)}" class="w-full h-56 cursor-pointer clickable-image">
                             <div class="overlay-text">${prof.title}</div>
                         </div>
                     `).join('')}
@@ -2772,7 +3195,7 @@ function renderTestimonials(block) {
     const slidesHtml = items.map((item, i) => `
         <div class="testimonial-slide">
             <div class="testimonial-card max-w-2xl mx-auto text-center">
-                <img src="${item.avatar}" alt="${item.name}" class="w-20 h-20 rounded-full mx-auto mb-4 border-4 border-primary-100 object-cover shadow-md">
+                <div class="w-20 h-20 rounded-full mx-auto mb-4 border-4 border-primary-100 overflow-hidden shadow-md"><img ${mediaImgAttrs('testimonial:' + i, item.avatar, '50% 50%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full"></div>
                 <p class="text-slate-600 text-lg leading-relaxed italic mb-6 relative z-10">"${item.text}"</p>
                 <h4 class="font-bold text-slate-900">${item.name}</h4>
                 <p class="text-primary-600 text-sm font-semibold">${item.role}</p>
@@ -2850,7 +3273,7 @@ function renderGraduates(block) {
     let cards = block.data.items.map((item, index) => `
         <div class="reveal bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 graduate-card card-glow" style="transition-delay: ${index * 0.15}s">
             <div class="flex items-center gap-4 mb-5">
-                <img src="${item.avatar}" alt="${item.name}" class="graduate-avatar">
+                <div class="graduate-avatar overflow-hidden shrink-0"><img ${mediaImgAttrs('grad:' + index, item.avatar, '50% 50%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full"></div>
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">${item.name}</h3>
                     <div class="flex items-center gap-2 mt-1">
@@ -2909,7 +3332,7 @@ function renderGallery(block) {
     const cats = ['all', ...new Set(block.data.items.map(i => i.category))];
     const itemsHtml = block.data.items.map((item, i) => `
         <div class="img-overlay reveal" style="transition-delay: ${i * 0.05}s" data-cat="${item.category}">
-            <img src="${item.url}" alt="${item.alt}" class="w-full h-64 object-cover object-top cursor-pointer clickable-image" data-full-src="${item.url}">
+            <img ${mediaImgAttrs('gallery:' + i, item.url, '50% 0%', 'cover')} alt="${escapeAttr(item.alt)}" class="w-full h-64 cursor-pointer clickable-image">
             <div class="overlay-text">${item.alt}</div>
         </div>
     `).join('');
@@ -2948,7 +3371,7 @@ function renderGallery(block) {
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                     ${INSTAGRAM_REELS.map(r => `
                     <div class="ig-reel-card relative aspect-[9/16] rounded-2xl overflow-hidden shadow-soft border border-slate-200/80 bg-slate-900 group">
-                        <img src="${r.cover}" alt="${escapeAttr(r.title)}" class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                        <img ${mediaImgAttrs('ig:' + r.id, r.cover, '50% 0%', 'cover')} alt="${escapeAttr(r.title)}" class="w-full h-full group-hover:scale-105 transition-transform duration-500" loading="lazy">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
                         <span class="absolute top-3 left-3 inline-flex items-center gap-1 bg-black/55 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
                             <i class="ph-fill ph-play"></i> Reel
@@ -3264,7 +3687,7 @@ function renderHero(block) {
                 </div>
                 <div class="relative hidden md:block reveal" style="transition-delay: 0.2s">
                     <div class="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-indigo-900/20 border-[8px] border-white transform hover:scale-[1.02] transition-transform duration-500">
-                        <img src="images/ig/pdr_desk.jpg" alt="Автоклас Делятинського МРЦ — викладачі, стенди ПДР та тренажер водіння" class="w-full h-[550px] object-cover object-top clickable-image" data-full-src="images/ig/pdr_desk.jpg">
+                        <img ${mediaImgAttrs('hero:main', 'images/ig/pdr_desk.jpg', '50% 0%', 'cover')} alt="Автоклас Делятинського МРЦ — викладачі, стенди ПДР та тренажер водіння" class="w-full h-[550px] clickable-image">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/10 to-transparent"></div>
                     </div>
                     <!-- Плаваюча плашка з Glassmorphism -->
@@ -3318,7 +3741,7 @@ function renderFacebookFeed(block) {
         return `
         <article class="bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-hover transition-all duration-300 group cursor-pointer flex flex-col" onclick="${srcUrl ? `window.open('${srcUrl}','_blank','noopener')` : `navigateTo('news')`}">
             <div class="relative overflow-hidden">
-                <img src="${item.imgUrl}" alt="${escapeAttr(item.title)}" class="w-full h-48 object-cover object-top group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                <img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-48 group-hover:scale-105 transition-transform duration-500" loading="lazy">
                 <span class="absolute top-3 left-3 bg-primary-600 text-white text-xs font-bold px-3 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })}</span>
                 ${srcUrl ? `<span class="absolute top-3 right-3 bg-black/55 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><i class="ph-fill ${srcUrl.includes('instagram') ? 'ph-instagram-logo' : 'ph-facebook-logo'}"></i> ${srcUrl.includes('instagram') ? 'IG' : 'FB'}</span>` : ''}
             </div>
@@ -3407,9 +3830,9 @@ function renderArticle(block) {
         <div class="mt-16">
             <h2 class="text-2xl font-bold text-slate-900 mb-6 heading-display text-center reveal">Архівні світлини та документи історії</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                ${JIMDO_HISTORY_PHOTOS.map(p => `
+                ${JIMDO_HISTORY_PHOTOS.map((p, i) => `
                 <figure class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-soft">
-                    <img src="${p.url}" alt="${escapeAttr(p.alt)}" class="w-full h-56 object-cover object-top clickable-image" data-full-src="${p.url}" loading="lazy">
+                    <div class="w-full h-56 overflow-hidden bg-slate-100"><img ${mediaImgAttrs('history:' + i, p.url, '50% 0%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>
                     <figcaption class="p-3 text-xs font-semibold text-slate-600">${esc(p.alt)}</figcaption>
                 </figure>`).join('')}
             </div>
@@ -3419,9 +3842,9 @@ function renderArticle(block) {
         <div class="mt-16">
             <h2 class="text-2xl font-bold text-slate-900 mb-6 heading-display text-center reveal">Фотогалерея ресурсів та автопарку</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                ${JIMDO_RESOURCE_PHOTOS.map(p => `
-                <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-white">
-                    <img src="${p.url}" alt="${escapeAttr(p.alt)}" class="w-full h-52 object-cover clickable-image" data-full-src="${p.url}" loading="lazy">
+                ${JIMDO_RESOURCE_PHOTOS.map((p, i) => `
+                <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-white h-52">
+                    <img ${mediaImgAttrs('resources:' + i, p.url, '50% 50%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy">
                 </div>`).join('')}
             </div>
         </div>`;
@@ -3576,7 +3999,7 @@ function renderArticle(block) {
                 </div>
                 <div class="order-1 lg:order-2 relative reveal" style="transition-delay: 0.2s">
                     <div class="absolute inset-0 bg-gradient-to-tr from-primary-600 to-indigo-400 rounded-3xl transform translate-x-4 translate-y-4 opacity-20"></div>
-                    <img src="${block.data.imgUrl}" alt="${block.title}" class="relative rounded-3xl shadow-2xl shadow-slate-300/50 w-full h-[400px] object-cover border-4 border-white clickable-image" data-full-src="${block.data.imgUrl}">
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/50 w-full h-[400px] border-4 border-white bg-slate-100"><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>
                 </div>
             </div>
             ${timelineHtml}
@@ -3641,7 +4064,7 @@ function renderTeam(block) {
     let cards = items.map((item, index) => `
         <div class="reveal bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 text-center group card-glow" style="transition-delay: ${index * 0.15}s">
             <div class="w-32 h-32 mx-auto rounded-full overflow-hidden mb-6 border-4 border-primary-50 group-hover:border-primary-200 transition-colors relative shadow-inner">
-                <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top transform group-hover:scale-110 transition-transform duration-500">
+                <img ${mediaImgAttrs((block.id === 'administration' ? 'admin:' : 'teacher:') + index, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full transform group-hover:scale-110 transition-transform duration-500">
             </div>
             <h3 class="text-xl font-bold text-slate-900 mb-1">${item.name}</h3>
             <p class="text-primary-600 font-bold text-sm uppercase tracking-wide mb-4">${item.role}</p>
@@ -3679,7 +4102,7 @@ function renderPeopleCombined(allItems) {
         <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.12}s">
             <div class="flex gap-4 items-start">
                 <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm">
-                    <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top">
+                    <img ${mediaImgAttrs(item._slotKey || ('admin:' + index), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
                 </div>
                 <div class="flex-1 min-w-0">
                     <h3 class="font-bold text-slate-900 mb-0.5">${item.name}</h3>
@@ -3725,7 +4148,7 @@ function renderTeamPage(blockId) {
         <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.08}s">
             <div class="flex gap-5">
                 <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 border-2 border-primary-100 group-hover:border-primary-300 transition-colors shadow-md">
-                    <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top transform group-hover:scale-110 transition-transform duration-500">
+                    <img ${mediaImgAttrs((blockId === 'administration' ? 'admin:' : 'teacher:') + index, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full transform group-hover:scale-110 transition-transform duration-500">
                 </div>
                 <div class="flex-1 min-w-0">
                     <h3 class="text-lg font-bold text-slate-900 mb-1">${item.name}</h3>
@@ -3748,8 +4171,9 @@ function renderTeamPage(blockId) {
     
     if (blockId === 'administration') {
         const isLead = r => /директор|заступник/i.test(r);
-        const leadership = block.data.items.filter(i => isLead(i.role));
-        const other = block.data.items.filter(i => !isLead(i.role));
+        const indexedItems = block.data.items.map((it, origIdx) => ({ ...it, _origIdx: origIdx }));
+        const leadership = indexedItems.filter(i => isLead(i.role));
+        const other = indexedItems.filter(i => !isLead(i.role));
         
         leadershipHtml = leadership.length > 0 ? `
             <div class="mb-10">
@@ -3758,7 +4182,7 @@ function renderTeamPage(blockId) {
                     ${leadership.map((item, i) => `
                     <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft text-center card-glow" style="transition-delay: ${i * 0.1}s">
                         <div class="w-28 h-28 mx-auto rounded-full overflow-hidden mb-4 border-3 border-primary-100 shadow-md">
-                            <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top">
+                            <img ${mediaImgAttrs('admin:' + (item._origIdx ?? i), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-1">${item.name}</h3>
                         <p class="text-primary-600 font-bold text-xs uppercase tracking-wide mb-3">${item.role}</p>
@@ -3771,7 +4195,7 @@ function renderTeamPage(blockId) {
             <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.05}s">
                 <div class="flex gap-4 items-start">
                     <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm">
-                        <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top">
+                        <img ${mediaImgAttrs('admin:' + (item._origIdx ?? index), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
                     </div>
                     <div class="flex-1 min-w-0">
                         <h3 class="font-bold text-slate-900 mb-0.5">${item.name}</h3>
@@ -4174,6 +4598,7 @@ function renderAdminPanel() {
                 </div>
             </div>
             <div class="flex items-center gap-2">
+                <button type="button" onclick="openMediaEditor('news:${escapeAttr(item.id)}')" class="bg-slate-100 text-slate-700 hover:bg-primary-600 hover:text-white px-2.5 py-1.5 rounded-lg font-bold transition-colors text-sm" title="Кадрувати / Замінити фото"><i class="ph-bold ph-crop"></i></button>
                 <button data-action="edit-news" data-index="${index}" class="bg-primary-50 text-primary-600 hover:bg-primary-100 px-3 py-1.5 rounded-lg font-bold transition-colors text-sm flex items-center gap-1">
                     <i class="ph-bold ph-pencil-simple text-sm"></i> Змінити
                 </button>
@@ -4223,7 +4648,7 @@ function renderAdminPanel() {
                 <button data-admin-tab="dashboard" class="admin-tab active px-5 py-2.5 rounded-lg font-bold text-sm whitespace-nowrap bg-slate-900 text-white">Дашборд</button>
                 <button data-admin-tab="blocks" class="admin-tab px-5 py-2.5 rounded-lg font-bold text-sm whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Блоки</button>
                 <button data-admin-tab="news" class="admin-tab px-5 py-2.5 rounded-lg font-bold text-sm whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Новини</button>
-                <button data-admin-tab="media" class="admin-tab px-5 py-2.5 rounded-lg font-bold text-sm whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Медіа</button>
+                <button data-admin-tab="media" class="admin-tab px-5 py-2.5 rounded-lg font-bold text-sm whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"><i class="ph-bold ph-crop mr-1"></i>Фото та кадрування</button>
                 <button data-admin-tab="seo" class="admin-tab px-5 py-2.5 rounded-lg font-bold text-sm whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">SEO</button>
                 <button data-admin-tab="colors" class="admin-tab px-5 py-2.5 rounded-lg font-bold text-sm whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Кольори</button>
                 <button data-admin-tab="settings" class="admin-tab px-5 py-2.5 rounded-lg font-bold text-sm whitespace-nowrap bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">Налаштування</button>
@@ -4311,7 +4736,6 @@ function renderAdminPanel() {
                         <div class="text-center p-3 bg-slate-50 rounded-xl"><div class="text-2xl font-black text-amber-600">${appState.testimonials.length}</div><div class="text-xs text-slate-500 font-bold">Відгуків</div></div>
                     </div>
                 </div>
-            </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
                     <div class="stat-card cursor-pointer hover:border-primary-300" onclick="document.querySelector('[data-admin-tab=blocks]').click()">
                         <div class="flex items-center justify-between mb-2">
@@ -4378,43 +4802,6 @@ function renderAdminPanel() {
                     </div>
                 </div>
             </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-                    <div class="stat-card cursor-pointer" onclick="document.querySelector('[data-admin-tab=blocks]').click()"><div class="stat-num text-blue-600">${appState.blocks.length}</div><div class="stat-label">Блоків</div></div>
-                    <div class="stat-card cursor-pointer" onclick="document.querySelector('[data-admin-tab=blocks]').click()"><div class="stat-num text-green-600">${appState.blocks.filter(b => b.visible).length}</div><div class="stat-label">Активних</div></div>
-                    <div class="stat-card cursor-pointer" onclick="document.querySelector('[data-admin-tab=news]').click()"><div class="stat-num text-purple-600">${appState.siteNews.length}</div><div class="stat-label">Новин</div></div>
-                    <div class="stat-card cursor-pointer" onclick="document.querySelector('[data-admin-tab=seo]').click()"><div class="stat-num text-amber-600">${appState.faq.length}</div><div class="stat-label">FAQ</div></div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-lightning text-amber-500"></i> Швидкі дії</h3>
-                        <div class="space-y-2">
-                            <button onclick="addBlockFromTemplate('article');document.querySelector('[data-admin-tab=blocks]').click()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-primary-50 hover:text-primary-600 transition-colors flex items-center gap-3 font-medium text-sm"><i class="ph-bold ph-file-text"></i> Додати статтю</button>
-                            <button onclick="document.querySelector('[data-admin-tab=news]').click()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-primary-50 hover:text-primary-600 transition-colors flex items-center gap-3 font-medium text-sm"><i class="ph-bold ph-newspaper"></i> Нова новина</button>
-                            <button onclick="exportData()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-primary-50 hover:text-primary-600 transition-colors flex items-center gap-3 font-medium text-sm"><i class="ph-bold ph-download"></i> Експорт JSON</button>
-                            <button onclick="window.open('index.html','_blank')" class="w-full text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-primary-50 hover:text-primary-600 transition-colors flex items-center gap-3 font-medium text-sm"><i class="ph-bold ph-eye"></i> Переглянути сайт</button>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-clock text-blue-500"></i> Останні зміни</h3>
-                        <div id="activity-preview">${(activityLog || []).slice(0, 5).map(a => `
-                            <div class="activity-item">
-                                <div class="activity-dot" style="background:${a.color || '#2563eb'}"></div>
-                                <div class="flex-1"><p class="font-medium text-slate-700 text-sm">${a.text}</p><p class="activity-time">${a.time}</p></div>
-                            </div>`).join('') || '<p class="text-slate-400 text-sm text-center py-4">Поки немає змін</p>'}</div>
-                    </div>
-                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                        <h3 class="font-bold text-slate-800 mb-4 flex items-center gap-2"><i class="ph-bold ph-chart-bar text-green-500"></i> Стан сайту</h3>
-                        <div class="space-y-3">
-                            <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Сторінок</span><span class="font-bold text-slate-800">${appState.blocks.filter(b => b.visible).length}</span></div>
-                            <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Новин</span><span class="font-bold text-slate-800">${appState.siteNews.length}</span></div>
-                            <div class="flex justify-between items-center"><span class="text-sm text-slate-600">FAQ</span><span class="font-bold text-slate-800">${appState.faq.length}</span></div>
-                            <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Викладачів</span><span class="font-bold text-slate-800">${(appState.blocks.find(b=>b.id==='teachers')||{}).data?.items?.length||0}</span></div>
-                            <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Адміністрація</span><span class="font-bold text-slate-800">${(appState.blocks.find(b=>b.id==='administration')||{}).data?.items?.length||0}</span></div>
-                            <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Випускники</span><span class="font-bold text-slate-800">${(appState.blocks.find(b=>b.id==='graduates')||{}).data?.items?.length||0}</span></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             <!-- Tab: Blocks -->
             <div id="tab-blocks" class="admin-tab-content hidden">
@@ -4467,19 +4854,15 @@ function renderAdminPanel() {
 
             <!-- Tab: Media -->
             <div id="tab-media" class="admin-tab-content hidden">
-                <h2 class="font-black text-2xl text-slate-800 mb-6">Медіа-бібліотека</h2>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <p class="text-sm text-slate-500">Зображення, що використовуються на сайті</p>
-                        <button onclick="addMediaUrl()" class="bg-primary-600 text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 hover:bg-primary-700"><i class="ph-bold ph-plus"></i> Додати URL</button>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                    <div>
+                        <h2 class="font-black text-2xl text-slate-800">Фото та кадрування усіх блоків</h2>
+                        <p class="text-sm text-slate-500">Налаштовуйте центрування (X/Y), масштаб, режим cover/contain або замінюйте будь-яке фото на сайті. Зміни зберігаються в хмару.</p>
                     </div>
-                    <div id="media-grid" class="media-grid">
-                        ${[...new Set(appState.blocks.filter(b=>b.data.imgUrl).map(b=>b.data.imgUrl)), ...appState.siteNews.map(n=>n.imgUrl)].filter(Boolean).map(url => `
-                            <div class="media-item" onclick="navigator.clipboard.writeText('${url}');showToast('URL скопійовано','success')">
-                                <img src="${url}" alt="" loading="lazy" onerror="this.parentElement.style.display='none'">
-                            </div>
-                        `).join('')}
-                    </div>
+                    <button type="button" onclick="saveToFirebase()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2 shadow-sm shrink-0"><i class="ph-bold ph-cloud-arrow-up"></i> Зберегти в хмару</button>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-6">
+                    <div id="media-manager-root"></div>
                 </div>
             </div>
 
@@ -5253,14 +5636,15 @@ window.openBlockEditor = function(index) {
     if (d.subheadline !== undefined) fields += fieldTextarea('subheadline', 'Підзаголовок', d.subheadline);
     if (d.btnText !== undefined) fields += fieldInput('btnText', 'Текст кнопки', d.btnText);
     if (d.content !== undefined) fields += fieldTextarea('content', 'Текст', d.content);
-    if (d.imgUrl !== undefined) fields += fieldImage('imgUrl', 'Зображення', d.imgUrl);
+    if (d.imgUrl !== undefined) fields += fieldImage('imgUrl', 'Зображення', d.imgUrl) + `<button type="button" onclick="openMediaEditor('block:${escapeAttr(block.id)}', document.getElementById('edit-imgUrl')?.value || '', '${escapeAttr(block.title)}')" class="mt-2 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold transition-colors"><i class="ph-bold ph-crop"></i> Кадрувати / Центрувати це фото</button>`;
 
     // Hero блок
     if (block.type === 'hero') {
         fields += `<div class="border-t border-slate-100 pt-4 mt-2"><p class="text-xs font-bold text-slate-400 uppercase mb-3">Hero блок</p>
             ${fieldInput('headline', 'Головний заголовок', d.headline)}
             ${fieldTextarea('subheadline', 'Підзаголовок', d.subheadline)}
-            ${fieldInput('btnText', 'Текст кнопки', d.btnText)}</div>`;
+            ${fieldInput('btnText', 'Текст кнопки', d.btnText)}
+            <button type="button" onclick="openMediaEditor('hero:main')" class="mt-2 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold transition-colors"><i class="ph-bold ph-crop"></i> Налаштувати / Замінити головне фото Hero</button></div>`;
     }
 
     // Статистика
@@ -5300,7 +5684,7 @@ window.openBlockEditor = function(index) {
                     <input data-idx="${i}" data-key="role" value="${esc(item.role)}" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="Посада">
                 </div>
                 <textarea data-idx="${i}" data-key="desc" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field w-full h-16" placeholder="Опис">${esc(item.desc)}</textarea>
-                ${item.imgUrl ? `<div class="flex gap-2"><input data-idx="${i}" data-key="imgUrl" value="${esc(item.imgUrl)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="URL фото"><img src="${esc(item.imgUrl)}" class="w-10 h-10 rounded-lg object-cover border border-slate-200"></div>` : ''}
+                ${item.imgUrl ? `<div class="flex gap-2 items-center"><input data-idx="${i}" data-key="imgUrl" value="${esc(item.imgUrl)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="URL фото"><img src="${esc(item.imgUrl)}" class="w-10 h-10 rounded-lg object-cover object-top border border-slate-200"><button type="button" onclick="openMediaEditor('${block.id === 'administration' ? 'admin' : 'teacher'}:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>` : ''}
             </div>`);
     }
 
@@ -5314,7 +5698,7 @@ window.openBlockEditor = function(index) {
                     <input data-idx="${i}" data-key="profession" value="${esc(item.profession)}" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="Професія">
                 </div>
                 <textarea data-idx="${i}" data-key="story" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field w-full h-16" placeholder="Історія">${esc(item.story)}</textarea>
-                ${item.avatar ? `<div class="flex gap-2"><input data-idx="${i}" data-key="avatar" value="${esc(item.avatar)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="URL аватара"><img src="${esc(item.avatar)}" class="w-10 h-10 rounded-full object-cover border border-slate-200"></div>` : ''}
+                ${item.avatar ? `<div class="flex gap-2 items-center"><input data-idx="${i}" data-key="avatar" value="${esc(item.avatar)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field" placeholder="URL аватара"><img src="${esc(item.avatar)}" class="w-10 h-10 rounded-full object-cover border border-slate-200"><button type="button" onclick="openMediaEditor('grad:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>` : ''}
             </div>`);
     }
 
@@ -5358,7 +5742,7 @@ window.openBlockEditor = function(index) {
                     <option value="auto" ${item.category==='auto'?'selected':''}>Авто</option>
                     <option value="event" ${item.category==='event'?'selected':''}>Захід</option>
                 </select>
-                <input data-idx="${i}" data-key="alt" value="${esc(item.alt||'')}" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field col-span-3" placeholder="Підпис">
+                <input data-idx="${i}" data-key="alt" value="${esc(item.alt||'')}" class="border border-slate-200 rounded px-2 py-1 text-sm item-field modal-field col-span-2" placeholder="Підпис"><button type="button" onclick="openMediaEditor('gallery:${i}')" class="py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold flex items-center justify-center gap-1"><i class="ph-bold ph-crop"></i> Кадр</button>
             </div>`);
     }
 
@@ -5373,7 +5757,7 @@ window.openBlockEditor = function(index) {
                     <input data-testimonial-idx="${i}" data-testimonial-key="role" value="${esc(item.role)}" class="border border-slate-200 rounded px-2 py-1 text-sm testimonial-field modal-field" placeholder="Роль">
                 </div>
                 <textarea data-testimonial-idx="${i}" data-testimonial-key="text" class="border border-slate-200 rounded px-2 py-1 text-sm h-16 testimonial-field modal-field w-full" placeholder="Відгук">${esc(item.text)}</textarea>
-                <div class="flex gap-2"><input data-testimonial-idx="${i}" data-testimonial-key="avatar" value="${esc(item.avatar)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm testimonial-field modal-field" placeholder="URL аватара"><img src="${esc(item.avatar)}" class="w-8 h-8 rounded-full object-cover border border-slate-200"></div>
+                <div class="flex gap-2 items-center"><input data-testimonial-idx="${i}" data-testimonial-key="avatar" value="${esc(item.avatar)}" class="flex-1 border border-slate-200 rounded px-2 py-1 text-sm testimonial-field modal-field" placeholder="URL аватара"><img src="${esc(item.avatar)}" class="w-8 h-8 rounded-full object-cover border border-slate-200"><button type="button" onclick="openMediaEditor('testimonial:${i}')" class="px-2.5 py-1.5 rounded-lg bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold" title="Кадрувати фото"><i class="ph-bold ph-crop"></i></button></div>
             </div>`).join('')}
         </div>`;
     }
@@ -6557,11 +6941,12 @@ function handleClicks(e) {
 
     // Admin Tabs
     if (tabBtn) {
-        document.querySelectorAll('.admin-tab').forEach(t => { t.classList.remove('bg-slate-900', 'text-white'); t.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200'); });
-        tabBtn.classList.add('bg-slate-900', 'text-white');
+        document.querySelectorAll('.admin-tab').forEach(t => { t.classList.remove('active', 'bg-slate-900', 'text-white'); t.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200'); });
+        tabBtn.classList.add('active', 'bg-slate-900', 'text-white');
         tabBtn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
         document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.add('hidden'));
         document.getElementById('tab-' + tabBtn.dataset.adminTab).classList.remove('hidden');
+        if (tabBtn.dataset.adminTab === 'media' && typeof renderMediaManager === 'function') renderMediaManager();
         return;
     }
 
