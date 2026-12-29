@@ -117,41 +117,16 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Playfair Display', 'serif'] },
-                    colors: {
-                        primary: {
-                            50: '#f0f4f8', 100: '#dce5ef', 200: '#b8cbe0', 400: '#2d5a8a',
-                            500: '#164576', 600: '#0d3156', 700: '#092440', 900: '#06182b'
-                        },
-                        gold: {
-                            50: '#fcf8ec', 100: '#f7ecc8', 400: '#e2c46c',
-                            500: '#d9b34d', 600: '#b89231', 700: '#8f6f20'
-                        }
-                    },
-                    boxShadow: {
-                        'soft': '0 4px 20px rgba(0, 0, 0, 0.05)',
-                        'hover': '0 10px 40px rgba(0, 0, 0, 0.08)',
-                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
-                    }
-                }
-            }
-        }
-    </script>
 
-
+    <link rel="stylesheet" href="tailwind.min.css">
     <link rel="stylesheet" href="styles.css">
 </head>
-<body class="text-slate-800 antialiased overflow-x-hidden" id="app-root">
+<body class="text-slate-800 antialiased overflow-x-hidden">
+    <div id="app-root"></div>
 
     <!-- Custom Cursor -->
     <div id="custom-cursor" class="custom-cursor"></div>
@@ -231,6 +206,7 @@
         </div>
     </noscript>
 
+    <script src="data.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

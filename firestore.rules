@@ -77,14 +77,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Current prototype trusts any signed-in Firebase Auth account because the
-    // admin account is not created yet. Once created, disable public sign-up in
-    // Firebase Console and tighten this check to a custom claim (e.g.
-    // request.auth.token.admin == true) or verified email / exact admin UID:
-    //   isAuthenticated() && request.auth.token.email_verified == true
-    //     && request.auth.token.email == 'admin@example.com'
+    // Restricted to the single existing admin Firebase Auth UID.
+    // email_verified is intentionally omitted here because this account
+    // currently has emailVerified: false in Firebase Auth.
     function isAdmin() {
-      return isAuthenticated();
+      return isAuthenticated() && request.auth.uid == 'OBbFK2rh64cX3yg8MjaHhKolS9t1';
     }
 
     function hasRequiredFields(fields) {
