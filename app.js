@@ -296,6 +296,26 @@ function parsePosXY(pos) {
     };
 }
 
+const ALLOWED_RATIOS = ['16 / 9', '16 / 10', '4 / 3', '3 / 2', '1 / 1', '4 / 5', '9 / 16'];
+
+function getMediaBoxCss(slotKey, square = false) {
+    const ov = getMediaOverrides()[slotKey];
+    if (!ov) return '';
+    if (ov.ratio && ALLOWED_RATIOS.includes(ov.ratio)) {
+        return `aspect-ratio:${ov.ratio};height:auto;`;
+    }
+    const h = parseInt(ov.height, 10);
+    if (!isNaN(h) && h >= 80 && h <= 900) {
+        return square ? `width:${h}px;height:${h}px;` : `height:${h}px;`;
+    }
+    return '';
+}
+
+function mediaBoxAttr(slotKey, square = false) {
+    const css = getMediaBoxCss(slotKey, square);
+    return css ? ` style="${css}"` : '';
+}
+
 function getMediaCfg(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 'cover') {
     const ov = getMediaOverrides()[slotKey] || {};
     const url = (ov.url !== undefined && isSafeMediaUrl(ov.url) && ov.url !== '') ? ov.url : (fallbackUrl || '');
@@ -303,14 +323,18 @@ function getMediaCfg(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 
     const fit = (ov.fit === 'contain' || ov.fit === 'cover') ? ov.fit : defaultFit;
     const scaleNum = parseFloat(ov.scale);
     const scale = (!isNaN(scaleNum) && scaleNum >= 1 && scaleNum <= 2) ? Math.round(scaleNum * 100) / 100 : 1;
+    const ratio = (ov.ratio && ALLOWED_RATIOS.includes(ov.ratio)) ? ov.ratio : 'auto';
+    const hNum = parseInt(ov.height, 10);
+    const height = (!isNaN(hNum) && hNum >= 80 && hNum <= 900) ? hNum : 0;
     const transform = scale > 1 ? `transform:scale(${scale});transform-origin:${pos};` : '';
     const style = `object-fit:${fit};object-position:${pos};${transform}`;
-    return { url, pos, fit, scale, style, isCustom: !!getMediaOverrides()[slotKey] };
+    return { url, pos, fit, scale, ratio, height, style, isCustom: !!getMediaOverrides()[slotKey] };
 }
 
-function mediaImgAttrs(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 'cover') {
+function mediaImgAttrs(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 'cover', includeBox = false) {
     const c = getMediaCfg(slotKey, fallbackUrl, defaultPos, defaultFit);
-    return `${imgSrcAttrs(c.url)} style="${c.style}"`;
+    const box = includeBox ? getMediaBoxCss(slotKey, false) : '';
+    return `${imgSrcAttrs(c.url)} style="${c.style}${box}"`;
 }
 
 // Збирає каталог усіх фотографій на сайті для вкладки «Фото та кадрування»
@@ -449,7 +473,7 @@ window.renderMediaManager = function() {
                     </div>
                     <div class="p-3 flex-1 flex flex-col">
                         <p class="text-xs font-bold text-slate-800 line-clamp-2 mb-1">${esc(s.label)}</p>
-                        <p class="text-[11px] text-slate-400 font-medium mb-2">${esc(getMediaPlacements(s).map(p => p.size).join(' · '))} • X:${x}% • Y:${y}% • ${c.fit}${c.scale > 1 ? ` • ${Math.round(c.scale*100)}%` : ''}</p>
+                        <p class="text-[11px] text-slate-400 font-medium mb-2">${esc(getMediaPlacements(s).map(p => p.size).join(' · '))}${c.ratio !== 'auto' ? ` • ${c.ratio.replace(/\s+/g,'')}` : (c.height ? ` • H:${c.height}px` : '')} • X:${x}% • Y:${y}% • ${c.fit}${c.scale > 1 ? ` • ${Math.round(c.scale*100)}%` : ''}</p>
                         <button type="button" onclick="openMediaEditor('${escapeAttr(s.key)}')" class="mt-auto w-full py-2 rounded-xl bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
                             <i class="ph-bold ph-crop"></i> Налаштувати / Замінити
                         </button>
@@ -640,6 +664,21 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
                                 <button type="button" data-me-preset="100,50" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary-50 text-xs font-bold text-slate-700">Право</button>
                             </div>
                         </div>
+                        <div class="border-t border-slate-100 pt-3 space-y-2.5">
+                            <p class="text-xs font-bold text-slate-600">Розмір і пропорція банера</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${[['auto','Авто'],['16 / 9','16:9'],['16 / 10','16:10'],['4 / 3','4:3'],['1 / 1','1:1'],['4 / 5','4:5'],['9 / 16','9:16']].map(([val, lbl]) =>
+                                    `<button type="button" data-me-ratio="${val}" class="me-ratio-btn px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors ${cfg.ratio === val ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${lbl}</button>`
+                                ).join('')}
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1"><span>Висота / розмір (px)</span><span id="me-h-val">${cfg.height ? cfg.height + 'px' : 'Авто'}</span></div>
+                                <div class="flex items-center gap-2">
+                                    <input id="me-h" type="range" min="80" max="900" step="10" value="${cfg.height || 320}" class="flex-1 accent-primary-600">
+                                    <button type="button" id="me-h-auto" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[10px] font-bold text-slate-600">Авто</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
@@ -689,27 +728,67 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
         </div>`;
     document.body.appendChild(modal);
 
-    let state = { x: initXY.x, y: initXY.y, z: Math.round(cfg.scale * 100), fit: cfg.fit, url: cfg.url };
+    let state = { x: initXY.x, y: initXY.y, z: Math.round(cfg.scale * 100), fit: cfg.fit, url: cfg.url, ratio: cfg.ratio, height: cfg.height, plIdx: 0 };
     const prev = modal.querySelector('#me-preview');
     const miniPrevs = Array.from(modal.querySelectorAll('.me-mini-preview'));
     const cross = modal.querySelector('#me-crosshair');
     const xEl = modal.querySelector('#me-x');
     const yEl = modal.querySelector('#me-y');
     const zEl = modal.querySelector('#me-z');
+    const hEl = modal.querySelector('#me-h');
     const urlEl = modal.querySelector('#me-url');
     const stage = modal.querySelector('#me-stage');
+
+    const applyStageSize = () => {
+        const pl = placements[state.plIdx] || placements[0];
+        const effRatio = state.ratio !== 'auto' ? state.ratio : (pl ? pl.ratio : '16 / 10');
+        if (state.ratio !== 'auto') {
+            stage.style.aspectRatio = effRatio;
+            stage.style.height = '';
+            stage.style.maxWidth = (effRatio === '9 / 16') ? '190px' : ((effRatio === '1 / 1' || effRatio === '4 / 5') ? '260px' : '');
+        } else if (state.height > 0) {
+            const refW = (pl && pl.size && pl.size.includes('×')) ? Math.max(120, parseInt(pl.size.split('×')[0], 10) || 400) : 400;
+            stage.style.aspectRatio = `${refW} / ${state.height}`;
+            stage.style.height = '';
+            stage.style.maxWidth = state.height < 220 ? '100%' : '';
+        } else {
+            stage.style.aspectRatio = effRatio;
+            stage.style.height = '';
+            stage.style.maxWidth = effRatio === '9 / 16' ? '190px' : (effRatio === '1 / 1' ? '260px' : '');
+        }
+        miniPrevs.forEach((im, idx) => {
+            const box = im.parentElement;
+            const mpl = placements[idx];
+            if (!box || !mpl) return;
+            if (state.ratio !== 'auto') {
+                box.style.aspectRatio = state.ratio;
+                box.style.maxWidth = (state.ratio === '9 / 16' || state.ratio === '1 / 1') ? '130px' : '';
+                box.style.margin = (state.ratio === '9 / 16' || state.ratio === '1 / 1') ? '0 auto' : '';
+            } else if (state.height > 0) {
+                const mRefW = (mpl.size && mpl.size.includes('×')) ? Math.max(100, parseInt(mpl.size.split('×')[0], 10) || 320) : 320;
+                box.style.aspectRatio = `${mRefW} / ${state.height}`;
+                box.style.maxWidth = '';
+                box.style.margin = '';
+            } else {
+                box.style.aspectRatio = mpl.ratio;
+                box.style.maxWidth = (mpl.ratio === '9 / 16' || mpl.ratio === '1 / 1') ? '130px' : '';
+                box.style.margin = (mpl.ratio === '9 / 16' || mpl.ratio === '1 / 1') ? '0 auto' : '';
+            }
+        });
+    };
 
     const switchPlacement = (idx) => {
         const pl = placements[idx];
         if (!pl) return;
-        stage.style.aspectRatio = pl.ratio;
-        stage.style.maxWidth = pl.ratio === '9 / 16' ? '190px' : (pl.ratio === '1 / 1' ? '260px' : '');
+        state.plIdx = idx;
         stage.className = `relative w-full max-w-full max-h-[340px] ${pl.round} overflow-hidden border-2 border-primary-400 bg-slate-200 cursor-crosshair select-none touch-none shadow-md`;
+        applyStageSize();
         modal.querySelectorAll('.me-pl-btn').forEach(b => {
             const on = parseInt(b.dataset.mePl, 10) === idx;
             b.className = 'me-pl-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ' + (on ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
         });
     };
+    applyStageSize();
     modal.querySelectorAll('.me-pl-btn').forEach(b => b.addEventListener('click', () => switchPlacement(parseInt(b.dataset.mePl, 10))));
     modal.querySelectorAll('[data-me-pl-card]').forEach(c => c.addEventListener('click', () => switchPlacement(parseInt(c.dataset.mePlCard, 10))));
 
@@ -743,6 +822,13 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
             const on = b.dataset.meFit === state.fit;
             b.className = 'me-fit-btn py-2 rounded-xl text-xs font-bold border ' + (on ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200');
         });
+        modal.querySelectorAll('.me-ratio-btn').forEach(b => {
+            const on = b.dataset.meRatio === state.ratio;
+            b.className = 'me-ratio-btn px-2 py-1 rounded-lg text-[11px] font-bold border transition-colors ' + (on ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+        });
+        const hVal = modal.querySelector('#me-h-val');
+        if (hVal) hVal.textContent = state.height > 0 ? state.height + 'px' : 'Авто';
+        applyStageSize();
     };
 
     const setFromPointer = (ev) => {
@@ -761,6 +847,14 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
     xEl.addEventListener('input', () => { state.x = parseInt(xEl.value, 10) || 0; applyPreview(); });
     yEl.addEventListener('input', () => { state.y = parseInt(yEl.value, 10) || 0; applyPreview(); });
     zEl.addEventListener('input', () => { state.z = parseInt(zEl.value, 10) || 100; applyPreview(); });
+    if (hEl) hEl.addEventListener('input', () => { state.height = parseInt(hEl.value, 10) || 0; state.ratio = 'auto'; applyPreview(); });
+    const hAutoBtn = modal.querySelector('#me-h-auto');
+    if (hAutoBtn) hAutoBtn.addEventListener('click', () => { state.height = 0; applyPreview(); });
+    modal.querySelectorAll('.me-ratio-btn').forEach(b => b.addEventListener('click', () => {
+        state.ratio = b.dataset.meRatio;
+        if (state.ratio !== 'auto') state.height = 0;
+        applyPreview();
+    }));
     modal.querySelectorAll('.me-fit-btn').forEach(b => b.addEventListener('click', () => { state.fit = b.dataset.meFit; applyPreview(); }));
     modal.querySelectorAll('[data-me-preset]').forEach(b => b.addEventListener('click', () => {
         const [px, py] = b.dataset.mePreset.split(',').map(Number);
@@ -836,6 +930,8 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
             fit: state.fit,
             scale: Math.round(state.z) / 100
         };
+        if (state.ratio && state.ratio !== 'auto' && ALLOWED_RATIOS.includes(state.ratio)) entry.ratio = state.ratio;
+        else if (state.height >= 80 && state.height <= 900) entry.height = state.height;
         if (cleanUrl && cleanUrl !== slot.url) {
             entry.url = cleanUrl;
             syncMediaUrlBack(slotKey, cleanUrl);
@@ -3099,7 +3195,7 @@ function renderFullPageExtras(block) {
                 </ul>
             </div>
             <div class="bg-white rounded-3xl p-6 border border-slate-200 flex flex-col items-center text-center">
-                <div class="w-48 h-48 overflow-hidden border border-slate-100 rounded-xl p-2 bg-white mb-3"><img ${mediaImgAttrs('cyber:qr', CYBER_QR_IMG, '50% 50%', 'contain')} alt="QR-код Кібер Брама" class="w-full h-full"></div>
+                <div class="w-48 h-48 overflow-hidden border border-slate-100 rounded-xl p-2 bg-white mb-3"${mediaBoxAttr('cyber:qr', true)}><img ${mediaImgAttrs('cyber:qr', CYBER_QR_IMG, '50% 50%', 'contain')} alt="QR-код Кібер Брама" class="w-full h-full"></div>
                 <p class="text-sm font-semibold text-slate-600">Скануйте QR-код та переходьте до матеріалів «Кібер Брама»</p>
             </div>
         </div>
@@ -3174,7 +3270,7 @@ function renderFullPageExtras(block) {
         <div class="mt-10">
             <h2 class="text-2xl font-bold text-slate-900 mb-5 heading-display">Інформаційні матеріали та пам’ятки</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${JIMDO_TRAFFICKING_POSTERS.map((p, i) => `<div class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-white"><img ${mediaImgAttrs('trafficking:' + i, p.url, '50% 50%', 'contain')} alt="${escapeAttr(p.alt)}" class="w-full clickable-image" loading="lazy"></div>`).join('')}
+                ${JIMDO_TRAFFICKING_POSTERS.map((p, i) => `<div class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-white"${mediaBoxAttr('trafficking:' + i)}><img ${mediaImgAttrs('trafficking:' + i, p.url, '50% 50%', 'contain')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>`).join('')}
             </div>
         </div>`;
     }
@@ -3184,7 +3280,7 @@ function renderFullPageExtras(block) {
             <a href="https://www.youtube.com/playlist?list=PLC_UdmXsjq2ceMYVM6IUZVl2GLi1zFpw" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm"><i class="ph-fill ph-youtube-logo text-xl"></i> Дивитися комікс «Ден і Рора проти корпорації»</a>
         </div>
         <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${JIMDO_MENTAL_PHOTOS.map((p, i) => `<div class="h-72 rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-slate-100"><img ${mediaImgAttrs('mental:' + i, p.url, '50% 50%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>`).join('')}
+            ${JIMDO_MENTAL_PHOTOS.map((p, i) => `<div class="h-72 rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-slate-100"${mediaBoxAttr('mental:' + i)}><img ${mediaImgAttrs('mental:' + i, p.url, '50% 50%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>`).join('')}
         </div>`;
     }
     if (block.id === 'occupational-safety') return renderEduTestsHtml('ohrana');
@@ -3195,7 +3291,7 @@ function renderFullPageExtras(block) {
         <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-6">
             ${JIMDO_CAREER_ITEMS.map((c, i) => `
             <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-soft flex flex-col">
-                <div class="w-full h-44 overflow-hidden bg-slate-100"><img ${mediaImgAttrs('career:' + i, c.img, '50% 50%', 'cover')} alt="${escapeAttr(c.title)}" class="w-full h-full" loading="lazy"></div>
+                <div class="w-full h-44 overflow-hidden bg-slate-100"${mediaBoxAttr('career:' + i)}><img ${mediaImgAttrs('career:' + i, c.img, '50% 50%', 'cover')} alt="${escapeAttr(c.title)}" class="w-full h-full" loading="lazy"></div>
                 <div class="p-5 flex-1 flex flex-col">
                     <h3 class="font-bold text-slate-900 text-lg mb-2">${esc(c.title)}</h3>
                     <p class="text-sm text-slate-600 flex-1 mb-4">${esc(c.desc)}</p>
@@ -3258,7 +3354,7 @@ function renderFullPage(block) {
                 </nav>
                 <span class="text-primary-600 font-black tracking-widest uppercase text-xs mb-3 block">${block.title}</span>
                 <h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 mb-8 heading-display">${block.data.heading}</h1>
-                ${block.data.imgUrl ? `<div class="w-full h-[400px] rounded-3xl overflow-hidden shadow-xl mb-8 bg-slate-100"><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>` : ''}
+                ${block.data.imgUrl ? `<div class="w-full h-[400px] rounded-3xl overflow-hidden shadow-xl mb-8 bg-slate-100"${mediaBoxAttr('block:' + block.id)}><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>` : ''}
                 <div class="prose prose-lg max-w-none text-slate-700 leading-relaxed font-medium text-lg">
                     <p>${block.data.content}</p>
                 </div>
@@ -3289,7 +3385,7 @@ window.openNewsArticle = function(id) {
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
     modal.innerHTML = `
         <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-            ${item.imgUrl ? `<div class="w-full h-72 overflow-hidden rounded-t-3xl bg-slate-100"><img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-full"></div>` : ''}
+            ${item.imgUrl ? `<div class="w-full h-72 overflow-hidden rounded-t-3xl bg-slate-100"${mediaBoxAttr('news:' + item.id)}><img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-full"></div>` : ''}
             <div class="p-6 md:p-8">
                 <div class="flex items-center justify-between gap-4 mb-3">
                     <span class="text-xs font-bold text-primary-700 bg-primary-50 px-3 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
@@ -3325,7 +3421,7 @@ function renderNewsPage() {
     const siteNewsHtml = freshNews.map((item, i) => `
         <article class="reveal bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-hover transition-all duration-300 group" style="transition-delay: ${i * 0.1}s">
             <div class="relative overflow-hidden">
-                <img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-56 group-hover:scale-105 transition-transform duration-500 clickable-image" loading="lazy">
+                <img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover', true)} alt="${escapeAttr(item.title)}" class="w-full h-56 group-hover:scale-105 transition-transform duration-500 clickable-image" loading="lazy">
                 <span class="absolute top-4 left-4 bg-primary-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg">${new Date(item.date).toLocaleDateString('uk-UA', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
             </div>
             <div class="p-6">
@@ -3418,7 +3514,7 @@ function renderNewsPage() {
                 <div id="jimdo-archive-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     ${archiveNews.map(item => `
                     <article class="archive-news-card bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-hover transition-all flex flex-col cursor-pointer border border-slate-100" data-year="${esc(String(item.date || '').slice(0, 4))}" onclick="openNewsArticle('${escapeAttr(item.id)}')">
-                        ${item.imgUrl ? `<div class="relative overflow-hidden h-44"><img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-full" loading="lazy"><span class="absolute top-3 left-3 bg-primary-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA')}</span></div>` : ''}
+                        ${item.imgUrl ? `<div class="relative overflow-hidden h-44"${mediaBoxAttr('news:' + item.id)}><img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-full" loading="lazy"><span class="absolute top-3 left-3 bg-primary-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA')}</span></div>` : ''}
                         <div class="p-5 flex-1 flex flex-col">
                             <h3 class="font-bold text-slate-900 mb-2 line-clamp-2">${esc(item.title)}</h3>
                             <p class="text-slate-500 text-sm line-clamp-2 flex-1">${esc(item.excerpt)}</p>
@@ -3490,7 +3586,7 @@ function renderProfessionPage(prof, profIdx = 0) {
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     ${images.map((img, i) => `
                         <div class="img-overlay rounded-2xl reveal" style="transition-delay: ${i * 0.1}s">
-                            <img ${mediaImgAttrs('prof:' + profIdx + ':' + i, img, '50% 50%', 'cover')} alt="${escapeAttr(prof.title)}" class="w-full h-56 cursor-pointer clickable-image">
+                            <img ${mediaImgAttrs('prof:' + profIdx + ':' + i, img, '50% 50%', 'cover', true)} alt="${escapeAttr(prof.title)}" class="w-full h-56 cursor-pointer clickable-image">
                             <div class="overlay-text">${prof.title}</div>
                         </div>
                     `).join('')}
@@ -3539,7 +3635,7 @@ function renderTestimonials(block) {
     const slidesHtml = items.map((item, i) => `
         <div class="testimonial-slide">
             <div class="testimonial-card max-w-2xl mx-auto text-center">
-                <div class="w-20 h-20 rounded-full mx-auto mb-4 border-4 border-primary-100 overflow-hidden shadow-md"><img ${mediaImgAttrs('testimonial:' + i, item.avatar, '50% 50%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full"></div>
+                <div class="w-20 h-20 rounded-full mx-auto mb-4 border-4 border-primary-100 overflow-hidden shadow-md"${mediaBoxAttr('testimonial:' + i, true)}><img ${mediaImgAttrs('testimonial:' + i, item.avatar, '50% 50%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full"></div>
                 <p class="text-slate-600 text-lg leading-relaxed italic mb-6 relative z-10">"${item.text}"</p>
                 <h4 class="font-bold text-slate-900">${item.name}</h4>
                 <p class="text-primary-600 text-sm font-semibold">${item.role}</p>
@@ -3617,7 +3713,7 @@ function renderGraduates(block) {
     let cards = block.data.items.map((item, index) => `
         <div class="reveal bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 graduate-card card-glow" style="transition-delay: ${index * 0.15}s">
             <div class="flex items-center gap-4 mb-5">
-                <div class="graduate-avatar overflow-hidden shrink-0"><img ${mediaImgAttrs('grad:' + index, item.avatar, '50% 50%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full"></div>
+                <div class="graduate-avatar overflow-hidden shrink-0"${mediaBoxAttr('grad:' + index, true)}><img ${mediaImgAttrs('grad:' + index, item.avatar, '50% 50%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full"></div>
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">${item.name}</h3>
                     <div class="flex items-center gap-2 mt-1">
@@ -3676,7 +3772,7 @@ function renderGallery(block) {
     const cats = ['all', ...new Set(block.data.items.map(i => i.category))];
     const itemsHtml = block.data.items.map((item, i) => `
         <div class="img-overlay reveal" style="transition-delay: ${i * 0.05}s" data-cat="${item.category}">
-            <img ${mediaImgAttrs('gallery:' + i, item.url, '50% 0%', 'cover')} alt="${escapeAttr(item.alt)}" class="w-full h-64 cursor-pointer clickable-image">
+            <img ${mediaImgAttrs('gallery:' + i, item.url, '50% 0%', 'cover', true)} alt="${escapeAttr(item.alt)}" class="w-full h-64 cursor-pointer clickable-image">
             <div class="overlay-text">${item.alt}</div>
         </div>
     `).join('');
@@ -3714,7 +3810,7 @@ function renderGallery(block) {
                 </div>
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                     ${INSTAGRAM_REELS.map(r => `
-                    <div class="ig-reel-card relative aspect-[9/16] rounded-2xl overflow-hidden shadow-soft border border-slate-200/80 bg-slate-900 group">
+                    <div class="ig-reel-card relative aspect-[9/16] rounded-2xl overflow-hidden shadow-soft border border-slate-200/80 bg-slate-900 group"${mediaBoxAttr('ig:' + r.id)}>
                         <img ${mediaImgAttrs('ig:' + r.id, r.cover, '50% 0%', 'cover')} alt="${escapeAttr(r.title)}" class="w-full h-full group-hover:scale-105 transition-transform duration-500" loading="lazy">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/20 to-transparent"></div>
                         <span class="absolute top-3 left-3 inline-flex items-center gap-1 bg-black/55 backdrop-blur-sm text-white text-[11px] font-bold px-2.5 py-1 rounded-full">
@@ -4031,7 +4127,7 @@ function renderHero(block) {
                 </div>
                 <div class="relative hidden md:block reveal" style="transition-delay: 0.2s">
                     <div class="relative rounded-[2rem] overflow-hidden shadow-2xl shadow-indigo-900/20 border-[8px] border-white transform hover:scale-[1.02] transition-transform duration-500">
-                        <img ${mediaImgAttrs('hero:main', 'images/ig/pdr_desk.jpg', '50% 0%', 'cover')} alt="Автоклас Делятинського МРЦ — викладачі, стенди ПДР та тренажер водіння" class="w-full h-[550px] clickable-image">
+                        <img ${mediaImgAttrs('hero:main', 'images/ig/pdr_desk.jpg', '50% 0%', 'cover', true)} alt="Автоклас Делятинського МРЦ — викладачі, стенди ПДР та тренажер водіння" class="w-full h-[550px] clickable-image">
                         <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/10 to-transparent"></div>
                     </div>
                     <!-- Плаваюча плашка з Glassmorphism -->
@@ -4085,7 +4181,7 @@ function renderFacebookFeed(block) {
         return `
         <article class="bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-hover transition-all duration-300 group cursor-pointer flex flex-col" onclick="${srcUrl ? `window.open('${srcUrl}','_blank','noopener')` : `navigateTo('news')`}">
             <div class="relative overflow-hidden">
-                <img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-48 group-hover:scale-105 transition-transform duration-500" loading="lazy">
+                <img ${mediaImgAttrs('news:' + item.id, item.imgUrl, '50% 0%', 'cover', true)} alt="${escapeAttr(item.title)}" class="w-full h-48 group-hover:scale-105 transition-transform duration-500" loading="lazy">
                 <span class="absolute top-3 left-3 bg-primary-600 text-white text-xs font-bold px-3 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' })}</span>
                 ${srcUrl ? `<span class="absolute top-3 right-3 bg-black/55 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><i class="ph-fill ${srcUrl.includes('instagram') ? 'ph-instagram-logo' : 'ph-facebook-logo'}"></i> ${srcUrl.includes('instagram') ? 'IG' : 'FB'}</span>` : ''}
             </div>
@@ -4176,7 +4272,7 @@ function renderArticle(block) {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 ${JIMDO_HISTORY_PHOTOS.map((p, i) => `
                 <figure class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-soft">
-                    <div class="w-full h-56 overflow-hidden bg-slate-100"><img ${mediaImgAttrs('history:' + i, p.url, '50% 0%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>
+                    <div class="w-full h-56 overflow-hidden bg-slate-100"${mediaBoxAttr('history:' + i)}><img ${mediaImgAttrs('history:' + i, p.url, '50% 0%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>
                     <figcaption class="p-3 text-xs font-semibold text-slate-600">${esc(p.alt)}</figcaption>
                 </figure>`).join('')}
             </div>
@@ -4187,7 +4283,7 @@ function renderArticle(block) {
             <h2 class="text-2xl font-bold text-slate-900 mb-6 heading-display text-center reveal">Фотогалерея ресурсів та автопарку</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 ${JIMDO_RESOURCE_PHOTOS.map((p, i) => `
-                <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-white h-52">
+                <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-white h-52"${mediaBoxAttr('resources:' + i)}>
                     <img ${mediaImgAttrs('resources:' + i, p.url, '50% 50%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy">
                 </div>`).join('')}
             </div>
@@ -4343,7 +4439,7 @@ function renderArticle(block) {
                 </div>
                 <div class="order-1 lg:order-2 relative reveal" style="transition-delay: 0.2s">
                     <div class="absolute inset-0 bg-gradient-to-tr from-primary-600 to-indigo-400 rounded-3xl transform translate-x-4 translate-y-4 opacity-20"></div>
-                    <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/50 w-full h-[400px] border-4 border-white bg-slate-100"><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/50 w-full h-[400px] border-4 border-white bg-slate-100"${mediaBoxAttr('block:' + block.id)}><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>
                 </div>
             </div>
             ${timelineHtml}
@@ -4407,7 +4503,7 @@ function renderTeam(block) {
     
     let cards = items.map((item, index) => `
         <div class="reveal bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 text-center group card-glow" style="transition-delay: ${index * 0.15}s">
-            <div class="w-32 h-32 mx-auto rounded-full overflow-hidden mb-6 border-4 border-primary-50 group-hover:border-primary-200 transition-colors relative shadow-inner">
+            <div class="w-32 h-32 mx-auto rounded-full overflow-hidden mb-6 border-4 border-primary-50 group-hover:border-primary-200 transition-colors relative shadow-inner"${mediaBoxAttr((block.id === 'administration' ? 'admin:' : 'teacher:') + index, true)}>
                 <img ${mediaImgAttrs((block.id === 'administration' ? 'admin:' : 'teacher:') + index, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full transform group-hover:scale-110 transition-transform duration-500">
             </div>
             <h3 class="text-xl font-bold text-slate-900 mb-1">${item.name}</h3>
@@ -4445,7 +4541,7 @@ function renderPeopleCombined(allItems) {
     let cards = showItems.map((item, index) => `
         <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.12}s">
             <div class="flex gap-4 items-start">
-                <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm">
+                <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm"${mediaBoxAttr(item._slotKey || ('admin:' + index), true)}>
                     <img ${mediaImgAttrs(item._slotKey || ('admin:' + index), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
                 </div>
                 <div class="flex-1 min-w-0">
@@ -4491,7 +4587,7 @@ function renderTeamPage(blockId) {
     let cards = block.data.items.map((item, index) => `
         <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.08}s">
             <div class="flex gap-5">
-                <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 border-2 border-primary-100 group-hover:border-primary-300 transition-colors shadow-md">
+                <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 border-2 border-primary-100 group-hover:border-primary-300 transition-colors shadow-md"${mediaBoxAttr((blockId === 'administration' ? 'admin:' : 'teacher:') + index, true)}>
                     <img ${mediaImgAttrs((blockId === 'administration' ? 'admin:' : 'teacher:') + index, item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full transform group-hover:scale-110 transition-transform duration-500">
                 </div>
                 <div class="flex-1 min-w-0">
@@ -4525,7 +4621,7 @@ function renderTeamPage(blockId) {
                 <div class="grid grid-cols-1 md:grid-cols-${Math.min(leadership.length, 3)} gap-6">
                     ${leadership.map((item, i) => `
                     <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft text-center card-glow" style="transition-delay: ${i * 0.1}s">
-                        <div class="w-28 h-28 mx-auto rounded-full overflow-hidden mb-4 border-3 border-primary-100 shadow-md">
+                        <div class="w-28 h-28 mx-auto rounded-full overflow-hidden mb-4 border-3 border-primary-100 shadow-md"${mediaBoxAttr('admin:' + (item._origIdx ?? i), true)}>
                             <img ${mediaImgAttrs('admin:' + (item._origIdx ?? i), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-1">${item.name}</h3>
@@ -4538,7 +4634,7 @@ function renderTeamPage(blockId) {
         teachersHtml = other.map((item, index) => `
             <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.05}s">
                 <div class="flex gap-4 items-start">
-                    <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm">
+                    <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm"${mediaBoxAttr('admin:' + (item._origIdx ?? index), true)}>
                         <img ${mediaImgAttrs('admin:' + (item._origIdx ?? index), item.imgUrl, '50% 0%', 'cover')} alt="${escapeAttr(item.name)}" class="w-full h-full">
                     </div>
                     <div class="flex-1 min-w-0">
