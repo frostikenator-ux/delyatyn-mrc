@@ -411,7 +411,7 @@ function collectAllMediaSlots() {
     });
 
     // 9. Архів історії, ресурсів, плакати, ментальне здоров'я, профорієнтація, QR
-    JIMDO_HISTORY_PHOTOS.forEach((p, i) => add(`history:${i}`, 'Історія', p.alt, p.url, 'aspect-[16/10]', '50% 0%', 'cover'));
+    JIMDO_HISTORY_PHOTOS.forEach((p, i) => add(`history:${i}`, 'Історія', p.alt, p.url, i >= 3 ? 'aspect-[4/3]' : 'aspect-[4/3]', i === 0 ? '50% 0%' : '50% 50%', i >= 3 ? 'contain' : 'cover'));
     JIMDO_RESOURCE_PHOTOS.forEach((p, i) => add(`resources:${i}`, 'Ресурси', p.alt, p.url, 'aspect-[16/10]', '50% 50%', 'cover'));
     JIMDO_TRAFFICKING_POSTERS.forEach((p, i) => add(`trafficking:${i}`, 'Плакати / Картки', p.alt, p.url, 'aspect-[4/3]', '50% 50%', 'contain'));
     JIMDO_MENTAL_PHOTOS.forEach((p, i) => add(`mental:${i}`, 'Плакати / Картки', p.alt, p.url, 'aspect-[16/10]', '50% 50%', 'cover'));
@@ -1785,7 +1785,7 @@ const JIMDO_RESOURCE_PHOTOS = [
 const JIMDO_HISTORY_PHOTOS = [
     {
         "url": "images/jimdo/history/sergeyev_1982.jpg",
-        "alt": "Завідувач майстерні (з 1982 р.) Сергєєв Валерій Леонідович"
+        "alt": "Директор майстерні Сергєєв В.Л."
     },
     {
         "url": "images/jimdo/history/trade_lesson.jpg",
@@ -1793,7 +1793,7 @@ const JIMDO_HISTORY_PHOTOS = [
     },
     {
         "url": "images/jimdo/history/sadjawka_2007.jpg",
-        "alt": "Кабінет тракторної справи в Саджавській філії (2007 рік)"
+        "alt": "Кабінет тракторної справи в Саджавській філії комбінату, 2007 рік"
     },
     {
         "url": "images/jimdo/history/history_4.jpg",
@@ -1802,6 +1802,63 @@ const JIMDO_HISTORY_PHOTOS = [
     {
         "url": "images/jimdo/history/history_5.jpg",
         "alt": "Динаміка кількості учнів у 2003–2017 роках (архів МНВК)"
+    }
+];
+
+const JIMDO_HISTORY_SECTIONS = [
+    {
+        period: "1982–1989",
+        title: "Делятинська міжшкільна навчально-виробнича майстерня",
+        photoIdx: 0,
+        fit: "cover",
+        pos: "50% 0%",
+        imgClass: "max-w-[280px] mx-auto",
+        paragraphs: [
+            "Делятинська міжшкільна навчально-виробнича майстерня (МНВМ) була організована 1 вересня 1982 року згідно рішення №420 виконавчого комітету Івано-Франківської обласної Ради народних депутатів від 14 листопада 1980 року «Про створення міжшкільної навчально-виробничої майстерні з автосправи на базі Делятинської середньої школи №2».",
+            "Міжшкільна навчально-виробнича майстерня організувалась на базі профілю автосправа при Делятинській СШ №2. У травні 1982 року відбувся перший випуск у кількості 29 учнів, які отримали посвідчення водія транспортних засобів категорії «С». Завідувачем майстернею був призначений молодий педагог Сергєєв Валерій Леонідович, який у подальшому став багаторічним директором Делятинського МНВК (1982–2025).",
+            "Зі створенням Делятинської МНВМ для учнів шкіл селища Делятин відкривалася можливість опановувати робітничі професії в процесі трудового навчання. Учні 7–10 класів Делятинської середньої школи №1, Делятинської середньої школи №2 та Делятинської восьмирічної школи у кількості 480 учнів навчалися за профілями: автосправа, меблеве виробництво, столярна справа, виробництво харчових продуктів.",
+            "У той час у смт. Делятин потужно працювали Делятинський лісокомбінат (директор п. І. Школяр), Делятинська деревообробна фабрика (директор п. В. Мигалюк) та Делятинська харчосмакова фабрика (директор п. М. Зінич). Тісна співпраця з цими підприємствами дозволила створити навчальні класи й дільниці для практичних занять безпосередньо на виробництві. За час функціонування міжшкільної майстерні було підготовлено 350 водіїв транспортних засобів категорії «С» та 155 столярів."
+        ]
+    },
+    {
+        period: "1990-ті роки",
+        title: "Делятинський міжшкільний навчально-виробничий комбінат",
+        photoIdx: 1,
+        fit: "cover",
+        pos: "50% 25%",
+        imgClass: "max-w-[340px] mx-auto",
+        paragraphs: [
+            "З переходом держави на нові засади політико-економічного устрою делятинські підприємства у важких умовах ринкових відносин занепали. Оскільки навчальна база комбінату (усі профілі, крім автосправи) була розміщена на їх території, дирекція взяла курс на створення власної навчально-матеріальної бази.",
+            "Першим кроком стало перепрофілювання: з 1 вересня 1989 року в навчальний план вводиться предмет «Інформатика і обчислювальна техніка», на базі комбінату встановлюється 26 персональних комп'ютерів. Впроваджуються нові профілі: продавець продовольчих товарів, кравець, столяр будівельний, водій транспортних засобів категорії «В» та «ВС», оператор ЕОМ, електрозварник, кухар.",
+            "У 1989–1992 роках у комбінаті навчалися учні Делятинських ЗОШ І–ІІІ ст. №1, №2 та ЗОШ І–ІІ ст. Через брак фінансування майстерень трудового навчання в школах саме Делятинський МНВК став єдиною міжшкільною базою для початкових технічних дисциплін.",
+            "Починаючи з 1992 року до мережі закладу приєдналися: Делятинська ЗОШ І–ІІІ ст. №3 (1992), Зарічанська ЗОШ І–ІІІ ст. (1999), Чорнопотоківська ЗОШ І–ІІІ ст. (2000) та Чорноославська ЗОШ І–ІІІ ст. (2001). З 2000 року, після отримання автобуса ПАЗ 3201, організовано підвезення учнів сільських шкіл до комбінату і назад."
+        ]
+    },
+    {
+        period: "2000-ні роки",
+        title: "Філії комбінату",
+        photoIdx: 2,
+        fit: "cover",
+        pos: "50% 50%",
+        imgClass: "max-w-[440px] mx-auto",
+        paragraphs: [
+            "У 2001 році комбінат створює філію з автосправи в селищі Ланчин на базі ЗОШ І–ІІІ ст., де навчалися учні Ланчинської, Краснянської і Саджавської ЗОШ І–ІІІ ст.",
+            "У 2003–2004 навчальному році на виконання наказів МОН України від 20 травня 2003 року №317 «Про затвердження типових навчальних планів для організації профільного навчання у загальноосвітніх навчальних закладах» та від 26 травня 2003 року №317, з метою ефективного використання наявної бази шкіл району, Делятинський МНВК з 1 вересня 2004 року відкрив філії на базі Краснянської ЗОШ І–ІІІ ст. (тракторна справа) та Білоославської ЗОШ І–ІІІ ст. (швейна справа та автосправа).",
+            "У цьому ж навчальному році на базі Ланчинської ЗОШ І–ІІІ ст. розпочато професійну підготовку за спеціальністю «тракторист» та допрофесійну підготовку за спеціальністю «лісник», а в с. Красна і с. Саджавка — водій транспортних засобів категорії «В». У 2008 році на базі Ланчинської філії розпочалася підготовка «Операторів комп'ютерного набору»."
+        ]
+    },
+    {
+        period: "2002–2017",
+        title: "Ліцензування і атестація",
+        photoIdx: 3,
+        fit: "contain",
+        pos: "50% 50%",
+        imgClass: "max-w-[380px] mx-auto bg-white",
+        paragraphs: [
+            "У 2002 році Делятинський МНВК отримав першу ліцензію на здійснення професійної підготовки за спеціальностями: водій транспортних засобів категорії «В», водій транспортних засобів категорії «С», оператор комп'ютерного набору.",
+            "У 2005 році отримано ліцензії за спеціальностями: водій транспортних засобів категорій «В» і «С», тракторист, екскурсовод, продавець продовольчих товарів, оператор комп'ютерного набору.",
+            "У 2008 році комбінат атестований як заклад професійно-технічної освіти. У 2012 році заклад акредитований органами МВС на право підготовки, перепідготовки та підвищення кваліфікації водіїв: категорія «В» — до 150 осіб, «С1» — до 150 осіб, «С» — до 150 осіб. У 2017 році повторно пройшов акредитацію."
+        ]
     }
 ];
 const JIMDO_TRAFFICKING_POSTERS = [
@@ -4267,15 +4324,41 @@ function renderArticle(block) {
     let jimdoExtraHtml = '';
     if (showFull && block.id === 'history') {
         jimdoExtraHtml = `
-        <div class="mt-16">
-            <h2 class="text-2xl font-bold text-slate-900 mb-6 heading-display text-center reveal">Архівні світлини та документи історії</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                ${JIMDO_HISTORY_PHOTOS.map((p, i) => `
-                <figure class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-soft">
-                    <div class="w-full h-56 overflow-hidden bg-slate-100"${mediaBoxAttr('history:' + i)}><img ${mediaImgAttrs('history:' + i, p.url, '50% 0%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>
-                    <figcaption class="p-3 text-xs font-semibold text-slate-600">${esc(p.alt)}</figcaption>
-                </figure>`).join('')}
-            </div>
+        <div class="mt-12 space-y-10">
+            ${JIMDO_HISTORY_SECTIONS.map((sec, idx) => {
+                const p = JIMDO_HISTORY_PHOTOS[sec.photoIdx];
+                const reverse = idx % 2 === 1;
+                return `
+                <article class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-soft p-6 md:p-8 lg:p-10">
+                    <div class="flex flex-col ${reverse ? 'md:flex-row-reverse' : 'md:flex-row'} gap-6 lg:gap-10 items-start">
+                        <figure class="w-full md:w-5/12 lg:w-[38%] shrink-0 ${sec.imgClass || ''}">
+                            <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-sm ${sec.fit === 'contain' ? 'bg-white p-2' : 'bg-slate-100'}"${mediaBoxAttr('history:' + sec.photoIdx)}>
+                                <img ${mediaImgAttrs('history:' + sec.photoIdx, p.url, sec.pos, sec.fit)} alt="${escapeAttr(p.alt)}" class="w-full h-full max-h-[420px] clickable-image" loading="lazy">
+                            </div>
+                            <figcaption class="mt-2.5 text-xs font-semibold text-slate-500 text-center italic">${esc(p.alt)}</figcaption>
+                        </figure>
+                        <div class="flex-1 min-w-0">
+                            <span class="inline-block px-3 py-1 bg-primary-50 text-primary-700 border border-primary-100 rounded-full text-xs font-black uppercase tracking-wider mb-3">${esc(sec.period)}</span>
+                            <h2 class="text-2xl md:text-3xl font-black text-slate-900 heading-display mb-4 leading-snug">${esc(sec.title)}</h2>
+                            <div class="space-y-3.5 text-slate-700 leading-relaxed text-[15px] md:text-base font-medium">
+                                ${sec.paragraphs.map(par => `<p>${esc(par)}</p>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('')}
+            <article class="reveal bg-white rounded-3xl border border-slate-200/80 shadow-soft p-6 md:p-8 lg:p-10">
+                <div class="text-center max-w-2xl mx-auto mb-6">
+                    <span class="inline-block px-3 py-1 bg-gold-100 text-gold-700 rounded-full text-xs font-black uppercase tracking-wider mb-3">1989–2017</span>
+                    <h2 class="text-2xl md:text-3xl font-black text-slate-900 heading-display">Статистика (архів МНВК)</h2>
+                </div>
+                <figure class="max-w-4xl mx-auto">
+                    <div class="rounded-2xl overflow-hidden border border-slate-200 bg-white p-2 shadow-sm"${mediaBoxAttr('history:4')}>
+                        <img ${mediaImgAttrs('history:4', JIMDO_HISTORY_PHOTOS[4].url, '50% 50%', 'contain')} alt="${escapeAttr(JIMDO_HISTORY_PHOTOS[4].alt)}" class="w-full h-full clickable-image" loading="lazy">
+                    </div>
+                    <figcaption class="mt-2.5 text-xs font-semibold text-slate-500 text-center italic">${esc(JIMDO_HISTORY_PHOTOS[4].alt)}</figcaption>
+                </figure>
+            </article>
         </div>`;
     } else if (showFull && block.id === 'resources') {
         jimdoExtraHtml = `
@@ -4297,7 +4380,7 @@ function renderArticle(block) {
     }
 
     let timelineHtml = '';
-    if (showFull && block.data.history && block.data.history.length > 0) {
+    if (showFull && !isHistory && block.data.history && block.data.history.length > 0) {
         timelineHtml = `
         <div class="mt-16">
             <h2 class="text-2xl font-bold text-slate-900 mb-8 heading-display text-center reveal">Хронологія подій</h2>
@@ -4340,6 +4423,16 @@ function renderArticle(block) {
                 <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm"><div class="text-2xl font-black">${s.tractorists}</div><div class="text-white/70 text-xs font-bold uppercase">Трактористів</div></div>
                 <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm"><div class="text-2xl font-black">${s.guides + s.tourism}</div><div class="text-white/70 text-xs font-bold uppercase">Екскурсоводів</div></div>
                 <div class="bg-white/10 rounded-xl p-4 backdrop-blur-sm"><div class="text-2xl font-black">${s.foresters}</div><div class="text-white/70 text-xs font-bold uppercase">Лісників</div></div>
+            </div>
+            <div class="mt-6 pt-5 border-t border-white/15 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs text-white/85 font-semibold">
+                <div>Водіїв кат. «В»: <b class="text-white">${s.drivers_b}</b></div>
+                <div>Водіїв кат. «С»: <b class="text-white">${s.drivers_c}</b></div>
+                <div>Водіїв кат. «ВС»: <b class="text-white">${s.drivers_bc}</b></div>
+                <div>Операторів ЕОМ: <b class="text-white">${s.data_entry}</b></div>
+                <div>Електрозварників: <b class="text-white">${s.welders}</b></div>
+                <div>Кухарів: <b class="text-white">${s.cooks}</b></div>
+                <div>Агентів з туризму: <b class="text-white">${s.tourism}</b></div>
+                <div>Інформатика: <b class="text-white">3726 учнів</b></div>
             </div>
         </div>`;
     }
@@ -4428,6 +4521,15 @@ function renderArticle(block) {
     <section id="${block.id}" class="py-24 bg-white border-b border-slate-100 overflow-hidden gradient-wave">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             ${showFull ? `<button onclick="navigateTo('home');closeMobileMenu()" class="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 font-semibold mb-6 transition-colors"><i class="ph-bold ph-arrow-left"></i> Назад на головну</button>` : ''}
+            ${showFull && isHistory ? `
+            <div class="max-w-3xl mx-auto text-center reveal">
+                <nav class="breadcrumb mb-6 justify-center" aria-label="Хлібні крихти"><a href="#" onclick="navigateTo('home');closeMobileMenu()">Головна</a><span class="breadcrumb-sep">/</span><span class="text-slate-500">${block.title}</span></nav>
+                <h1 class="text-3xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 mb-5 leading-tight heading-display">${block.data.heading}</h1>
+                <p class="text-base md:text-lg text-slate-600 leading-relaxed font-medium">${block.data.content}</p>
+            </div>
+            ${jimdoExtraHtml}
+            ${statsHtml}
+            ` : `
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                 <div class="order-2 lg:order-1 reveal">
                     ${showFull ? `<nav class="breadcrumb mb-6" aria-label="Хлібні крихти"><a href="#" onclick="navigateTo('home');closeMobileMenu()">Головна</a><span class="breadcrumb-sep">/</span><span class="text-slate-500">${block.title}</span></nav>` : `<span class="text-primary-600 font-black tracking-widest uppercase text-xs mb-3 block">${block.title}</span>`}
@@ -4439,7 +4541,7 @@ function renderArticle(block) {
                 </div>
                 <div class="order-1 lg:order-2 relative reveal" style="transition-delay: 0.2s">
                     <div class="absolute inset-0 bg-gradient-to-tr from-primary-600 to-indigo-400 rounded-3xl transform translate-x-4 translate-y-4 opacity-20"></div>
-                    <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/50 w-full h-[400px] border-4 border-white bg-slate-100"${mediaBoxAttr('block:' + block.id)}><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>
+                    <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/50 w-full h-[400px] border-4 border-white bg-slate-100"${mediaBoxAttr('block:' + block.id)}><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, isHistory ? '50% 0%' : '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>
                 </div>
             </div>
             ${timelineHtml}
@@ -4448,6 +4550,7 @@ function renderArticle(block) {
             ${transportHtml}
             ${topicsHtml}
             ${jimdoExtraHtml}
+            `}
         </div>
     </section>
     `;
