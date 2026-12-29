@@ -5683,8 +5683,25 @@ function initTypewriter() {
 let lightboxImages = [];
 let lightboxIndex = 0;
 
+function ensureLightbox() {
+    let overlay = document.getElementById('lightbox');
+    if (overlay) return overlay;
+    overlay = document.createElement('div');
+    overlay.id = 'lightbox';
+    overlay.className = 'lightbox-overlay';
+    overlay.onclick = closeLightbox;
+    overlay.innerHTML = `
+        <button type="button" class="lightbox-close" onclick="closeLightbox(event)" aria-label="Закрити"><i class="ph-bold ph-x"></i></button>
+        <button type="button" class="lightbox-nav lightbox-prev" onclick="navigateLightbox(event, -1)" aria-label="Попереднє"><i class="ph-bold ph-caret-left"></i></button>
+        <button type="button" class="lightbox-nav lightbox-next" onclick="navigateLightbox(event, 1)" aria-label="Наступне"><i class="ph-bold ph-caret-right"></i></button>
+        <img id="lightbox-img" src="" alt="">
+        <div id="lightbox-caption" class="lightbox-caption"></div>`;
+    document.body.appendChild(overlay);
+    return overlay;
+}
+
 function openLightbox(src, caption, allImages) {
-    const overlay = document.getElementById('lightbox');
+    const overlay = ensureLightbox();
     const img = document.getElementById('lightbox-img');
     const cap = document.getElementById('lightbox-caption');
     if (!overlay || !img) return;
@@ -5696,6 +5713,9 @@ function openLightbox(src, caption, allImages) {
     img.src = lightboxImages[lightboxIndex].src;
     cap.textContent = lightboxImages[lightboxIndex].caption || '';
     cap.style.display = lightboxImages[lightboxIndex].caption ? '' : 'none';
+    overlay.querySelectorAll('.lightbox-nav').forEach(btn => {
+        btn.style.display = lightboxImages.length > 1 ? '' : 'none';
+    });
     overlay.classList.add('active');
     document.body.style.overflow = 'hidden';
 }
@@ -5714,6 +5734,7 @@ function navigateLightbox(e, dir) {
     const cap = document.getElementById('lightbox-caption');
     img.src = lightboxImages[lightboxIndex].src;
     cap.textContent = lightboxImages[lightboxIndex].caption || '';
+    cap.style.display = lightboxImages[lightboxIndex].caption ? '' : 'none';
 }
 
 // Keyboard navigation
@@ -5725,17 +5746,31 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') navigateLightbox(e, 1);
 });
 
+function isLightboxableImg(img) {
+    if (!img || appState.view === 'admin' || appState.page === 'admin') return false;
+    if (!img.closest('section, #news-reader-modal')) return false;
+    if (img.closest('#lightbox, header, footer, .ig-reel-card, #full-editor-modal, #edit-modal, #media-editor-modal, #news-modal')) return false;
+    const raw = img.dataset.fullSrc || img.getAttribute('src') || '';
+    if (!raw || raw.includes('logo.png') || raw.startsWith('data:image/gif')) return false;
+    return img.naturalWidth > 0 || raw.startsWith('data:image/') || /^https?:|^images\//.test(raw);
+}
+
 function attachLightboxToImages() {
-    const galleryImages = document.querySelectorAll('.clickable-image');
-    galleryImages.forEach((img, i) => {
-        const allImgs = Array.from(galleryImages).map(el => ({
-            src: el.dataset.fullSrc || el.src,
-            caption: el.alt || ''
-        }));
-        img.addEventListener('click', () => openLightbox(
-            img.dataset.fullSrc || img.src, img.alt, allImgs
-        ));
-    });
+    if (window._lightboxDelegated) return;
+    window._lightboxDelegated = true;
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('a, button, input, select, textarea, label, .lightbox-overlay')) return;
+        const img = e.target.closest('img');
+        if (!isLightboxableImg(img)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const scope = img.closest('#news-reader-modal') || img.closest('.page-transition') || document;
+        const items = Array.from(scope.querySelectorAll('img'))
+            .filter(isLightboxableImg)
+            .map(el => ({ src: el.dataset.fullSrc || el.currentSrc || el.src, caption: el.alt || '' }));
+        const clickedSrc = img.dataset.fullSrc || img.currentSrc || img.src;
+        openLightbox(clickedSrc, img.alt || '', items.length ? items : [{ src: clickedSrc, caption: img.alt || '' }]);
+    }, true);
 }
 
 // Синхронізація кольорів
