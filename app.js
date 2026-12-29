@@ -4256,7 +4256,6 @@ function attachEventListeners() {
         setTimeout(initColorPickers, 100);
         initLazyLoad();
         initParticles();
-        initCustomCursor();
         initCountdown();
         startAutoSave();
         initLazyImages();

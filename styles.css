@@ -447,14 +447,7 @@ textarea.form-input { resize: vertical; min-height: 120px; }
 #particles-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.4; }
 body.dark-mode #particles-canvas { opacity: 0.2; }
 
-/* === CUSTOM CURSOR === */
-.custom-cursor {
-    width: 20px; height: 20px; border: 2px solid #2563eb; border-radius: 50%;
-    position: fixed; pointer-events: none; z-index: 99999; transform: translate(-50%, -50%);
-    transition: width 0.2s, height 0.2s, border-color 0.2s;
-}
-.custom-cursor.hover { width: 40px; height: 40px; border-color: #8b5cf6; }
-@media (hover: none) { .custom-cursor { display: none; } }
+/* === CUSTOM CURSOR (вимкнено) === */
 
 /* === GRADIENT ANIMATION === */
 .gradient-animate {

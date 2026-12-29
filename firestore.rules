@@ -46,11 +46,11 @@ service cloud.firestore {
     //       - text: string (required, 1..2000 chars)
     //       - avatar: string (optional, empty, http(s) URL, safe images/... path, or fbmedia://<id>, <= 500 chars)
     //   - colors: map (required, strict keys) - Theme palette & CSS styling:
-    //       - primary: string (required, hex color #rgb..#rrggbbaa)
-    //       - secondary: string (required, hex color #rgb..#rrggbbaa)
-    //       - accent: string (required, hex color #rgb..#rrggbbaa)
-    //       - bg: string (required, hex color #rgb..#rrggbbaa)
-    //       - text: string (optional, hex color #rgb..#rrggbbaa)
+    //       - primary: string (required, hex color # followed by 3..8 hex digits)
+    //       - secondary: string (required, hex color # followed by 3..8 hex digits)
+    //       - accent: string (required, hex color # followed by 3..8 hex digits)
+    //       - bg: string (required, hex color # followed by 3..8 hex digits)
+    //       - text: string (optional, 0..12 chars)
     //       - bgGradient: string (optional, 0..300 chars)
     //       - btnGradient: string (optional, 0..300 chars)
     //       - headingGradient: string (optional, 0..300 chars)
@@ -84,164 +84,113 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == 'OBbFK2rh64cX3yg8MjaHhKolS9t1';
     }
 
-    function hasRequiredFields(fields) {
-      return request.resource.data.keys().hasAll(fields);
-    }
-
-    function hasOnlyAllowedFields(fields) {
-      return request.resource.data.keys().hasOnly(fields);
-    }
-
-    function isValidList(listVal, maxSize) {
-      return listVal is list && listVal.size() <= maxSize;
-    }
-
-    function isValidUrl(url) {
-      return url is string &&
-        (url.matches("^https://.*") || url.matches("^http://.*"));
-    }
-
-    function isValidFbMediaRef(val) {
-      return val is string &&
-        val.matches("^fbmedia://[A-Za-z0-9_-]{4,80}$");
-    }
-
     function isValidMediaId(mediaId) {
       return mediaId is string &&
         mediaId.matches("^[A-Za-z0-9_-]{4,80}$");
     }
 
-    function isValidImageRef(val, maxLen) {
-      return val is string &&
-        val.size() <= maxLen &&
-        (val == '' ||
-          isValidUrl(val) ||
-          (val.matches("^images/[A-Za-z0-9/_.-]+$") && !val.matches(".*\\.\\..*")) ||
-          isValidFbMediaRef(val));
-    }
-
-    function isValidEmail(email) {
-      return email is string &&
-        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
-    }
-
-    function isValidHexColor(val) {
-      return val is string &&
-        val.matches("^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$");
-    }
-
-    function isValidMapString(m, key, minLen, maxLen) {
-      return (key in m) && m[key] is string &&
-        m[key].size() >= minLen && m[key].size() <= maxLen;
-    }
-
-    function isValidOptionalMapString(m, key, minLen, maxLen) {
-      return !(key in m) || (m[key] is string &&
-        m[key].size() >= minLen && m[key].size() <= maxLen);
-    }
-
-    function isValidOptionalMapUrl(m, key, maxLen) {
-      return !(key in m) || (m[key] is string &&
-        m[key].size() <= maxLen &&
-        (m[key] == '' || isValidUrl(m[key])));
-    }
-
-    function isValidOptionalMapHex(m, key) {
-      return !(key in m) || isValidHexColor(m[key]);
-    }
-
-    // Format check only (YYYY-MM-DD); does not validate calendar day bounds.
-    function isValidShortDateString(dateStr) {
-      return dateStr is string &&
-        dateStr.matches("^\\d{4}-\\d{2}-\\d{2}$");
+    // Single-regex check (RE2-safe, no lookahead): empty, http(s) URL,
+    // fbmedia://<id>, or safe images/... path without traversal ("..").
+    function isSafeImageRef(v) {
+      return v is string && v.size() <= 500 &&
+        (v == '' || v.matches("^(https?://.+|fbmedia://[A-Za-z0-9_-]{4,80}|images/([A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)$"));
     }
 
     // ===============================================================
     // Domain Validators (used in BOTH create and update)
+    // Kept flat and inline-checked to stay well under Firestore's
+    // 1000-expression evaluation budget.
     // ===============================================================
 
-    function isValidColors(colors) {
-      return colors is map &&
-        colors.keys().hasAll(['primary', 'secondary', 'accent', 'bg']) &&
-        colors.keys().hasOnly([
+    function isValidColors(c) {
+      let ck = c.keys();
+      let text = c.get('text', '#000');
+      let bgG = c.get('bgGradient', '');
+      let btnG = c.get('btnGradient', '');
+      let headG = c.get('headingGradient', '');
+      let shadow = c.get('cardShadow', '');
+      return ck.hasAll(['primary', 'secondary', 'accent', 'bg']) &&
+        ck.hasOnly([
           'primary', 'secondary', 'accent', 'bg', 'text',
           'bgGradient', 'btnGradient', 'headingGradient', 'cardShadow'
         ]) &&
-        isValidHexColor(colors.primary) &&
-        isValidHexColor(colors.secondary) &&
-        isValidHexColor(colors.accent) &&
-        isValidHexColor(colors.bg) &&
-        isValidOptionalMapHex(colors, 'text') &&
-        isValidOptionalMapString(colors, 'bgGradient', 0, 300) &&
-        isValidOptionalMapString(colors, 'btnGradient', 0, 300) &&
-        isValidOptionalMapString(colors, 'headingGradient', 0, 300) &&
-        isValidOptionalMapString(colors, 'cardShadow', 0, 300);
+        c.primary is string && c.primary.matches("^#[0-9a-fA-F]{3,8}$") &&
+        c.secondary is string && c.secondary.matches("^#[0-9a-fA-F]{3,8}$") &&
+        c.accent is string && c.accent.matches("^#[0-9a-fA-F]{3,8}$") &&
+        c.bg is string && c.bg.matches("^#[0-9a-fA-F]{3,8}$") &&
+        text is string && text.size() <= 12 &&
+        bgG is string && bgG.size() <= 300 &&
+        btnG is string && btnG.size() <= 300 &&
+        headG is string && headG.size() <= 300 &&
+        shadow is string && shadow.size() <= 300;
     }
 
-    function isValidSettings(settings) {
-      return settings is map &&
-        settings.keys().hasAll(['address', 'phone1', 'email', 'schedule']) &&
-        settings.keys().hasOnly([
+    function isValidSettings(s) {
+      let sk = s.keys();
+      let p2 = s.get('phone2', '');
+      let lat = s.get('mapLat', 0);
+      let lng = s.get('mapLng', 0);
+      let fb = s.get('facebook', '');
+      let ig = s.get('instagram', '');
+      return sk.hasAll(['address', 'phone1', 'email', 'schedule']) &&
+        sk.hasOnly([
           'address', 'phone1', 'phone2', 'email', 'schedule',
           'mapLat', 'mapLng', 'facebook', 'instagram'
         ]) &&
-        isValidMapString(settings, 'address', 1, 300) &&
-        isValidMapString(settings, 'phone1', 1, 60) &&
-        isValidOptionalMapString(settings, 'phone2', 0, 60) &&
-        isValidMapString(settings, 'email', 3, 120) &&
-        isValidEmail(settings.email) &&
-        isValidMapString(settings, 'schedule', 1, 150) &&
-        (!('mapLat' in settings) || (settings.mapLat is number && settings.mapLat >= -90 && settings.mapLat <= 90)) &&
-        (!('mapLng' in settings) || (settings.mapLng is number && settings.mapLng >= -180 && settings.mapLng <= 180)) &&
-        isValidOptionalMapUrl(settings, 'facebook', 300) &&
-        isValidOptionalMapUrl(settings, 'instagram', 300);
+        s.address is string && s.address != '' && s.address.size() <= 300 &&
+        s.phone1 is string && s.phone1 != '' && s.phone1.size() <= 60 &&
+        p2 is string && p2.size() <= 60 &&
+        s.email is string && s.email.size() <= 120 &&
+        s.email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$") &&
+        s.schedule is string && s.schedule != '' && s.schedule.size() <= 150 &&
+        lat is number && lat >= -90 && lat <= 90 &&
+        lng is number && lng >= -180 && lng <= 180 &&
+        fb is string && fb.size() <= 300 && (fb == '' || fb.matches("^https?://.+")) &&
+        ig is string && ig.size() <= 300 && (ig == '' || ig.matches("^https?://.+"));
     }
 
-    function isValidBlock(block) {
-      let allowedTypes = [
-        'hero', 'stats', 'facebook_feed', 'grid', 'article', 'team',
-        'graduates', 'list', 'faq', 'gallery', 'contact', 'testimonials',
-        'video', 'countdown', 'benefactors'
-      ];
-      return block is map &&
-        block.keys().hasAll(['id', 'type', 'title', 'visible', 'data']) &&
-        block.keys().hasOnly(['id', 'type', 'title', 'visible', 'data']) &&
-        isValidMapString(block, 'id', 1, 80) &&
-        (block.type in allowedTypes) &&
-        isValidMapString(block, 'title', 0, 200) &&
-        block.visible is bool &&
-        block.data is map &&
-        block.data.size() <= 30;
+    function isValidBlock(b) {
+      let bk = b.keys();
+      return bk.hasAll(['id', 'type', 'title', 'visible', 'data']) &&
+        bk.size() == 5 &&
+        b.id is string && b.id != '' && b.id.size() <= 80 &&
+        b.type in [
+          'hero', 'stats', 'facebook_feed', 'grid', 'article', 'team',
+          'graduates', 'list', 'faq', 'gallery', 'contact', 'testimonials',
+          'video', 'countdown', 'benefactors'
+        ] &&
+        b.title is string && b.title.size() <= 200 &&
+        b.visible is bool &&
+        b.data is map && b.data.size() <= 30;
     }
 
-    function isValidNewsItem(item) {
-      return item is map &&
-        item.keys().hasAll(['id', 'title', 'excerpt', 'content', 'date', 'imgUrl']) &&
-        item.keys().hasOnly(['id', 'title', 'excerpt', 'content', 'date', 'imgUrl']) &&
-        isValidMapString(item, 'id', 1, 80) &&
-        isValidMapString(item, 'title', 1, 250) &&
-        isValidMapString(item, 'excerpt', 0, 600) &&
-        isValidMapString(item, 'content', 0, 10000) &&
-        isValidShortDateString(item.date) &&
-        isValidImageRef(item.imgUrl, 500);
+    function isValidNewsItem(n) {
+      let nk = n.keys();
+      return nk.hasAll(['id', 'title', 'excerpt', 'content', 'date', 'imgUrl']) &&
+        nk.size() == 6 &&
+        n.id is string && n.id != '' && n.id.size() <= 80 &&
+        n.title is string && n.title != '' && n.title.size() <= 250 &&
+        n.excerpt is string && n.excerpt.size() <= 600 &&
+        n.content is string && n.content.size() <= 10000 &&
+        n.date is string && n.date.matches("^\\d{4}-\\d{2}-\\d{2}$") &&
+        isSafeImageRef(n.imgUrl);
     }
 
-    function isValidFaqItem(item) {
-      return item is map &&
-        item.keys().hasAll(['q', 'a']) &&
-        item.keys().hasOnly(['q', 'a']) &&
-        isValidMapString(item, 'q', 1, 300) &&
-        isValidMapString(item, 'a', 1, 3000);
+    function isValidFaqItem(f) {
+      let fk = f.keys();
+      return fk.hasAll(['q', 'a']) && fk.size() == 2 &&
+        f.q is string && f.q != '' && f.q.size() <= 300 &&
+        f.a is string && f.a != '' && f.a.size() <= 3000;
     }
 
-    function isValidTestimonialItem(item) {
-      return item is map &&
-        item.keys().hasAll(['name', 'role', 'text']) &&
-        item.keys().hasOnly(['name', 'role', 'text', 'avatar']) &&
-        isValidMapString(item, 'name', 1, 120) &&
-        isValidMapString(item, 'role', 0, 120) &&
-        isValidMapString(item, 'text', 1, 2000) &&
-        (!('avatar' in item) || isValidImageRef(item.avatar, 500));
+    function isValidTestimonialItem(t) {
+      let tk = t.keys();
+      return tk.hasAll(['name', 'role', 'text']) &&
+        tk.hasOnly(['name', 'role', 'text', 'avatar']) &&
+        t.name is string && t.name != '' && t.name.size() <= 120 &&
+        t.role is string && t.role.size() <= 120 &&
+        t.text is string && t.text != '' && t.text.size() <= 2000 &&
+        isSafeImageRef(t.get('avatar', ''));
     }
 
     function isValidMediaDocument(data) {
@@ -260,25 +209,25 @@ service cloud.firestore {
     }
 
     function isValidSiteDocument(data) {
-      let siteKeys = [
-        'blocks', 'settings', 'siteNews', 'faq',
-        'testimonials', 'colors', 'updatedAt'
-      ];
-      return hasRequiredFields(siteKeys) &&
-        hasOnlyAllowedFields(siteKeys) &&
-        isValidList(data.blocks, 100) &&
-        data.blocks.size() > 0 &&
-        isValidBlock(data.blocks[0]) &&
-        isValidSettings(data.settings) &&
-        isValidList(data.siteNews, 200) &&
-        (data.siteNews.size() == 0 || isValidNewsItem(data.siteNews[0])) &&
-        isValidList(data.faq, 100) &&
-        (data.faq.size() == 0 || isValidFaqItem(data.faq[0])) &&
-        isValidList(data.testimonials, 100) &&
-        (data.testimonials.size() == 0 || isValidTestimonialItem(data.testimonials[0])) &&
-        isValidColors(data.colors) &&
-        data.updatedAt is timestamp &&
-        data.updatedAt == request.time;
+      let dk = data.keys();
+      let bl = data.blocks;
+      let nw = data.siteNews;
+      let fq = data.faq;
+      let tm = data.testimonials;
+      return data is map &&
+        dk.hasAll(['blocks', 'settings', 'siteNews', 'faq', 'testimonials', 'colors', 'updatedAt']) &&
+        dk.size() == 7 &&
+        data.updatedAt == request.time &&
+        bl is list && bl.size() > 0 && bl.size() <= 100 &&
+        bl[0] is map && isValidBlock(bl[0]) &&
+        data.settings is map && isValidSettings(data.settings) &&
+        nw is list && nw.size() <= 200 &&
+        (nw.size() == 0 || (nw[0] is map && isValidNewsItem(nw[0]))) &&
+        fq is list && fq.size() <= 100 &&
+        (fq.size() == 0 || (fq[0] is map && isValidFaqItem(fq[0]))) &&
+        tm is list && tm.size() <= 100 &&
+        (tm.size() == 0 || (tm[0] is map && isValidTestimonialItem(tm[0]))) &&
+        data.colors is map && isValidColors(data.colors);
     }
 
     // ===============================================================
@@ -293,10 +242,7 @@ service cloud.firestore {
 
       // Only the authenticated admin may create or update the main site document,
       // and every write must pass full schema, type, and size validation.
-      allow create: if siteId == 'mnvk-main' &&
-        isAdmin() &&
-        isValidSiteDocument(request.resource.data);
-      allow update: if siteId == 'mnvk-main' &&
+      allow create, update: if siteId == 'mnvk-main' &&
         isAdmin() &&
         isValidSiteDocument(request.resource.data);
       allow delete: if false;
