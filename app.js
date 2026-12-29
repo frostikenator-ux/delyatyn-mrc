@@ -6065,9 +6065,13 @@ function logActivity(text, color = '#2563eb') {
 logActivity('Сайт завантажено', '#22c55e');
 
 // === AUTO-SAVE ===
+function isAdminMode() {
+    return (appState.view === 'admin' || appState.page === 'admin') && passwordVerified && Boolean(auth.currentUser);
+}
+
 function startAutoSave() {
     clearInterval(window._autoSaveTimer);
-    if (appState.view !== 'admin' || !passwordVerified || !auth.currentUser) return;
+    if (!isAdminMode()) return;
     window._autoSaveTimer = setInterval(triggerAutoSave, 30000);
 }
 
@@ -6081,7 +6085,10 @@ window.addMediaUrl = function() {
 let passwordVerified = false;
 auth.onAuthStateChanged((user) => {
     passwordVerified = Boolean(user);
-    if (!user && appState.view === 'admin') {
+    if (user && appState.page === 'admin' && appState.view !== 'admin') {
+        appState.view = 'admin';
+        renderApp();
+    } else if (!user && appState.view === 'admin') {
         appState.view = 'public';
         clearInterval(window._autoSaveTimer);
         renderApp();
@@ -6425,12 +6432,64 @@ window.saveEditNews = function(index) {
 // === FIREBASE SAVE/LOAD ===
 const SITE_ID = 'mnvk-main';
 
+async function migrateInlineDataUrlsToFirestore() {
+    const isInlineImg = (v) => typeof v === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(v);
+    const cache = {};
+    const convert = async (val, maxDim = 1200) => {
+        if (!isInlineImg(val)) return val;
+        if (cache[val]) return cache[val];
+        const blob = await (await fetch(val)).blob();
+        const ext = (blob.type || 'image/jpeg').split('/')[1] || 'jpg';
+        const file = new File([blob], 'migrated.' + ext, { type: blob.type || 'image/jpeg' });
+        const res = await uploadImageFileToFirestore(file, maxDim);
+        cache[val] = res.ref;
+        return res.ref;
+    };
+    let migrated = 0;
+    const swap = async (obj, key, maxDim = 1200) => {
+        if (obj && isInlineImg(obj[key])) {
+            obj[key] = await convert(obj[key], maxDim);
+            migrated++;
+        }
+    };
+    for (const b of (appState.blocks || [])) {
+        const d = b && b.data;
+        if (!d || typeof d !== 'object') continue;
+        await swap(d, 'imgUrl', 1200);
+        if (Array.isArray(d.items)) {
+            for (const it of d.items) {
+                if (!it || typeof it !== 'object') continue;
+                await swap(it, 'imgUrl', 600);
+                await swap(it, 'avatar', 600);
+                await swap(it, 'url', 1200);
+                if (it.detail && Array.isArray(it.detail.images)) {
+                    for (let i = 0; i < it.detail.images.length; i++) {
+                        if (isInlineImg(it.detail.images[i])) {
+                            it.detail.images[i] = await convert(it.detail.images[i], 1200);
+                            migrated++;
+                        }
+                    }
+                }
+            }
+        }
+        if (d.mediaOverrides && typeof d.mediaOverrides === 'object') {
+            for (const k of Object.keys(d.mediaOverrides)) {
+                await swap(d.mediaOverrides[k], 'url', 1200);
+            }
+        }
+    }
+    for (const n of (appState.siteNews || [])) await swap(n, 'imgUrl', 1200);
+    for (const t of (appState.testimonials || [])) await swap(t, 'avatar', 600);
+    return migrated;
+}
+
 window.saveToFirebase = async function() {
     if (!passwordVerified || !auth.currentUser) {
         showToast('Потрібен вхід адміністратора', 'error');
         return;
     }
     try {
+        const migrated = await migrateInlineDataUrlsToFirestore();
         const data = {
             blocks: appState.blocks,
             settings: appState.settings,
@@ -6441,11 +6500,14 @@ window.saveToFirebase = async function() {
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         await db.collection('sites').doc(SITE_ID).set(data);
-        showToast('Збережено в хмару', 'success');
+        try { localStorage.setItem('mnvk-autosave', JSON.stringify({ ...appState, stateVersion: 'mrc-2026-12-v3' })); } catch(e) {}
+        showToast(migrated > 0
+            ? `Збережено в хмару (перенесено ${migrated} фото) — зміни доступні на всіх пристроях`
+            : 'Збережено в хмару — зміни доступні на всіх пристроях', 'success');
         logActivity('Збережено в Firebase', '#22c55e');
     } catch(e) {
         console.error('Firebase save error:', e);
-        showToast('Помилка збереження', 'error');
+        showToast('Помилка збереження в хмару: ' + (e.code || e.message || e), 'error');
     }
 };
 
@@ -6474,7 +6536,7 @@ window.loadFromFirebase = async function() {
 
 // Оновлений auto-save
 function triggerAutoSave() {
-    if (appState.view !== 'admin' || !passwordVerified || !auth.currentUser) return;
+    if (!isAdminMode()) return;
     const dot = document.querySelector('.autosave-dot');
     if (dot) { dot.classList.add('saving'); setTimeout(() => dot.classList.remove('saving'), 1000); }
     // Зберігаємо в localStorage як резерв
