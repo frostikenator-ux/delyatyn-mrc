@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /cms.html
+
+Sitemap: https://dmrc-4bi.pages.dev/sitemap.xml
