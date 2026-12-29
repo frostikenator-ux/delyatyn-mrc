@@ -425,6 +425,14 @@ body.dark-mode .search-result-item:hover { background: #334155; }
 }
 .img-overlay:hover .overlay-text { opacity: 1; transform: translateY(0); }
 
+/* Auto-contain for extreme aspect ratios (Reels, infographics, tall portraits) */
+.smart-contain {
+    object-fit: contain !important;
+    object-position: center center !important;
+    background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+}
+.group:hover .smart-contain { transform: none !important; }
+
 /* === ACCESSIBILITY === */
 :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }

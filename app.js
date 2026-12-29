@@ -334,8 +334,40 @@ function getMediaCfg(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 
 function mediaImgAttrs(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit = 'cover', includeBox = false) {
     const c = getMediaCfg(slotKey, fallbackUrl, defaultPos, defaultFit);
     const box = includeBox ? getMediaBoxCss(slotKey, false) : '';
-    return `${imgSrcAttrs(c.url)} style="${c.style}${box}"`;
+    return `${imgSrcAttrs(c.url)}${c.isCustom ? ' data-custom-media="1"' : ''} style="${c.style}${box}"`;
 }
+
+// Автоматично перемикає фото з екстремальною обрізкою (crop > 1.75) у contain,
+// не зачіпаючи ручні налаштування з адмін-панелі ([data-custom-media="1"]).
+function smartFitOne(img) {
+    if (!img || img.hasAttribute('data-custom-media')) return;
+    if (img.closest('.ig-reel-card, [data-team-card], #media-editor-modal, #lightbox')) return;
+    const src = img.getAttribute('src') || '';
+    if (!src || src.includes('logo.png') || src.includes('avatar_default.svg') || src.includes('images/professions/') || src.startsWith('data:image/gif')) return;
+    if (!img.complete || !img.naturalWidth || !img.naturalHeight) return;
+    const rect = img.getBoundingClientRect();
+    if (rect.width < 60 || rect.height < 60) return;
+    if (img.style.objectFit === 'contain') return;
+    const nr = img.naturalWidth / img.naturalHeight;
+    const rr = rect.width / rect.height;
+    const crop = Math.max(nr / rr, rr / nr);
+    if (crop > 1.75) {
+        img.classList.add('smart-contain');
+    } else {
+        img.classList.remove('smart-contain');
+    }
+}
+
+window.smartFitImages = function(rootEl) {
+    const scope = rootEl || document.getElementById('app-root') || document;
+    scope.querySelectorAll('img').forEach(img => {
+        if (img.complete && img.naturalWidth > 0) smartFitOne(img);
+        else if (!img.dataset.sfBound) {
+            img.dataset.sfBound = '1';
+            img.addEventListener('load', () => smartFitOne(img), { once: true });
+        }
+    });
+};
 
 const PROFESSION_ICON_MAP = {
     'ph-steering-wheel': 'images/professions/driver.webp',
@@ -440,7 +472,7 @@ function collectAllMediaSlots() {
     JIMDO_HISTORY_PHOTOS.forEach((p, i) => add(`history:${i}`, 'Історія', p.alt, p.url, i >= 3 ? 'aspect-[4/3]' : 'aspect-[4/3]', i === 0 ? '50% 0%' : '50% 50%', i >= 3 ? 'contain' : 'cover'));
     JIMDO_RESOURCE_PHOTOS.forEach((p, i) => add(`resources:${i}`, 'Ресурси', p.alt, p.url, 'aspect-[16/10]', '50% 50%', 'cover'));
     JIMDO_TRAFFICKING_POSTERS.forEach((p, i) => add(`trafficking:${i}`, 'Плакати / Картки', p.alt, p.url, 'aspect-[4/3]', '50% 50%', 'contain'));
-    JIMDO_MENTAL_PHOTOS.forEach((p, i) => add(`mental:${i}`, 'Плакати / Картки', p.alt, p.url, 'aspect-[16/10]', '50% 50%', 'cover'));
+    JIMDO_MENTAL_PHOTOS.forEach((p, i) => add(`mental:${i}`, 'Плакати / Картки', p.alt, p.url, 'aspect-[16/10]', '50% 50%', i === 0 ? 'contain' : 'cover'));
     JIMDO_CAREER_ITEMS.forEach((c, i) => add(`career:${i}`, 'Плакати / Картки', `Профорієнтація: ${c.title}`, c.img, 'aspect-[16/10]', '50% 50%', 'cover'));
     add('cyber:qr', 'Плакати / Картки', 'Кібер Брама — QR-код', CYBER_QR_IMG, 'aspect-square', '50% 50%', 'contain');
 
@@ -1561,7 +1593,10 @@ function renderApp() {
         root.innerHTML = renderAdminPanel();
     }
     attachEventListeners();
-    if (typeof hydrateFbMedia === 'function') hydrateFbMedia(root);
+    if (typeof hydrateFbMedia === 'function') {
+        hydrateFbMedia(root).then(() => { if (typeof smartFitImages === 'function') smartFitImages(root); });
+    }
+    if (typeof smartFitImages === 'function') setTimeout(() => smartFitImages(root), 120);
 }
 
 // Маршрутизація
@@ -1924,7 +1959,7 @@ function renderFullPageExtras(block) {
             <a href="https://www.youtube.com/playlist?list=PLC_UdmXsjq2ceMYVM6IUZVl2GLi1zFpw" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm"><i class="ph-fill ph-youtube-logo text-xl"></i> Дивитися комікс «Ден і Рора проти корпорації»</a>
         </div>
         <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            ${JIMDO_MENTAL_PHOTOS.map((p, i) => `<div class="h-72 rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-slate-100"${mediaBoxAttr('mental:' + i)}><img ${mediaImgAttrs('mental:' + i, p.url, '50% 50%', 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>`).join('')}
+            ${JIMDO_MENTAL_PHOTOS.map((p, i) => `<div class="h-72 rounded-2xl overflow-hidden border border-slate-200 shadow-soft ${i === 0 ? 'bg-white p-2' : 'bg-slate-100'}"${mediaBoxAttr('mental:' + i)}><img ${mediaImgAttrs('mental:' + i, p.url, '50% 50%', i === 0 ? 'contain' : 'cover')} alt="${escapeAttr(p.alt)}" class="w-full h-full clickable-image" loading="lazy"></div>`).join('')}
         </div>`;
     }
     if (block.id === 'occupational-safety') return renderEduTestsHtml('ohrana');
@@ -1998,7 +2033,10 @@ function renderFullPage(block) {
                 </nav>
                 <span class="text-primary-600 font-black tracking-widest uppercase text-xs mb-3 block">${block.title}</span>
                 <h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 mb-8 heading-display">${block.data.heading}</h1>
-                ${block.data.imgUrl ? `<div class="w-full h-[400px] rounded-3xl overflow-hidden shadow-xl mb-8 bg-slate-100"${mediaBoxAttr('block:' + block.id)}><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>` : ''}
+                ${block.data.imgUrl ? (() => {
+                    const isPoster = block.id === 'anti-trafficking' || block.id === 'cyber-safety';
+                    return `<div class="w-full h-[400px] rounded-3xl overflow-hidden shadow-xl mb-8 ${isPoster ? 'bg-white p-3 border border-slate-200' : 'bg-slate-100'}"${mediaBoxAttr('block:' + block.id)}><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, '50% 50%', isPoster ? 'contain' : 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>`;
+                })() : ''}
                 <div class="prose prose-lg max-w-none text-slate-700 leading-relaxed font-medium text-lg">
                     <p>${block.data.content}</p>
                 </div>
@@ -3129,7 +3167,7 @@ function renderArticle(block) {
                     </div>
                     ${!showFull && isHistory ? `<button onclick="navigateTo('history')" class="mt-6 inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 font-bold transition-colors">Детальніша історія <i class="ph-bold ph-arrow-right"></i></button>` : ''}
                 </div>
-                <div class="order-1 lg:order-2 relative reveal" style="transition-delay: 0.2s">
+                <div class="order-1 lg:order-2 relative reveal ${isHistory ? 'max-w-xs mx-auto w-full' : ''}" style="transition-delay: 0.2s">
                     <div class="absolute inset-0 bg-gradient-to-tr from-primary-600 to-indigo-400 rounded-3xl transform translate-x-4 translate-y-4 opacity-20"></div>
                     <div class="relative rounded-3xl overflow-hidden shadow-2xl shadow-slate-300/50 w-full h-[400px] border-4 border-white bg-slate-100"${mediaBoxAttr('block:' + block.id)}><img ${mediaImgAttrs('block:' + block.id, block.data.imgUrl, isHistory ? '50% 0%' : '50% 50%', 'cover')} alt="${escapeAttr(block.title)}" class="w-full h-full clickable-image"></div>
                 </div>
