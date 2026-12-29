@@ -337,6 +337,30 @@ function mediaImgAttrs(slotKey, fallbackUrl, defaultPos = '50% 50%', defaultFit 
     return `${imgSrcAttrs(c.url)} style="${c.style}${box}"`;
 }
 
+const PROFESSION_ICON_MAP = {
+    'ph-steering-wheel': 'images/professions/driver.webp',
+    'ph-scissors': 'images/professions/tailor.webp',
+    'ph-desktop': 'images/professions/operator.webp',
+    'ph-ruler': 'images/professions/carpenter.webp',
+    'ph-tractor': 'images/professions/tractor.webp',
+    'ph-sparkle': 'images/professions/hairdresser.webp',
+    'ph-shopping-cart': 'images/professions/seller.webp'
+};
+
+function getProfessionIconImg(item) {
+    if (!item) return '';
+    if (item.icon && PROFESSION_ICON_MAP[item.icon]) return PROFESSION_ICON_MAP[item.icon];
+    const t = String(item.title || '').toLowerCase();
+    if (t.includes('водій')) return 'images/professions/driver.webp';
+    if (t.includes('кравець') || t.includes('швейн')) return 'images/professions/tailor.webp';
+    if (t.includes('оператор')) return 'images/professions/operator.webp';
+    if (t.includes('столяр')) return 'images/professions/carpenter.webp';
+    if (t.includes('трактор')) return 'images/professions/tractor.webp';
+    if (t.includes('перукар')) return 'images/professions/hairdresser.webp';
+    if (t.includes('продавець') || t.includes('торгів')) return 'images/professions/seller.webp';
+    return '';
+}
+
 // Збирає каталог усіх фотографій на сайті для вкладки «Фото та кадрування»
 function collectAllMediaSlots() {
     const slots = [];
@@ -396,6 +420,8 @@ function collectAllMediaSlots() {
     const profBlock = appState.blocks.find(b => b.type === 'grid');
     if (profBlock && Array.isArray(profBlock.data.items)) {
         profBlock.data.items.forEach((p, pi) => {
+            const ic = getProfessionIconImg(p);
+            if (ic) add(`proficon:${pi}`, 'Професії', `${p.title} — піктограма`, ic, 'aspect-square', '50% 50%', 'contain');
             const imgs = (p.detail && Array.isArray(p.detail.images)) ? p.detail.images : [];
             imgs.forEach((url, ii) => {
                 add(`prof:${pi}:${ii}`, 'Професії', `${p.title} — фото ${ii + 1}`, url, 'aspect-[16/10]', '50% 50%', 'cover');
@@ -3614,9 +3640,12 @@ function renderProfessionPage(prof, profIdx = 0) {
                     <i class="ph-bold ph-arrow-left"></i> Назад
                 </button>
                 <div class="flex items-center gap-4 mb-4">
-                    <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl backdrop-blur-sm">
-                        <i class="${prof.icon}"></i>
-                    </div>
+                    ${(() => {
+                        const iconImg = getProfessionIconImg(prof);
+                        return iconImg
+                            ? `<div class="w-20 h-20 bg-white rounded-2xl overflow-hidden shrink-0 shadow-lg border-2 border-white/60"${mediaBoxAttr('proficon:' + profIdx, true)}><img ${mediaImgAttrs('proficon:' + profIdx, iconImg, '50% 50%', 'cover')} alt="${escapeAttr(prof.title)}" class="w-full h-full"></div>`
+                            : `<div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-4xl backdrop-blur-sm"><i class="ph-bold ${prof.icon || 'ph-briefcase'}"></i></div>`;
+                    })()}
                     <div>
                         <h1 class="text-3xl md:text-5xl font-black heading-display">${prof.title}</h1>
                     </div>
@@ -4568,12 +4597,15 @@ function renderProfessionsGrid(block) {
             'ph-ruler': 'icon-ruler'
         }[item.icon] || 'icon-animated';
         
+        const iconImg = getProfessionIconImg(item);
+        const isHeroCard = index === 0 && block.data.items.length === 7;
         return `
-        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden flex flex-col h-full reveal card-glow tilt-card ${index === 0 && block.data.items.length === 7 ? 'md:col-span-2 lg:col-span-3' : ''} ${colors[item.color] || colors.blue}" style="transition-delay: ${index * 0.08}s">
+        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden flex flex-col h-full reveal card-glow tilt-card ${isHeroCard ? 'md:col-span-2 lg:col-span-3' : ''} ${colors[item.color] || colors.blue}" style="transition-delay: ${index * 0.08}s">
             <div class="absolute top-0 right-0 w-32 h-32 ${bgColors[item.color] || bgColors.blue} rounded-bl-full -z-10 transition-transform duration-500 group-hover:scale-[1.5] group-hover:opacity-50"></div>
-            <div class="w-16 h-16 ${bgColors[item.color] || bgColors.blue} ${colors[item.color] ? colors[item.color].split(' ')[0] : 'text-blue-600'} rounded-2xl flex items-center justify-center text-4xl mb-6 shadow-sm border border-white transform ${iconClass} transition-all duration-300">
-                <i class="${item.icon}"></i>
-            </div>
+            ${iconImg
+                ? `<div class="${isHeroCard ? 'w-24 h-24' : 'w-20 h-20'} bg-white rounded-2xl overflow-hidden mb-6 shadow-md border border-slate-100 shrink-0 transition-transform duration-300 group-hover:scale-105"${mediaBoxAttr('proficon:' + index, true)}><img ${mediaImgAttrs('proficon:' + index, iconImg, '50% 50%', 'cover')} alt="${escapeAttr(item.title)}" class="w-full h-full" loading="lazy"></div>`
+                : `<div class="w-16 h-16 ${bgColors[item.color] || bgColors.blue} ${colors[item.color] ? colors[item.color].split(' ')[0] : 'text-blue-600'} rounded-2xl flex items-center justify-center text-4xl mb-6 shadow-sm border border-white transform ${iconClass} transition-all duration-300"><i class="ph-bold ${item.icon || 'ph-briefcase'}"></i></div>`
+            }
             <h3 class="text-xl font-bold text-slate-900 mb-3">${item.title}</h3>
             <p class="text-slate-600 mb-6 flex-grow font-medium leading-relaxed">${item.desc}</p>
             <button onclick="navigateTo('profession-${index}')" class="mt-auto flex items-center text-sm font-bold uppercase tracking-wider ${colors[item.color] ? colors[item.color].split(' ')[0] : 'text-blue-600'} group-hover:translate-x-2 transition-transform cursor-pointer">
