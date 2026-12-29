@@ -449,7 +449,7 @@ window.renderMediaManager = function() {
                     </div>
                     <div class="p-3 flex-1 flex flex-col">
                         <p class="text-xs font-bold text-slate-800 line-clamp-2 mb-1">${esc(s.label)}</p>
-                        <p class="text-[11px] text-slate-400 font-medium mb-2">X:${x}% • Y:${y}% • ${c.fit}${c.scale > 1 ? ` • ${Math.round(c.scale*100)}%` : ''}</p>
+                        <p class="text-[11px] text-slate-400 font-medium mb-2">${esc(getMediaPlacements(s).map(p => p.size).join(' · '))} • X:${x}% • Y:${y}% • ${c.fit}${c.scale > 1 ? ` • ${Math.round(c.scale*100)}%` : ''}</p>
                         <button type="button" onclick="openMediaEditor('${escapeAttr(s.key)}')" class="mt-auto w-full py-2 rounded-xl bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5">
                             <i class="ph-bold ph-crop"></i> Налаштувати / Замінити
                         </button>
@@ -498,10 +498,83 @@ function syncMediaUrlBack(slotKey, newUrl) {
     }
 }
 
+function getMediaPlacements(slot) {
+    const k = slot.key || '';
+    if (k === 'hero:main') {
+        return [{ label: 'Hero Desktop (592×550)', ratio: '592 / 550', round: 'rounded-2xl', size: '592×550', overlay: 'hero' }];
+    }
+    if (k.startsWith('news:')) {
+        const isArch = k.startsWith('news:jimdo-');
+        if (isArch) {
+            return [
+                { label: 'Картка архіву (390×176)', ratio: '390 / 176', round: 'rounded-xl', size: '390×176', overlay: 'badge' },
+                { label: 'Модалка статті (672×288)', ratio: '672 / 288', round: 'rounded-xl', size: '672×288' }
+            ];
+        }
+        return [
+            { label: 'Головна — картка (316×192)', ratio: '316 / 192', round: 'rounded-xl', size: '316×192', overlay: 'badge' },
+            { label: 'Сторінка #news (340×224)', ratio: '340 / 224', round: 'rounded-xl', size: '340×224', overlay: 'badge' },
+            { label: 'Модалка статті (672×288)', ratio: '672 / 288', round: 'rounded-xl', size: '672×288' }
+        ];
+    }
+    if (k.startsWith('ig:')) {
+        return [{ label: 'Instagram Reel (9:16)', ratio: '9 / 16', round: 'rounded-2xl', size: '9:16', overlay: 'reel' }];
+    }
+    if (k.startsWith('gallery:')) {
+        return [{ label: 'Галерея (390×256)', ratio: '390 / 256', round: 'rounded-xl', size: '390×256' }];
+    }
+    if (k.startsWith('admin:')) {
+        return [
+            { label: 'Круглий портрет (128×128)', ratio: '1 / 1', round: 'rounded-full', size: '1:1 круг' },
+            { label: 'Картка на головній (80×80)', ratio: '1 / 1', round: 'rounded-xl', size: '1:1' }
+        ];
+    }
+    if (k.startsWith('teacher:')) {
+        return [
+            { label: 'Сторінка #teachers (96×96)', ratio: '1 / 1', round: 'rounded-2xl', size: '1:1' },
+            { label: 'Картка на головній (80×80)', ratio: '1 / 1', round: 'rounded-xl', size: '1:1' }
+        ];
+    }
+    if (k.startsWith('grad:') || k.startsWith('testimonial:')) {
+        return [{ label: 'Круглий аватар (1:1)', ratio: '1 / 1', round: 'rounded-full', size: '1:1 круг' }];
+    }
+    if (k.startsWith('block:')) {
+        const bid = k.slice(6);
+        const isSplit = ['history', 'resources', 'traffic-rules', 'car-structure', 'road-safety'].includes(bid);
+        return isSplit
+            ? [{ label: 'Секція з текстом (576×400)', ratio: '576 / 400', round: 'rounded-2xl', size: '576×400' }]
+            : [{ label: 'Широкий банер сторінки (832×400)', ratio: '832 / 400', round: 'rounded-2xl', size: '832×400' }];
+    }
+    if (k.startsWith('prof:')) {
+        return [{ label: 'Галерея професії (310×224)', ratio: '310 / 224', round: 'rounded-xl', size: '310×224' }];
+    }
+    if (k.startsWith('history:')) {
+        return [{ label: 'Архів історії (390×224)', ratio: '390 / 224', round: 'rounded-xl', size: '390×224' }];
+    }
+    if (k.startsWith('resources:')) {
+        return [{ label: 'Фото ресурсів (390×208)', ratio: '390 / 208', round: 'rounded-xl', size: '390×208' }];
+    }
+    if (k.startsWith('career:')) {
+        return [{ label: 'Картка профорієнтації (410×176)', ratio: '410 / 176', round: 'rounded-xl', size: '410×176' }];
+    }
+    if (k.startsWith('mental:')) {
+        return [{ label: 'Фото заняття (410×288)', ratio: '410 / 288', round: 'rounded-xl', size: '410×288' }];
+    }
+    if (k.startsWith('trafficking:')) {
+        return [{ label: 'Плакат (повний розмір)', ratio: '4 / 3', round: 'rounded-xl', size: '4:3' }];
+    }
+    if (k === 'cyber:qr') {
+        return [{ label: 'QR-код (192×192)', ratio: '1 / 1', round: 'rounded-xl', size: '1:1' }];
+    }
+    return [{ label: 'Прев’ю (16:10)', ratio: '16 / 10', round: 'rounded-xl', size: '16:10' }];
+}
+
 window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '') {
     const slot = collectAllMediaSlots().find(s => s.key === slotKey) || {
         key: slotKey, group: 'Фото', label: labelOverride || slotKey, url: fallbackUrl, aspect: 'aspect-[16/10]', defaultPos: '50% 50%', defaultFit: 'cover'
     };
+    const placements = getMediaPlacements(slot);
+    const activePl = placements[0];
     const cfg = getMediaCfg(slotKey, slot.url || fallbackUrl, slot.defaultPos, slot.defaultFit);
     const initXY = parsePosXY(cfg.pos);
     const localChoices = [...new Set(collectAllMediaSlots().map(s => s.url).filter(u => u && u.startsWith('images/')))].sort();
@@ -512,7 +585,7 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
     modal.className = 'fixed inset-0 z-[120] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4';
     modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
     modal.innerHTML = `
-        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
                 <div class="min-w-0">
                     <span class="text-[10px] font-black uppercase tracking-wider text-primary-600">${esc(slot.group)}</span>
@@ -522,12 +595,18 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
             </div>
             <div class="p-6 overflow-y-auto space-y-5">
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-                    <div class="md:col-span-7">
-                        <p class="text-xs font-bold text-slate-500 mb-2">Натисніть або перетягніть точку фокусу прямо на фото (або перетягніть файл із ПК):</p>
-                        <div id="me-stage" class="relative w-full ${slot.aspect} max-h-[360px] mx-auto rounded-2xl overflow-hidden border-2 border-primary-200 bg-slate-100 cursor-crosshair select-none touch-none shadow-inner">
-                            <img id="me-preview" ${imgSrcAttrs(cfg.url)} alt="" class="w-full h-full pointer-events-none" style="${cfg.style}">
-                            <div id="me-crosshair" class="absolute w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border-2 border-white bg-gold-500/80 shadow-lg pointer-events-none ring-2 ring-primary-900/50" style="left:${initXY.x}%;top:${initXY.y}%;"></div>
-                            <div id="me-drop-hint" class="hidden absolute inset-0 bg-primary-900/75 text-white flex flex-col items-center justify-center gap-2 font-bold text-sm pointer-events-none"><i class="ph-bold ph-upload-simple text-3xl text-gold-400"></i> Відпустіть файл, щоб завантажити</div>
+                    <div class="md:col-span-7 space-y-2.5">
+                        <p class="text-xs font-bold text-slate-500">Натисніть або перетягніть точку фокусу (або файл із ПК) — рамка відповідає реальному банеру:</p>
+                        ${placements.length > 1 ? `
+                        <div class="flex flex-wrap gap-1.5">
+                            ${placements.map((pl, idx) => `<button type="button" data-me-pl="${idx}" class="me-pl-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ${idx === 0 ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">${esc(pl.label)}</button>`).join('')}
+                        </div>` : `<p class="text-[11px] font-bold text-primary-700 bg-primary-50 inline-flex px-2.5 py-0.5 rounded-full">Формат на сайті: ${esc(activePl.label)}</p>`}
+                        <div class="w-full flex items-center justify-center bg-slate-100/80 rounded-2xl p-2 border border-slate-200/70">
+                            <div id="me-stage" class="relative w-full max-w-full max-h-[340px] ${activePl.round} overflow-hidden border-2 border-primary-400 bg-slate-200 cursor-crosshair select-none touch-none shadow-md" style="aspect-ratio:${activePl.ratio};${activePl.ratio === '9 / 16' ? 'max-width:190px;' : (activePl.ratio === '1 / 1' ? 'max-width:260px;' : '')}">
+                                <img id="me-preview" ${imgSrcAttrs(cfg.url)} alt="" class="w-full h-full pointer-events-none" style="${cfg.style}">
+                                <div id="me-crosshair" class="absolute w-7 h-7 -ml-3.5 -mt-3.5 rounded-full border-2 border-white bg-gold-500/80 shadow-lg pointer-events-none ring-2 ring-primary-900/50" style="left:${initXY.x}%;top:${initXY.y}%;"></div>
+                                <div id="me-drop-hint" class="hidden absolute inset-0 bg-primary-900/75 text-white flex flex-col items-center justify-center gap-2 font-bold text-sm pointer-events-none"><i class="ph-bold ph-upload-simple text-3xl text-gold-400"></i> Відпустіть файл, щоб завантажити</div>
+                            </div>
                         </div>
                     </div>
                     <div class="md:col-span-5 space-y-4">
@@ -560,6 +639,21 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
                                 <button type="button" data-me-preset="100,50" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-primary-50 text-xs font-bold text-slate-700">Право</button>
                             </div>
                         </div>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5"><i class="ph-bold ph-browsers text-primary-600"></i> Як виглядатиме на сайті (живе прев’ю всіх банерів):</p>
+                    <div class="grid grid-cols-1 ${placements.length === 1 ? 'sm:grid-cols-1 max-w-sm' : (placements.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3')} gap-4 items-start">
+                        ${placements.map((pl, idx) => `
+                        <div class="cursor-pointer group" data-me-pl-card="${idx}">
+                            <div class="relative w-full ${pl.round} overflow-hidden border border-slate-200 bg-slate-200 shadow-sm group-hover:border-primary-400 transition-colors" style="aspect-ratio:${pl.ratio};${pl.ratio === '9 / 16' ? 'max-width:130px;margin:0 auto;' : (pl.ratio === '1 / 1' ? 'max-width:130px;margin:0 auto;' : '')}">
+                                <img class="me-mini-preview w-full h-full pointer-events-none" ${imgSrcAttrs(cfg.url)} alt="" style="${cfg.style}">
+                                ${pl.overlay === 'badge' ? `<span class="absolute top-2 left-2 bg-primary-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">25 груд.</span>` : ''}
+                                ${pl.overlay === 'reel' ? `<div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div><span class="absolute bottom-2 left-2 right-2 text-[9px] text-white font-bold line-clamp-2">Назва Reel</span>` : ''}
+                                ${pl.overlay === 'hero' ? `<div class="absolute inset-0 bg-gradient-to-t from-slate-900/55 via-slate-900/10 to-transparent"></div>` : ''}
+                            </div>
+                            <p class="text-[11px] font-bold text-slate-600 mt-1.5 text-center">${esc(pl.label)}</p>
+                        </div>`).join('')}
                     </div>
                 </div>
                 <div class="border-t border-slate-100 pt-4 space-y-3">
@@ -596,6 +690,7 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
 
     let state = { x: initXY.x, y: initXY.y, z: Math.round(cfg.scale * 100), fit: cfg.fit, url: cfg.url };
     const prev = modal.querySelector('#me-preview');
+    const miniPrevs = Array.from(modal.querySelectorAll('.me-mini-preview'));
     const cross = modal.querySelector('#me-crosshair');
     const xEl = modal.querySelector('#me-x');
     const yEl = modal.querySelector('#me-y');
@@ -603,13 +698,38 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
     const urlEl = modal.querySelector('#me-url');
     const stage = modal.querySelector('#me-stage');
 
+    const switchPlacement = (idx) => {
+        const pl = placements[idx];
+        if (!pl) return;
+        stage.style.aspectRatio = pl.ratio;
+        stage.style.maxWidth = pl.ratio === '9 / 16' ? '190px' : (pl.ratio === '1 / 1' ? '260px' : '');
+        stage.className = `relative w-full max-w-full max-h-[340px] ${pl.round} overflow-hidden border-2 border-primary-400 bg-slate-200 cursor-crosshair select-none touch-none shadow-md`;
+        modal.querySelectorAll('.me-pl-btn').forEach(b => {
+            const on = parseInt(b.dataset.mePl, 10) === idx;
+            b.className = 'me-pl-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors ' + (on ? 'bg-primary-600 text-white border-primary-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100');
+        });
+    };
+    modal.querySelectorAll('.me-pl-btn').forEach(b => b.addEventListener('click', () => switchPlacement(parseInt(b.dataset.mePl, 10))));
+    modal.querySelectorAll('[data-me-pl-card]').forEach(c => c.addEventListener('click', () => switchPlacement(parseInt(c.dataset.mePlCard, 10))));
+
+    const syncAllSrcs = (srcVal, fbId) => {
+        const list = [prev, ...miniPrevs];
+        list.forEach(im => {
+            if (fbId) im.setAttribute('data-fbmedia', fbId);
+            else im.removeAttribute('data-fbmedia');
+            im.src = srcVal;
+        });
+    };
+
     const applyPreview = () => {
         const pos = `${state.x}% ${state.y}%`;
         const scale = state.z / 100;
-        prev.style.objectFit = state.fit;
-        prev.style.objectPosition = pos;
-        prev.style.transformOrigin = pos;
-        prev.style.transform = scale > 1 ? `scale(${scale})` : '';
+        [prev, ...miniPrevs].forEach(im => {
+            im.style.objectFit = state.fit;
+            im.style.objectPosition = pos;
+            im.style.transformOrigin = pos;
+            im.style.transform = scale > 1 ? `scale(${scale})` : '';
+        });
         cross.style.left = state.x + '%';
         cross.style.top = state.y + '%';
         modal.querySelector('#me-x-val').textContent = state.x + '%';
@@ -656,8 +776,7 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
             const res = await uploadImageFileToFirestore(file, maxDim);
             state.url = res.ref;
             urlEl.value = res.ref;
-            prev.src = res.dataUrl;
-            prev.setAttribute('data-fbmedia', getFbMediaId(res.ref) || '');
+            syncAllSrcs(res.dataUrl, getFbMediaId(res.ref) || '');
             state.x = 50; state.y = 50; state.z = 100;
             applyPreview();
             if (st) st.textContent = `✓ Завантажено (${res.width}×${res.height}, ${res.kbOrig} КБ → ${res.kbNew} КБ). Налаштуйте кадр і натисніть «Зберегти».`;
@@ -685,11 +804,11 @@ window.openMediaEditor = function(slotKey, fallbackUrl = '', labelOverride = '')
     urlEl.addEventListener('input', () => {
         state.url = urlEl.value.trim();
         const fid = getFbMediaId(state.url);
-        if (fid) { prev.setAttribute('data-fbmedia', fid); prev.src = resolveImgSrc(state.url); hydrateFbMedia(modal); }
-        else { prev.removeAttribute('data-fbmedia'); prev.src = state.url; }
+        if (fid) { syncAllSrcs(resolveImgSrc(state.url), fid); hydrateFbMedia(modal); }
+        else { syncAllSrcs(state.url, ''); }
     });
     modal.querySelector('#me-local-pick').addEventListener('change', (e) => {
-        if (e.target.value) { urlEl.value = e.target.value; state.url = e.target.value; prev.removeAttribute('data-fbmedia'); prev.src = state.url; }
+        if (e.target.value) { urlEl.value = e.target.value; state.url = e.target.value; syncAllSrcs(state.url, ''); }
     });
     hydrateFbMedia(modal);
 
