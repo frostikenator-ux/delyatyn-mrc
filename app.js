@@ -93,6 +93,1388 @@ function escapeAttr(val) {
     return String(val || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
+// === ДАНІ, ПЕРЕНЕСЕНІ ЗІ СТАРОГО САЙТУ (ОФЛАЙН-ЛОКАЛЬНІ РЕСУРСИ) ===
+const DMRC_DOCS = [
+    {
+        "title": "Звіт директора 2025–2026 н.р.",
+        "subtitle": "Наталія Морозова (актуальний звіт і фінансовий звіт за 2025 р.)",
+        "file": "docs/zvit-dyrektora-2025-2026.pdf",
+        "size": "433 КБ",
+        "badge": "Новий • 2026",
+        "highlight": true
+    },
+    {
+        "title": "Статут закладу",
+        "subtitle": "Офіційна редакція (архівна назва в документі: Делятинський МНВК)",
+        "file": "docs/statut-dmnvk.pdf",
+        "size": "3,3 МБ",
+        "badge": "Статут"
+    },
+    {
+        "title": "Виписка з ЄДР",
+        "subtitle": "Єдиний державний реєстр юридичних осіб (архівна назва: МНВК)",
+        "file": "docs/vypyska-yedr.pdf",
+        "size": "283 КБ",
+        "badge": "Реєстр"
+    },
+    {
+        "title": "Сертифікат про державну акредитацію",
+        "subtitle": "Підготовка водіїв транспортних засобів",
+        "file": "docs/sertyfikat-akredytatsii.pdf",
+        "size": "1,9 МБ",
+        "badge": "Акредитація"
+    },
+    {
+        "title": "Свідоцтво про атестацію",
+        "subtitle": "Міністерство освіти і науки України",
+        "file": "docs/svidotstvo-atestatsii.pdf",
+        "size": "451 КБ",
+        "badge": "Атестація"
+    },
+    {
+        "title": "Ліцензія та додаток до ліцензії",
+        "subtitle": "МОН України, молоді та спорту України",
+        "file": "docs/litsenziia-dodatok.pdf",
+        "size": "643 КБ",
+        "badge": "Ліцензія"
+    }
+];
+const BULLYING_DOCS_2026 = [
+    {
+        "title": "Положення про запобігання та протидію насильству",
+        "file": "docs/polozhennia-zapobihannia-nasylstvu.pdf",
+        "size": "311 КБ"
+    },
+    {
+        "title": "Додаток 1: План заходів із запобігання насильству",
+        "file": "docs/nasylstvo-dodatok-1-plan.pdf",
+        "size": "70 КБ"
+    },
+    {
+        "title": "Додаток 3: Алгоритм дій при повідомленні про булінг",
+        "file": "docs/nasylstvo-dodatok-3-alhorytm.pdf",
+        "size": "43 КБ"
+    },
+    {
+        "title": "Додаток 4: Первинне повідомлення про випадок насильства/булінгу",
+        "file": "docs/nasylstvo-dodatok-4-povidomlennia.pdf",
+        "size": "60 КБ"
+    },
+    {
+        "title": "Про заборону куріння та вживання тютюнових виробів",
+        "file": "docs/zaborona-kurinnia.pdf",
+        "size": "391 КБ"
+    }
+];
+const BULLYING_DOCS_ARCHIVE = [
+    {
+        "title": "Діяльність комісії закладу освіти з розгляду випадків булінгу",
+        "file": "docs/bulinh-diialnist-komisii.pdf",
+        "size": "233 КБ"
+    },
+    {
+        "title": "Порядок застосування заходів виховного впливу",
+        "file": "docs/bulinh-zakhody-vp.pdf",
+        "size": "346 КБ"
+    },
+    {
+        "title": "Порядок подання та розгляду заяв про випадки булінгу",
+        "file": "docs/bulinh-podannia-zaiav.pdf",
+        "size": "497 КБ"
+    },
+    {
+        "title": "Порядок реагування на доведені випадки булінгу",
+        "file": "docs/bulinh-reahuvannia.pdf",
+        "size": "271 КБ"
+    },
+    {
+        "title": "Правила поведінки учнів (архівна назва: ДМНВК)",
+        "file": "docs/pravyla-povedinky-uchniv.pdf",
+        "size": "180 КБ"
+    }
+];
+const BULLYING_PLAN = [
+    {
+        "num": "1",
+        "title": "Діагностика стану психологічного клімату класу",
+        "aud": "10–11 кл.",
+        "term": "Вересень / Березень",
+        "resp": "Практичний психолог, класні керівники"
+    },
+    {
+        "num": "2",
+        "title": "Консультаційна робота з учасниками освітнього процесу",
+        "aud": "10–11 кл.",
+        "term": "Протягом року",
+        "resp": "Практичний психолог, класні керівники"
+    },
+    {
+        "num": "3",
+        "title": "Профілактично-просвітницька та корекційно-розвивальна робота",
+        "aud": "10–11 кл.",
+        "term": "Протягом року",
+        "resp": "Практичний психолог, класні керівники"
+    },
+    {
+        "num": "4",
+        "title": "Створення морально безпечного освітнього простору",
+        "aud": "10–11 кл.",
+        "term": "Протягом року",
+        "resp": "Класні керівники"
+    },
+    {
+        "num": "5",
+        "title": "Круглий стіл «Стоп булінг!»",
+        "aud": "10–11 кл.",
+        "term": "Грудень",
+        "resp": "Заступник директора з НВР, психолог"
+    },
+    {
+        "num": "6",
+        "title": "Тренінг «Толерантне спілкування»",
+        "aud": "10–11 кл.",
+        "term": "Квітень",
+        "resp": "Заступник директора з НВР, психолог"
+    },
+    {
+        "num": "7",
+        "title": "Зустрічі з представниками поліції («Школа і поліція»)",
+        "aud": "10–11 кл.",
+        "term": "Протягом року",
+        "resp": "Адміністрація закладу"
+    },
+    {
+        "num": "8",
+        "title": "Зустрічі зі спеціалістами ЦСССДМ",
+        "aud": "10–11 кл.",
+        "term": "Протягом року",
+        "resp": "Адміністрація закладу"
+    }
+];
+const BULLYING_LINKS = [
+    {
+        "title": "Вебсайт «Булінг» (StopBullying)",
+        "url": "https://www.stopbullying.com.ua/"
+    },
+    {
+        "title": "Безкоштовний онлайн-курс (Дія.Освіта): Кібербулінг для підлітків",
+        "url": "https://osvita.diia.gov.ua/courses/cyberbullying"
+    },
+    {
+        "title": "Статистичні дані UNICEF щодо булінгу в Україні",
+        "url": "https://www.unicef.org/ukraine/bullying-cyberbylling-teens-Ukraine"
+    },
+    {
+        "title": "Корисні посилання МОН щодо теми антибулінгу",
+        "url": "https://mon.gov.ua/ua/osvita/zagalna-serednya-osvita/protidiya-bulingu/korisni-posilannya-shodo-temi-antibulingu"
+    },
+    {
+        "title": "Методичні рекомендації МОН (лист від 18.05.2018 № 1/11-5480)",
+        "url": "https://zakon.rada.gov.ua/rada/show/v5480729-18"
+    },
+    {
+        "title": "Посібник «Кодекс безпечного освітнього середовища»",
+        "url": "https://drive.google.com/file/d/1XI9gWRNnStvCk7m6cOSLVsrwS51e9_ff/view"
+    },
+    {
+        "title": "Інформаційний довідник «Про булінг для дітей»",
+        "url": "https://drive.google.com/file/d/12ndgxyZSeilwN1WKSUtdQzbLWcXb86Sd/view"
+    },
+    {
+        "title": "Інформаційний довідник «Про кібербулінг для дітей»",
+        "url": "https://drive.google.com/file/d/18m6PsfUwTVTjF4rk3dNdqXnyvWGt1P3D/view"
+    },
+    {
+        "title": "Плакати для друку «Розпізнай! Розкажи! Розрули!»",
+        "url": "https://drive.google.com/drive/folders/1pPMT0Q_WWmVclLtZH8dOAaihsdpx4HEG?usp=drive_link"
+    },
+    {
+        "title": "Безпечна школа — Нік Вуйчич (відео, МОН)",
+        "url": "https://mon.gov.ua/ua/osvita/zagalna-serednya-osvita/protidiya-bulingu/bezpechna-shkola-nik-vujchich-video"
+    },
+    {
+        "title": "Відео «Як зупинити булінг: поради для батьків»",
+        "url": "https://www.youtube.com/watch?v=pNCvFAOAQco"
+    },
+    {
+        "title": "Відео «Як боротися з булінгом: поради для дітей»",
+        "url": "https://www.youtube.com/watch?v=espwzDTLVkE"
+    },
+    {
+        "title": "Відео «Твоє право. Відповідальність за булінг»",
+        "url": "https://www.youtube.com/watch?v=e5EMaU3XDng"
+    },
+    {
+        "title": "alyona alyona — відеокліп «Булінг»",
+        "url": "https://www.youtube.com/watch?v=aqi0mQOOh50"
+    },
+    {
+        "title": "Pianoбой — «Все що тебе не вбиває»",
+        "url": "https://youtu.be/SrPBNOlPmKg"
+    }
+];
+const EDU_TESTS = {
+    "pdr": [
+        {
+            "title": "1. Контрольна робота з ПДР за п.п 1 і 2",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSddS36X7T6GsgBRqkMPLkv_kj8KTe3JWPM1nL_IhrvGXglfbA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSde2jtO9oW7VfxNpOZCxnGKNt0LlpOniwnThtzLDCis6HxKVw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSddS36X7T6GsgBRqkMPLkv_kj8KTe3JWPM1nL_IhrvGXglfbA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSde2jtO9oW7VfxNpOZCxnGKNt0LlpOniwnThtzLDCis6HxKVw/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "2. Контрольна робота з ПДР за п.п 3 - 7",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://goo.gl/forms/garXpWWOOZg4Iwt12"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://goo.gl/forms/garXpWWOOZg4Iwt12"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://goo.gl/forms/garXpWWOOZg4Iwt12"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://goo.gl/forms/garXpWWOOZg4Iwt12"
+                }
+            ]
+        },
+        {
+            "title": "3. Контрольна робота з ПДР за П.П. 1-7",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdxz6a7JQHLfa2ePH69m3ufspmuX00G-MLDR0utmhH3V_Z6gg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdxz6a7JQHLfa2ePH69m3ufspmuX00G-MLDR0utmhH3V_Z6gg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdxz6a7JQHLfa2ePH69m3ufspmuX00G-MLDR0utmhH3V_Z6gg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdxz6a7JQHLfa2ePH69m3ufspmuX00G-MLDR0utmhH3V_Z6gg/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "4. Контрольна робота з ПДР \"Попереджувальні знаки\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://drive.google.com/open?id=1WJxhEwwJtx8mCJa2Lv3sNlGGJxf6Ies0_sdkcSCloIk"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://drive.google.com/open?id=1Nfah7EUgrXKjEUDjlXYFiDn35VZ7wLwCo8NSrXYFF8s"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://drive.google.com/open?id=1-_nbnm_7Te4HciAkjrPRxUHJ5zTQp4FjnUy1UFfL3iE"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://drive.google.com/open?id=1KLcb0quD0hxjQPRAAzj7-UtN9hs48G6V4lWFhmnzB2c"
+                }
+            ]
+        },
+        {
+            "title": "5. Контрольна робота \"Заборонні, наказові, інформаційно-вказівні дорожні знаки\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://drive.google.com/open?id=1J0HhPsAlu57at2co9fCTDu1EiZZxc1QUIrBuiQU6_MA"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://drive.google.com/open?id=1jcMzPST78zcwdv0a9XvGiwWL5Dar6fBQffiM9gQTZjU"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://drive.google.com/open?id=1J0HhPsAlu57at2co9fCTDu1EiZZxc1QUIrBuiQU6_MA"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://drive.google.com/open?id=1jcMzPST78zcwdv0a9XvGiwWL5Dar6fBQffiM9gQTZjU"
+                }
+            ]
+        },
+        {
+            "title": "6. Контрольна робота \"Дорожня розмітка\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://drive.google.com/open?id=1LYr1rGbXaYPTmKGHd1yjEYthFtFvOXY9bem3-G-F8Cc"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://drive.google.com/open?id=1cEGRGE5YwyDvr8qyR-wFic7op2uMEPrhE8-7QgkQUsA"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://drive.google.com/open?id=1LYr1rGbXaYPTmKGHd1yjEYthFtFvOXY9bem3-G-F8Cc"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://drive.google.com/open?id=1cEGRGE5YwyDvr8qyR-wFic7op2uMEPrhE8-7QgkQUsA"
+                }
+            ]
+        },
+        {
+            "title": "7. Контрольна робота \"Регулювання дорожнього руху\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://drive.google.com/open?id=1fuZK50EA96R2Rjgt7i3ihkr4V9GIBWGSqWbTx9apiwY"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://drive.google.com/open?id=1h9EvlAGwYSCjIfMHSKV7YEhsCG4ACDVGcvGpHAT_zhE"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://drive.google.com/open?id=1fuZK50EA96R2Rjgt7i3ihkr4V9GIBWGSqWbTx9apiwY"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://drive.google.com/open?id=1h9EvlAGwYSCjIfMHSKV7YEhsCG4ACDVGcvGpHAT_zhE"
+                }
+            ]
+        },
+        {
+            "title": "8. Контрольна робота пп. 9-11",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfXLadDJ5T-yUKbP54fDQl3_4sOGl9VxlgVhR2llGZSALUT9g/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScoABgct7A6zDGpXrUwokJSOCJb9CKQ6nBcXiaCY1Ui8Fao3g/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfXLadDJ5T-yUKbP54fDQl3_4sOGl9VxlgVhR2llGZSALUT9g/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScoABgct7A6zDGpXrUwokJSOCJb9CKQ6nBcXiaCY1Ui8Fao3g/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "9. Контрольна робота пп. 12-14",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe4TP377j3ux9EZr5m3gMrGhVNadfzs_CllRJxXEnFG9-qp5w/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd7dUQY5x4BYuTfMgNW-WA01JCTixSlQWksyHcOfSpp5qhBxg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe4TP377j3ux9EZr5m3gMrGhVNadfzs_CllRJxXEnFG9-qp5w/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd7dUQY5x4BYuTfMgNW-WA01JCTixSlQWksyHcOfSpp5qhBxg/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "10. Контрольна робота п. 15",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScKIULocN9WQ34jQqGPixJynuBEjtiPyO7UEvBotlew6Sm5VA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScAKlcBklKi17QQXtjhWfkNHD-95HRUuW6ifA_p2MigXbQttQ/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScKIULocN9WQ34jQqGPixJynuBEjtiPyO7UEvBotlew6Sm5VA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScAKlcBklKi17QQXtjhWfkNHD-95HRUuW6ifA_p2MigXbQttQ/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "11. Контрольна робота п. 17-20",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScJebIrnHb9otrDkosPCS9KDJEOU_5QpPLq73F_EWxIuqrKaQ/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScJebIrnHb9otrDkosPCS9KDJEOU_5QpPLq73F_EWxIuqrKaQ/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "12. Контрольна робота П.П. 21-24",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd4skfAFGh-fHlzzgPexecZPBA6QmkqAuXZGdKLrurdS8RV2w/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeXw9PFvnvLLgOfuN3wpZGWdFBBNSl84DatUzz8j70YwdmGRA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd4skfAFGh-fHlzzgPexecZPBA6QmkqAuXZGdKLrurdS8RV2w/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeXw9PFvnvLLgOfuN3wpZGWdFBBNSl84DatUzz8j70YwdmGRA/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "13. Контрольна робота П.П. 25-32",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe9e41SxLHq-3xJtORnjPgTtNsdj26DD1LU-Daqdp15a2z-PQ/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe9e41SxLHq-3xJtORnjPgTtNsdj26DD1LU-Daqdp15a2z-PQ/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe9e41SxLHq-3xJtORnjPgTtNsdj26DD1LU-Daqdp15a2z-PQ/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe9e41SxLHq-3xJtORnjPgTtNsdj26DD1LU-Daqdp15a2z-PQ/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "14. Контрольна робота за білетами 1-15",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScE1sP0jw7QKbUYwaeLBaS0dyjH4j8OwbIjCYwyhIRgo4a6xw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScXTPP9Ic4y3uLtMntDtd078YPB8WQT6A6EHArTfTStCoMM-Q/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeh5B6z3M3_UucchajxLZh9KgG1E_iZ_JCnTzKJOWdz42f60g/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdlRslHJAboy7BaopgyhFJfBXYt-FEXJZgeebOw-iWEALwbDg/viewform?usp=sf_link"
+                }
+            ]
+        }
+    ],
+    "ohrana": [
+        {
+            "title": "Тести за темою \"Правові та організаційні основи охорони праці\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://goo.gl/forms/j5hwsBQnhMu93wD92"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://goo.gl/forms/j5hwsBQnhMu93wD92"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://goo.gl/forms/j5hwsBQnhMu93wD92"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://goo.gl/forms/j5hwsBQnhMu93wD92"
+                }
+            ]
+        },
+        {
+            "title": "Тести за темою \"електробезпека та пожежна безпека\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://drive.google.com/open?id=1oqnaKOmysBm7KuJG-SQcE4xzADqLemEkKP6EM5B7boI"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://drive.google.com/open?id=1oqnaKOmysBm7KuJG-SQcE4xzADqLemEkKP6EM5B7boI"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://drive.google.com/open?id=1oqnaKOmysBm7KuJG-SQcE4xzADqLemEkKP6EM5B7boI"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://drive.google.com/open?id=1oqnaKOmysBm7KuJG-SQcE4xzADqLemEkKP6EM5B7boI"
+                }
+            ]
+        },
+        {
+            "title": "Підсумкові контрольні тести з навчального предмету \"Охорона праці\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScUyJIEPaVApDMXtTmXfvf9zi32gF3bUIfFpI9zMCnUUsj1qA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdDm9p-0LC4A6F4CcSS_SEpKVKPfm8nDVMd1pj3qcU6In2QAw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScUyJIEPaVApDMXtTmXfvf9zi32gF3bUIfFpI9zMCnUUsj1qA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdDm9p-0LC4A6F4CcSS_SEpKVKPfm8nDVMd1pj3qcU6In2QAw/viewform?usp=sf_link"
+                }
+            ]
+        }
+    ],
+    "obdr": [
+        {
+            "title": "ОСНОВИ БЕЗПЕКИ ДОРОЖНЬОГО РУХУ",
+            "links": [
+                {
+                    "label": "ПРИЙОМИ БЕЗПЕЧНОГО ГАЛЬМУВАННЯ",
+                    "url": "http://ncpn.net.ua/priyomi-galmuvannya-avtomoblem.html"
+                },
+                {
+                    "label": "ДИНАМІЧНИЙ ГАБАРИТ АВТОМОБІЛЯ",
+                    "url": "http://ncpn.net.ua/ponyattya-pro-dinamchniy-gabarit-avtomoblya.html"
+                }
+            ]
+        }
+    ],
+    "budova": [
+        {
+            "title": "Тести з тем \"КШМ і ГРМ\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeyN1mDGImnKqk3zqnio-OfFbI9uZ4EqwKkeeuvLhEdGmyvfw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeyN1mDGImnKqk3zqnio-OfFbI9uZ4EqwKkeeuvLhEdGmyvfw/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "ТЕсти з теми \"Електрообладнання\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfzsnS8M10l78EzpgkqtHknbGr_g-5WkdfYqYvvKLDJaACf2w/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScfk0Mra5P1AX8mEEr5dqjKQAlwVGYsTc-dVjXWbLJzAmcx6Q/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfzsnS8M10l78EzpgkqtHknbGr_g-5WkdfYqYvvKLDJaACf2w/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScfk0Mra5P1AX8mEEr5dqjKQAlwVGYsTc-dVjXWbLJzAmcx6Q/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "Тести з теми СИстеми ДВЗ",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSemDsGJw4YPfFB4IdWZHiF8eSdOmUp7NdF_pHVH0Nz64vRCsA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdRlbpwXoyQJ0jDwckGQIIojJxPmxeuXljfuByIOiFZd_QkGw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSemDsGJw4YPfFB4IdWZHiF8eSdOmUp7NdF_pHVH0Nz64vRCsA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdRlbpwXoyQJ0jDwckGQIIojJxPmxeuXljfuByIOiFZd_QkGw/viewform?usp=sf_link"
+                }
+            ]
+        }
+    ],
+    "zakon": [
+        {
+            "title": "Контрольна робота з \"Основ законодавства\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd9job7Df76etFQupb5D-tlhnAsD5TVyhPN50_B0ihk6jMmqA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd9job7Df76etFQupb5D-tlhnAsD5TVyhPN50_B0ihk6jMmqA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd9job7Df76etFQupb5D-tlhnAsD5TVyhPN50_B0ihk6jMmqA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd9job7Df76etFQupb5D-tlhnAsD5TVyhPN50_B0ihk6jMmqA/viewform?usp=sf_link"
+                }
+            ]
+        }
+    ],
+    "contest": [
+        {
+            "title": "Професія водій ТЗ \"категорія \"C\"\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeG6p1z-CinqXfVn_d5rwN1Reu8L0k5Wep-tqtWveBZ90ITvQ/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfkJUYbLCwjYo1GWG5ZTKqDu9nxnHRKNyWdK0L8QelXAqujqw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd8Ws9K-dIhTN5r92F2KOHXJK7FK4YruRYWnD3LoIEmGyXIkg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSc_z-ALohi3tWETJqDcd1VR4PcSA4DECTjWsjR5BKzSkeepsw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 5",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSed2GuW6_BIJPOp8iRuWWEekUEzWSt6BIaRDbPuo479D2dDXg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 6",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeBtjUUJEI2h46dTQQ8kRAl82pXKRhpLi-SsAUfq8v5KciVUw/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "Професія водій ТЗ \"категорія \"В\"\"",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfp4VbIdXesgGSniX7J0Tnbpp2VjS1UwqCoGirHhFPHFkRdjA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScLc8OC4z-BVB19xbirXo3LWaloqC2xM5iEZfqcjz55M4l2Rg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSem1ja1amUUnTPdTsohkLGACoqJy3qgAiKXmgtTkG1dTAjohw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdYySOSEgJraKTYUlFN5IqTTD7-6f00EefLXlqWSEfF457pgA/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 5",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSd67_MilB2oLNEgduf9NpjDQIdbd3yn8tSWlljqHylO1F-j8A/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 6",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSf5S5q11ZuBOUGezr5PxaPMWVMugv8PaF9BHPYsFa7BFj8R4w/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 7",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSfCBS8Qn8LEtAIt11aBBIGo5S5argiasGFtEk9N85X0EDI64w/viewform?usp=sf_link"
+                }
+            ]
+        },
+        {
+            "title": "Професія тракторист",
+            "links": [
+                {
+                    "label": "Варіант 1",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScIgf0bMMr4RpNKbp7NUcy7t6OCVjGh5g-UKV8kO5fdtkaUFQ/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 2",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe2ve4Qz66JmklQrgW6nNFyh6Mdpnbr_ruiBd-MdvVgepkE3Q/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 3",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdw1JUJrURTb-KuEuSRoPKccUX8TJ0s-60ySiwtZYNUGj-CYg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 4",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSf4MAf71tnRJulTtgJexB0K2rNmZlE9XgRnkNt-eMuPGI9Ptw/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 5",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSeaj-on2nbFYOEAYmZzuDlrxY66EEwLVk6j6Yr9KRI_aXEf0g/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 6",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLSe8Qp2PoBZ1tIeG3zVEZxVY_ozu7Uu1I150d6Ke3_TdEGj0Xg/viewform?usp=sf_link"
+                },
+                {
+                    "label": "Варіант 7",
+                    "url": "https://docs.google.com/forms/d/e/1FAIpQLScJXdEb5DfWkzWqVjFItP1SqkXh6v2L_tKKxWyRPZ6t6XqWHw/viewform?usp=sf_link"
+                }
+            ]
+        }
+    ]
+};
+const JIMDO_RESOURCE_PHOTOS = [
+    {
+        "url": "images/jimdo/resources/res_01.jpg",
+        "alt": "Шкільні автобуси Делятинського МРЦ"
+    },
+    {
+        "url": "images/jimdo/resources/res_02.jpg",
+        "alt": "Навчальний автотранспорт центру"
+    },
+    {
+        "url": "images/jimdo/resources/res_03.jpg",
+        "alt": "Вантажні навчальні автомобілі"
+    },
+    {
+        "url": "images/jimdo/resources/res_04.jpg",
+        "alt": "Навчально-практична база автосправи"
+    },
+    {
+        "url": "images/jimdo/resources/res_05.jpg",
+        "alt": "Навчальні автомобілі для категорій «В», «С», «С1»"
+    },
+    {
+        "url": "images/jimdo/resources/res_06.jpg",
+        "alt": "Матеріально-технічна база ресурсного центру"
+    },
+    {
+        "url": "images/jimdo/resources/res_07.jpg",
+        "alt": "Кабінет та навчальне обладнання"
+    },
+    {
+        "url": "images/jimdo/resources/res_08.jpg",
+        "alt": "Тракторна справа — навчальна техніка"
+    },
+    {
+        "url": "images/jimdo/resources/res_09.jpg",
+        "alt": "Навчальна майстерня та техніка"
+    },
+    {
+        "url": "images/jimdo/resources/res_10.jpg",
+        "alt": "Кабінети професійно-теоретичної підготовки"
+    },
+    {
+        "url": "images/jimdo/resources/res_11.jpg",
+        "alt": "Навчальна база для майбутніх водіїв"
+    },
+    {
+        "url": "images/jimdo/resources/res_12.jpg",
+        "alt": "Техніка для практичних занять"
+    },
+    {
+        "url": "images/jimdo/resources/res_13.jpg",
+        "alt": "Комп’ютерні та навчальні ресурси"
+    },
+    {
+        "url": "images/jimdo/resources/res_14.jpg",
+        "alt": "Шкільний транспорт громади"
+    },
+    {
+        "url": "images/jimdo/resources/res_15.jpg",
+        "alt": "Матеріальна база центру"
+    }
+];
+const JIMDO_HISTORY_PHOTOS = [
+    {
+        "url": "images/jimdo/history/sergeyev_1982.jpg",
+        "alt": "Завідувач майстерні (з 1982 р.) Сергєєв Валерій Леонідович"
+    },
+    {
+        "url": "images/jimdo/history/trade_lesson.jpg",
+        "alt": "Урок торгівельної справи (1990-ті роки)"
+    },
+    {
+        "url": "images/jimdo/history/sadjawka_2007.jpg",
+        "alt": "Кабінет тракторної справи в Саджавській філії (2007 рік)"
+    },
+    {
+        "url": "images/jimdo/history/history_4.jpg",
+        "alt": "Додаток до ліцензії МОН України (2009 рік)"
+    },
+    {
+        "url": "images/jimdo/history/history_5.jpg",
+        "alt": "Динаміка кількості учнів у 2003–2017 роках (архів МНВК)"
+    }
+];
+const JIMDO_TRAFFICKING_POSTERS = [
+    {
+        "url": "images/jimdo/trafficking/trafficking_01.png",
+        "alt": "Інформаційний плакат з протидії торгівлі людьми та насильству (1)"
+    },
+    {
+        "url": "images/jimdo/trafficking/trafficking_02.png",
+        "alt": "Інформаційний плакат з протидії торгівлі людьми та насильству (2)"
+    },
+    {
+        "url": "images/jimdo/trafficking/trafficking_03.png",
+        "alt": "Інформаційний плакат з протидії торгівлі людьми та насильству (3)"
+    },
+    {
+        "url": "images/jimdo/trafficking/trafficking_04.png",
+        "alt": "Інформаційний плакат з протидії торгівлі людьми та насильству (4)"
+    },
+    {
+        "url": "images/jimdo/trafficking/trafficking_05.png",
+        "alt": "Інформаційний плакат з протидії торгівлі людьми та насильству (5)"
+    },
+    {
+        "url": "images/jimdo/trafficking/trafficking_06.png",
+        "alt": "Інформаційний плакат з протидії торгівлі людьми та насильству (6)"
+    },
+    {
+        "url": "images/jimdo/trafficking/trafficking_07.png",
+        "alt": "Інформаційний плакат з протидії торгівлі людьми та насильству (7)"
+    },
+    {
+        "url": "images/jimdo/trafficking/trafficking_08.png",
+        "alt": "Інформаційний плакат з протидії торгівлі людьми та насильству (8)"
+    }
+];
+const JIMDO_MENTAL_PHOTOS = [
+    {
+        "url": "images/jimdo/mental/mental_01.jpg",
+        "alt": "Всеукраїнська програма ментального здоров’я «Ти як?»"
+    },
+    {
+        "url": "images/jimdo/mental/mental_02.jpg",
+        "alt": "Заняття з ментального здоров’я з психологом Уляною Янцюк у Делятинському МРЦ"
+    }
+];
+const JIMDO_CAREER_ITEMS = [
+    {
+        "title": "Після школи",
+        "desc": "Профорієнтація та навчання впродовж життя.",
+        "img": "images/jimdo/career/career_01.jpg",
+        "url": "https://www.youtube.com/watch?v=ThiauHuqQs8",
+        "btn": "Дивитися відео"
+    },
+    {
+        "title": "Твоя професія — твій вибір",
+        "desc": "Пройди тестування Державної служби зайнятості і дізнайся, що тобі підходить.",
+        "img": "images/jimdo/career/career_02.jpg",
+        "url": "http://profi.dcz.gov.ua/profession-test-info/c4340202-3ae1-4f61-af67-1243f828f016/",
+        "btn": "Пройти тест"
+    },
+    {
+        "title": "Заклади вищої освіти України",
+        "desc": "Каталог університетів і спеціальностей допоможе докладніше обрати подальший шлях.",
+        "img": "images/jimdo/career/career_03.jpg",
+        "url": "https://www.education.ua/ua/universities/",
+        "btn": "Відкрити каталог"
+    },
+    {
+        "title": "Стресостійкість та адаптація",
+        "desc": "Дізнайся, як зберігати спокій у складних ситуаціях та адаптуватися до нових умов.",
+        "img": "images/jimdo/career/career_04.jpg",
+        "url": "http://profi.dcz.gov.ua/adaptability-test-info/ca7d3b8f-caf6-4b15-9d81-df74cf1b67b8/",
+        "btn": "Пройти тест"
+    }
+];
+const JIMDO_TEACHER_EXTRAS = {
+    "Сергєєв Валерій Леонідович": {
+        "subject": "Автосправа",
+        "education": "Тернопільський державний педагогічний інститут (1988), Івано-Франківський автотранспортний технікум (1982)",
+        "motto": "Вчитись, вчитись і ще раз вчитись",
+        "method": "Новітні технології викладання правил дорожнього руху"
+    },
+    "Морозова Наталія Романівна": {
+        "subject": "Водій автотранспортних засобів категорії «В»",
+        "education": "ІФНТУНГ (2010), ТНПУ ім. В. Гнатюка (2014)",
+        "motto": "Навчати та виховувати так, щоб у кожному дитячому серці запалити вогник пізнання, мислення та добра",
+        "method": "Розвиток критичного мислення школярів в умовах компетентнісного навчання"
+    },
+    "Сергєєва Мар'яна Валеріївна": {
+        "subject": "Охорона праці, виробниче навчання («Продавець продовольчих товарів»)",
+        "education": "ТДПУ ім. В. Гнатюка (2003)",
+        "motto": "Навчу кожного, хто хоче вчитися",
+        "method": "Уроки трудового навчання як метод соціалізації дітей з особливими освітніми потребами"
+    },
+    "Бублик Назар Іванович": {
+        "subject": "Основи правових знань, будова тракторів, інформаційні технології",
+        "education": "ПНУ ім. В. Стефаника (2015)",
+        "motto": "Без минулого немає майбутнього. Працюй сьогодні на завтра",
+        "method": "Організація та вдосконалення комплексно-методичного забезпечення на уроках"
+    },
+    "Поліщук Наталія Юріївна": {
+        "subject": "Побудова кар’єри",
+        "education": "ПНУ ім. В. Стефаника (2004)",
+        "motto": "Вік живи — вік учись! Роби добро, і добро тобі вернеться!",
+        "method": "Професії майбутнього: тренди та вимоги"
+    },
+    "Мойсяк Петро Ігорович": {
+        "subject": "Фінансова грамотність, Оператор ЕОМ",
+        "education": "Надвірнянський коледж (2000), ТАНГ (2003), УКУ (2011), ЛДС (2012), Поморська академія в Слупську (2017)",
+        "motto": "Постійно вчись та вдосконалюйся сам та навчи інших це робити",
+        "method": "Розвиток інтелектуально-пізнавальних та творчих здібностей учнів"
+    },
+    "Паневник Христина Євгеніана": {
+        "subject": "Забезпечення безпеки дорожнього руху",
+        "education": "Івано-Франківський державний медичний інститут (1985)",
+        "motto": "Здоровий водій — запорука безпеки на дорозі",
+        "method": "Здоровий спосіб життя"
+    },
+    "Дикан Василь Васильович": {
+        "subject": "Водій категорії «В», будова автомобіля",
+        "education": "Івано-Франківський автотранспортний технікум (1984)",
+        "motto": "Допомогти дитині знайти себе в світі та світ у собі",
+        "method": "Формування компетентного фахівця"
+    },
+    "Мисюк Богдан Васильович": {
+        "subject": "Водій категорії «В», фахівець із публічних закупівель",
+        "education": "ІФНТУНГ (2019, автомобільний транспорт)",
+        "motto": "Не в усіх знаннях розвивається освіта, а в повному розумінні того, що знаєш",
+        "method": "Практична підготовка водіїв"
+    },
+    "Дунець Ігор Романович": {
+        "subject": "Практичне водіння",
+        "education": "Надвірнянський коледж (2003)",
+        "motto": "Щоб мати право вчити інших, потрібно вчитися самому",
+        "method": "Практичне навчання водіння"
+    },
+    "Пліщук Микола Михайлович": {
+        "subject": "Водіння автомобіля",
+        "education": "Надвірнянське СПТУ №11 (1985)",
+        "motto": "Найбільша радість для інструктора — коли похвалять його учня",
+        "method": "Водіння автомобіля на дорогах з малою інтенсивністю руху"
+    },
+    "Кухтарук Володимир Юрійович": {
+        "subject": "Водій категорії «В»",
+        "education": "Івано-Франківська філія Надвірнянського коледжу НТУ (2009)",
+        "motto": "Людина, що нічого не знає, завжди може навчитися",
+        "method": "Удосконалення техніки керування автомобілем"
+    }
+};
+const PROCUREMENT_URL = 'https://smarttender.biz/publichni-zakupivli-prozorro/?o=535915';
+const PROCUREMENT_SHEET_EMBED = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTbrhB6FkdG0L5FR7186ameEyHrRz8pz310f4LaUKB7oGY7VFBBxecBTtrV8xWf_FZXb_G9Z8BdKeDV/pubhtml?widget=true&headers=false';
+const CYBER_PRESENTATION_PDF = 'docs/kiber-brama-prezentatsiia.pdf';
+const CYBER_QR_IMG = 'images/jimdo/cyber/cyber_01.jpg';
+const ANON_BULLYING_EMAIL = 'stopbulling.dmnvk@gmail.com';
+const DIRECTOR_REPORT_SUMMARY = {
+    year: '2025–2026 н.р.',
+    director: 'Наталія Морозова',
+    studentsTotal: 295,
+    grade10: 139,
+    grade11: 156,
+    inclusive: 6,
+    teachersTotal: 18,
+    budgetGeneral: '6 397 000,95 грн',
+    budgetSpecial: '817 366,52 грн',
+    schoolBusFund: '1 805 269,00 грн',
+    acquired: 'Учбовий автомобіль Volkswagen Golf (185 600 грн), ноутбук Asus Vivobook (25 000 грн)',
+    repairs: 'Поточні ремонти кабінетів ПДР, будови автомобіля, автотракторної справи та майстерні перукарської справи'
+};
+const JIMDO_NEWS_ARCHIVE = [
+    {
+        "id": "jimdo-26",
+        "title": "Урок з ментального здоров'я",
+        "excerpt": "У межах Всеукраїнської програми психічного здоров’я «Ти як?», ініціативи Першої леді України Олени Зеленської, у співпраці з Координаційним центром психічного здоров’я при Кабінеті...",
+        "content": "У межах Всеукраїнської програми психічного здоров’я «Ти як?», ініціативи Першої леді України Олени Зеленської, у співпраці з Координаційним центром психічного здоров’я при Кабінеті Міністрів України, Міністерством освіти і науки України, Міністерством цифрової трансформації України та Національною освітньою освітою. платформою Дія Освіта. У Делятинському МРЦ психологом Уляною Янцюк проведено захід з питань психічного здоров'я з учнями. Під час заняття був використаний запропонований інтегрований анімований комікс \"День і Рора проти корпорації\". В ньому розповідається важливість піклування про психічне здоров'я. А також учні з психологом проробляють практики в реальному часі, які повністю дбати про свій внутрішній стан, якщо виникли непередбачувані ситуації та навчалися розпізнавати свої емо і, що робити, якщо вони не можуть впоратися з ними; Піклуймося про власне психічне здоров'я!",
+        "date": "2024-05-28",
+        "imgUrl": "images/jimdo/news/n_026.jpg"
+    },
+    {
+        "id": "jimdo-27",
+        "title": "Конкурс професійної майстерності \"Найкращий водій\"",
+        "excerpt": "30 березня в #Делятинському_МРЦ🛣️ відбувся конкурс професійної майстерності серед учнів, які навчаються на професії 🚗\"Водій транспортного засобу категорії \"В\" та 🚚Водій транспортного...",
+        "content": "30 березня в #Делятинському_МРЦ🛣️ відбувся конкурс професійної майстерності серед учнів, які навчаються на професії 🚗\"Водій транспортного засобу категорії \"В\" та 🚚Водій транспортного засобу категорії \"С\". 🔶У конкурсі взяли участь учні навчальних груп 11-х класів з Делятинського ліцею н.1, Делятинського ліцею н.2, Зарічанського ліцею ім. В.Яворського та Чорноославського ліцею. 🔶Демонстрували знання з правил дорожнього руху 🚦, навички і професійні вміння керувати транспортними засобами🛻🚛 🔷 🏆Результати конкурсу!🏆 Серед учнів, які навчаються на водіїв легкового автомобіля: 🥇І місце - учениця #Делятинського_ліцею 1 Довбенюк Анастасія 🥈ІІ місце - учениця Делятинського ліцею 2 Якуб'як Богдана 🥉ІІІ місце - учениця Зарічанського ліцею ім. В. Яворського Вольвин Надія Серед учнів, які навчаються на водіїв вантажного автомобіля: 🥇І місце - учень Чорноославського ліцею Жолобчук Василь 🥈ІІ місце - учень Чорноославського ліцею Данилюк Валентин 🥉ІІІ місце - учень Делятинського ліцею 2 Білей Олександр Також слід відзначити ученицю Чорноославського ліцею - Козловську Христину, учня Делятинського ліцею 2 - Юська Артура та учня Чорноославського ліцею - Вадюка Михайла. Всі учні отримали від адміністрації ресурсного центру цінні призи, грамоти і подяки.",
+        "date": "2023-03-30",
+        "imgUrl": "images/jimdo/news/n_027.jpg"
+    },
+    {
+        "id": "jimdo-28",
+        "title": "Всеукраїнський урок з профорієнтації",
+        "excerpt": "15 березня 2023 року учні #Делятинського_МРЦ приєдналися до Всеукраїнського уроку з профорієнтації, який реалізується в межах Всеукраїнського проєкту з профорієнтації та побудови кар'єри...",
+        "content": "15 березня 2023 року учні #Делятинського_МРЦ приєдналися до Всеукраїнського уроку з профорієнтації, який реалізується в межах Всеукраїнського проєкту з профорієнтації та побудови кар'єри \"Обери професію своєї мрії\" https://hryoutest.in.ua",
+        "date": "2023-03-15",
+        "imgUrl": "images/jimdo/news/n_028.jpg"
+    },
+    {
+        "id": "jimdo-29",
+        "title": "Презентація брендбуку Кафедри готельно-ресторанної та курортної справи ПНУ",
+        "excerpt": "28 лютого учні #Делятинського_МРЦ взяли участь у презентації брендбуку Кафедри готельно-ресторанної та курортної справи #Прикарпатського_національного_університету_імені_Василя_Стефаника.",
+        "content": "28 лютого учні #Делятинського_МРЦ взяли участь у презентації брендбуку Кафедри готельно-ресторанної та курортної справи #Прикарпатського_національного_університету_імені_Василя_Стефаника.",
+        "date": "2023-02-28",
+        "imgUrl": "images/jimdo/news/n_029.jpg"
+    },
+    {
+        "id": "jimdo-30",
+        "title": "Майстер-клас \"Виготовлення виробів з епоксидної смоли\"",
+        "excerpt": "20 лютого в #Делятинському_МРЦ був проведений майстер-клас \"Виготовлення виробів з епоксидної смоли\". Наша майстриня, вчителька спецкурсу \"Художня обробка матеріалів\" Олександра...",
+        "content": "20 лютого в #Делятинському_МРЦ був проведений майстер-клас \"Виготовлення виробів з епоксидної смоли\". Наша майстриня, вчителька спецкурсу \"Художня обробка матеріалів\" Олександра Дем'янчук, 🎓навчила учнів 10-х класів, вчителів та заступника начальника відділу культури, молоді та спорту Делятинської ТГ Дідик Р. В., виготовляти вироби з епоксидної смоли. Учасники цікаво і творчо провели час!",
+        "date": "2023-02-20",
+        "imgUrl": "images/jimdo/news/n_030.jpg"
+    },
+    {
+        "id": "jimdo-32",
+        "title": "Спецкурс \"Фінансова грамотність\"",
+        "excerpt": "Що таке гроші? ✏️ Фінансове планування. ✏️ Складання та ведення сімейного бюджету. ✏️ Банки та банківські послуги. Це тема спецкурсу \"Фінансова грамотність\", яка викладається в...",
+        "content": "Що таке гроші? ✏️ Фінансове планування. ✏️ Складання та ведення сімейного бюджету. ✏️ Банки та банківські послуги. Це тема спецкурсу \"Фінансова грамотність\", яка викладається в Делятинському МРЦ (вчитель Мойсяк П. І.). Учні вчаться раціонально розподіляти свої витрати, складати сімейний бюджет і досягати цілей.",
+        "date": "2023-02-14",
+        "imgUrl": "images/jimdo/news/n_032.jpg"
+    },
+    {
+        "id": "jimdo-34",
+        "title": "Хочу, можу, треба",
+        "excerpt": "Якщо ви не знаєте, чого хочете, то не знайдете, що вам потрібно. Психолог Є. О. Клімов розробив схему вибору професії \"Хочу - можу - треба\". Суть в тому, щоб знайти підходящий для себе...",
+        "content": "Якщо ви не знаєте, чого хочете, то не знайдете, що вам потрібно. Психолог Є. О. Клімов розробив схему вибору професії \"Хочу - можу - треба\". Суть в тому, щоб знайти підходящий для себе кар'єрний шлях на перетині трьох сфер. Для цього слід дати відповіді на три, здавалося б, простих запитання:\"Чого я хочу?, Що я можу?, Що потрібно ринку? Якщо ви геть розгублені і зовсім не знаєте, чим займатися, спробуйте почати від зворотнього : розберіться з тим, чого ви точно не хочете робити.",
+        "date": "2023-01-16",
+        "imgUrl": "images/jimdo/news/n_034.jpg"
+    },
+    {
+        "id": "jimdo-35",
+        "title": "Навіщо потрібна профорієнтація для підлітків?",
+        "excerpt": "Вона дає можливість підлітку: - дослідити існуючі варіанти саморозвитку, - ознайомитися з професіями та напрямками професійної діяльності, - глибше пізнати себе, виявити власні інтереси,...",
+        "content": "Вона дає можливість підлітку: - дослідити існуючі варіанти саморозвитку, - ознайомитися з професіями та напрямками професійної діяльності, - глибше пізнати себе, виявити власні інтереси, сильні сторони і таланти, - зрозуміти мету свого життя, мрії, плани на майбутнє, - визначитися з майбутньою професією, - знайти міцне підгрунтя для саморозкриття та самореалізації, - сформувати бажання вчитися та вступати до навчальних закладів.",
+        "date": "2023-01-10",
+        "imgUrl": "images/jimdo/news/n_035.jpg"
+    },
+    {
+        "id": "jimdo-37",
+        "title": "Конкурс \"Знавці професій\"",
+        "excerpt": "В Делятинському МРЦ 14-15 листопада відбувся конкурс \"Знавці професій\" серед учнів 10-х класів. Учні представляли свої професії, демонстрували ерудицію та знання у світі професій. Цікаво...",
+        "content": "В Делятинському МРЦ 14-15 листопада відбувся конкурс \"Знавці професій\" серед учнів 10-х класів. Учні представляли свої професії, демонстрували ерудицію та знання у світі професій. Цікаво та весело провели час. Всі учасники отримали призи. Переможцями стали: 14 листопада група ТС-122( продавці продовольчих товарів), 15 листопада група Т-322 (технології - фінансова грамотність).",
+        "date": "2022-11-16",
+        "imgUrl": "images/jimdo/news/n_037.jpg"
+    },
+    {
+        "id": "jimdo-38",
+        "title": "Радіодиктант національної єдності 2022",
+        "excerpt": "#радіодиктант 2022",
+        "content": "#радіодиктант 2022",
+        "date": "2022-11-09",
+        "imgUrl": "images/jimdo/news/n_038.jpg"
+    },
+    {
+        "id": "jimdo-39",
+        "title": "Екскурсія в краєзнавчий музей Делятина",
+        "excerpt": "Фотозвіт події «Екскурсія в краєзнавчий музей Делятина» (2022-10-11), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "content": "Фотозвіт події «Екскурсія в краєзнавчий музей Делятина» (2022-10-11), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "date": "2022-10-11",
+        "imgUrl": "images/jimdo/news/n_039.jpg"
+    },
+    {
+        "id": "jimdo-41",
+        "title": "Міжнародний день миру!",
+        "excerpt": "Міжнародний день миру відзначається щорічно 21 вересня. Для України це свято має особливе значення. Протягом усієї історії українська держава боролася за своє мирне існування. І в 2022...",
+        "content": "Міжнародний день миру відзначається щорічно 21 вересня. Для України це свято має особливе значення. Протягом усієї історії українська держава боролася за своє мирне існування. І в 2022 році Україна величезною ціною бореться проти російської агресії, щоб наші нащадки ніколи не знали війни.",
+        "date": "2022-09-21",
+        "imgUrl": "images/jimdo/news/n_041.jpg"
+    },
+    {
+        "id": "jimdo-42",
+        "title": "Випуск 2022",
+        "excerpt": "Учні Делятинського МРЦ отримали свідоцтва про присвоєння робітничої кваліфікації. Цього року в ресурсному центрі підготували кваліфікованих водіїв транспортних засобів категорії \"В\" і...",
+        "content": "Учні Делятинського МРЦ отримали свідоцтва про присвоєння робітничої кваліфікації. Цього року в ресурсному центрі підготували кваліфікованих водіїв транспортних засобів категорії \"В\" і \"С\", продавців продовольчих товарів і трактористів. Успіхів нашим випускникам!",
+        "date": "2022-08-01",
+        "imgUrl": "images/jimdo/news/n_042.jpg"
+    },
+    {
+        "id": "jimdo-43",
+        "title": "Кваліфікаційні іспити",
+        "excerpt": "Фотозвіт події «Кваліфікаційні іспити» (2022-05-27), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "content": "Фотозвіт події «Кваліфікаційні іспити» (2022-05-27), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "date": "2022-05-27",
+        "imgUrl": "images/jimdo/news/n_043.jpg"
+    },
+    {
+        "id": "jimdo-45",
+        "title": "Тиждень спецкурсів \"Професійні проби\"",
+        "excerpt": "Фотозвіт події «Тиждень спецкурсів \"Професійні проби\"» (2022-02-22), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "content": "Фотозвіт події «Тиждень спецкурсів \"Професійні проби\"» (2022-02-22), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "date": "2022-02-22",
+        "imgUrl": "images/jimdo/news/n_045.jpg"
+    },
+    {
+        "id": "jimdo-47",
+        "title": "Всеукраїнський онлайн-флешмоб \"Разом для найкращого Інтернету!\"",
+        "excerpt": "У рамках Всеукраїнського онлайн-флешмобу освітян до Дня безпечного інтернету, сьогодні було проведено відкритий захід \"Разом для найкращого Інтернету\" за підтримки Міністерства освіти і...",
+        "content": "У рамках Всеукраїнського онлайн-флешмобу освітян до Дня безпечного інтернету, сьогодні було проведено відкритий захід \"Разом для найкращого Інтернету\" за підтримки Міністерства освіти і науки України та Google Ukraine. Дялятинський МРЦ також долучився до цього заходу, задля безпеки дітей в мережевому просторі.",
+        "date": "2022-02-08",
+        "imgUrl": "images/jimdo/news/n_047.jpg"
+    },
+    {
+        "id": "jimdo-49",
+        "title": "Конкурс \"Знавці професій\"",
+        "excerpt": "В Делятинському МРЦ 13-14 грудня відбувся конкурс \"Знавчці професій\" серед учнів 10-х класів. Учні представляли свої професії, демонстрували ерудицію та знання в світі професій. Цікаво...",
+        "content": "В Делятинському МРЦ 13-14 грудня відбувся конкурс \"Знавчці професій\" серед учнів 10-х класів. Учні представляли свої професії, демонстрували ерудицію та знання в світі професій. Цікаво та весело провели час. Всі учасники отримали призи. Переможцями стали: 13 грудня - група ТС-121 (професія - продавець продовольчих товарів), 14 грудня - група В-221 (професія - водій автотранспортних засобів категорії \"В\").",
+        "date": "2021-12-14",
+        "imgUrl": "images/jimdo/news/n_049.jpg"
+    },
+    {
+        "id": "jimdo-51",
+        "title": "Тімбілдінг – ресурс згуртованого колективу",
+        "excerpt": "23 листопада відбулася перша онлайн-зустріч учнівських самоврядувань ЗЗСО Делятинської громади. Зустріч відбулася у формі онлайн-тренінгу «Тімбілдінг – ресурс згуртованого колективу»....",
+        "content": "23 листопада відбулася перша онлайн-зустріч учнівських самоврядувань ЗЗСО Делятинської громади. Зустріч відбулася у формі онлайн-тренінгу «Тімбілдінг – ресурс згуртованого колективу». Проводила зустріч психолог Делятинського МРЦ Янцюк Уляна Михайлівна. Попри те, що лідери учнівських самоврядувань формують біля себе учнівську команду, наповнюють її сенсами, ставлять перед командою цілі та досягають їх, вони й самі повинні зростати, отримувати нові знання та емоції, щоб приносити їх у свій колектив. Дякуємо всім учасникам тренінгу за ініціативність, відкритість та вміння працювати у команді! Щиро віримо, що невдовзі учні із різних закладів освіти зможуть стати єдиною командою і брати участь у спільних проєктах, акціях чи флешмобах.",
+        "date": "2021-11-23",
+        "imgUrl": "images/jimdo/news/n_051.jpg"
+    },
+    {
+        "id": "jimdo-53",
+        "title": "Всеукраїнський урок з профорієнтації \"Обери професію своєї мрії\"",
+        "excerpt": "12 жовтня, з метою сприяння учнів старших класів закладів загальної середньої освіти свідомо обрати професію своєї мрії, стати успішним у житті та реалізувати себе в Україні, був...",
+        "content": "12 жовтня, з метою сприяння учнів старших класів закладів загальної середньої освіти свідомо обрати професію своєї мрії, стати успішним у житті та реалізувати себе в Україні, був проведений Всеукраїнський онлайн урок \"Обери професію своєї мрії\". Учні ресурсного центру долучилися до даного заходу. Під час уроку відомі українці поділилися історіями свого успіху.",
+        "date": "2021-10-12",
+        "imgUrl": "images/jimdo/news/n_053.jpg"
+    },
+    {
+        "id": "jimdo-55",
+        "title": "80 років трагедії Бабиного Яру",
+        "excerpt": "29 вересня до 80-х роковин трагедії Бабиного Яру в Делятинському МРЦ було проведено Національний урок пам'яті.",
+        "content": "29 вересня до 80-х роковин трагедії Бабиного Яру в Делятинському МРЦ було проведено Національний урок пам'яті.",
+        "date": "2021-09-29",
+        "imgUrl": "images/jimdo/news/n_055.jpg"
+    },
+    {
+        "id": "jimdo-56",
+        "title": "Ярмарок у Делятині",
+        "excerpt": "Делятинський міжшкільний навчально - виробничий ресурсний центр взяв участь у фестивалі \"Ярмарок у Делятині\", який вже вдруге проводився в нашій територіальній громаді.",
+        "content": "Делятинський міжшкільний навчально - виробничий ресурсний центр взяв участь у фестивалі \"Ярмарок у Делятині\", який вже вдруге проводився в нашій територіальній громаді.",
+        "date": "2021-09-19",
+        "imgUrl": "images/jimdo/news/n_056.jpg"
+    },
+    {
+        "id": "jimdo-57",
+        "title": "Батьківські збори",
+        "excerpt": "В Делятинському МРЦ протягом вересня проводилися батьківські збори з батьками учнів 10 - х класів, які розпочали навчання в ресурсному центрі.",
+        "content": "В Делятинському МРЦ протягом вересня проводилися батьківські збори з батьками учнів 10 - х класів, які розпочали навчання в ресурсному центрі.",
+        "date": "2021-09-15",
+        "imgUrl": "images/jimdo/news/n_057.jpg"
+    },
+    {
+        "id": "jimdo-58",
+        "title": "Випуск 2020-2021",
+        "excerpt": "В Делятинському МРЦ 30 червня відбулося вручення випускникам ресурсного центру свідоцтв про присвоєння робітничої кваліфікації. Вчителі вітали учнів з закінченням навчання в ресурсному...",
+        "content": "В Делятинському МРЦ 30 червня відбулося вручення випускникам ресурсного центру свідоцтв про присвоєння робітничої кваліфікації. Вчителі вітали учнів з закінченням навчання в ресурсному центрі, бажали успіхів в майбутньому життєвому шляху. Директор ресурсного центру Сергєєв Валерій Леонідович вітаючи випускників зазначив що, здобута ними, в стінах ресурсного центру, професія- це лише перша сходинка в їх професійній кар'єрі, побажав їм постійно вдосконалюватися, не стояти на місці, досягнути професійних вершин, а також знайти для себе таку професію, щоб вони з бажанням працювати, йшли зранку на роботу, із задоволенням від виконаної роботи поверталися до дому.",
+        "date": "2021-06-30",
+        "imgUrl": "images/jimdo/news/n_058.jpg"
+    },
+    {
+        "id": "jimdo-60",
+        "title": "Геоборди своїми руками",
+        "excerpt": "В Делятинському МРЦ на уроках спецкурсу \"Художня обробка матеріалів\" (вчитель Савро О. В.), за ініціативи заступника директора Морозової Н. Р., учні 10 - х класів Делятинського ліцею №1,...",
+        "content": "В Делятинському МРЦ на уроках спецкурсу \"Художня обробка матеріалів\" (вчитель Савро О. В.), за ініціативи заступника директора Морозової Н. Р., учні 10 - х класів Делятинського ліцею №1, Делятинського ліцею №2, Делятинського ліцею №3 виготовили геоборди. Вони вирішили їх подарувати в заклади освіти Делятинської ОТГ для занять з дітками інклюзивної форми навчання.",
+        "date": "2021-04-27",
+        "imgUrl": "images/jimdo/news/n_060.jpg"
+    },
+    {
+        "id": "jimdo-61",
+        "title": "Безпека і статева культура",
+        "excerpt": "20 та 26 квітня в Делятинському МРЦ сімейні лікарі КНП \"Делятинського центру первинної медико-санітарної допомоги\" провели лекції на тему: \"Безпека і статева культура\" для учнів 10 класів.",
+        "content": "20 та 26 квітня в Делятинському МРЦ сімейні лікарі КНП \"Делятинського центру первинної медико-санітарної допомоги\" провели лекції на тему: \"Безпека і статева культура\" для учнів 10 класів.",
+        "date": "2021-04-26",
+        "imgUrl": "images/jimdo/news/n_061.jpg"
+    },
+    {
+        "id": "jimdo-62",
+        "title": "Зустріч з працівниками ювенальної превенції",
+        "excerpt": "В Делятинському МРЦ працівники ювенальної превенції Надвірнянського районного відділу поліції Нагорняк Михайло Васильович та Остап'юк Роксолана Анатоліївна провели бесіду з учнями 10-х...",
+        "content": "В Делятинському МРЦ працівники ювенальної превенції Надвірнянського районного відділу поліції Нагорняк Михайло Васильович та Остап'юк Роксолана Анатоліївна провели бесіду з учнями 10-х класів про відповідальність за порушення правил безпеки дорожнього руху та їх наслідки, а також про види відповідальності неповнолітніх та їх батьків або осіб що їх замінюють.",
+        "date": "2021-04-13",
+        "imgUrl": "images/jimdo/news/n_062.jpg"
+    },
+    {
+        "id": "jimdo-63",
+        "title": "Тиждень спецкурсів \"Професійні проби\"",
+        "excerpt": "з 25 по 28 січня в ресурсному центрі проходив тиждень спецкурсів \"Професійні проби\". Вчителі проводили майстер класи з художньої оброки матеріалів, розпису на тканині, камені а також...",
+        "content": "з 25 по 28 січня в ресурсному центрі проходив тиждень спецкурсів \"Професійні проби\". Вчителі проводили майстер класи з художньої оброки матеріалів, розпису на тканині, камені а також малювання в техніці Ебру (малюнок на воді). Учні демонстрували свої роботи.",
+        "date": "2021-01-29",
+        "imgUrl": "images/jimdo/news/n_063.jpg"
+    },
+    {
+        "id": "jimdo-64",
+        "title": "Конкурс стінгазет \"Моя професія\"",
+        "excerpt": "В Делятинському МРЦ методистом з профорієнтації Наталією Поліщук був проведений профорієнтаційний конкурс стінгазет \"Моя професія\".",
+        "content": "В Делятинському МРЦ методистом з профорієнтації Наталією Поліщук був проведений профорієнтаційний конкурс стінгазет \"Моя професія\".",
+        "date": "2020-12-23",
+        "imgUrl": "images/jimdo/news/n_064.jpg"
+    },
+    {
+        "id": "jimdo-65",
+        "title": "Щорічна Всесвітня акція \"16 днів проти насильства\"",
+        "excerpt": "В Делятинському МРЦ в період з 25 листопада по 10 грудня 2020 року проводиться щорічна Всесвітня акція «16 днів проти насильства» щодо запобігання та протидії домашньому насильства, в...",
+        "content": "В Делятинському МРЦ в період з 25 листопада по 10 грудня 2020 року проводиться щорічна Всесвітня акція «16 днів проти насильства» щодо запобігання та протидії домашньому насильства, в рамках якої психологом ресурсного центру Уляною Янцюк проводилися бесіди з учнями, лекції, тренінги та конкурс стінгазет про запобігання насиллю.",
+        "date": "2020-12-10",
+        "imgUrl": "images/jimdo/news/n_065.jpg"
+    },
+    {
+        "id": "jimdo-66",
+        "title": "Оновлення майданчика для навчального водіння",
+        "excerpt": "В Делятинському МРЦ тривають роботи з оновлення майданчика для початкового навчання водінню автомобіля відповідно до нових вимог його облаштування. Адміністрація ресурсного центру дякує...",
+        "content": "В Делятинському МРЦ тривають роботи з оновлення майданчика для початкового навчання водінню автомобіля відповідно до нових вимог його облаштування. Адміністрація ресурсного центру дякує всім працівникам за активну участь в роботах.",
+        "date": "2020-11-15",
+        "imgUrl": "images/jimdo/news/n_066.jpg"
+    },
+    {
+        "id": "jimdo-69",
+        "title": "Онлайн конкурс професійної майстерності \"Найкращий водій\"",
+        "excerpt": "В Делятинському МРЦ вміють не тільки дистанційно вчитися, але й розважатися. 14 травня у нас відбувся онлайн конкурс професійної майстерності \"Найкращий водій\" серед учнів 11-х класів. В...",
+        "content": "В Делятинському МРЦ вміють не тільки дистанційно вчитися, але й розважатися. 14 травня у нас відбувся онлайн конкурс професійної майстерності \"Найкращий водій\" серед учнів 11-х класів. В конкурсі взяли участь учні всіх ліцеїв Делятинського ОТГ. Вони розв'язували тематичні онлайн тести, кросворди. За результатми конкусу перемогу здобули наступні учні: Серед учнів, які навчаються на водіїв легкового автомобіля - І місце зайняв учень Делятинського ліцею №2 Бігун Михайло; - ІІ місце - учениця Чорнопотоківського ліцею Палійчук Марія та Делятинського ліцею №3 Гурська Юлія; - ІІІ місце - учень Делятиського ліцею №2 Боднарук Олексій та учениця Делятинського ліцею №3 Чоботар Неля. Серед учнів, які навчаються на водіїв вантажного автомобіля: - І місце зайняв учень Чорнопотоківського ліцею Ткачук Віталій; - ІІ місце - учень Чорнопотоківського ліцею Шовгенюк Микола; - ІІІ місце - учень Делятиньского ліцею №1 Дзем'юк Андрій та Чорнопотоківського ліцею Ткачук Ігор. Також слід відзначити учениць Чорнославського ліцею Щербюк Соломію і Вяхіреву Ліду та ученицю Зарічанського ліцею ім. В. Яворського Дмитрук Марію, яким трішки не вистачило балів до призових місць. Всі призери отримали від ресурсного центру онлайн призи. Всі учасники цікаво провели час в період карантину.",
+        "date": "2020-05-14",
+        "imgUrl": "images/jimdo/news/n_069.jpg"
+    },
+    {
+        "id": "jimdo-70",
+        "title": "Запобігання правопорушень",
+        "excerpt": "В Делятинському МРЦ працівники ювенальної превенції Надвірнянського району провели з учнями ресурсного центру профілактичні бесіди, щодо запобігання правопорушень. Інспектор з ювенальної...",
+        "content": "В Делятинському МРЦ працівники ювенальної превенції Надвірнянського району провели з учнями ресурсного центру профілактичні бесіди, щодо запобігання правопорушень. Інспектор з ювенальної превенції сектору превенції Надвірнянського ВП ГУНП в Івано-Франківській області Михайло Нагорняк розповів учням про наслідки скоєння правопорушень та відповів на запитання учнів. Найбільше учнів цікавили питання відповідальності за скоєння правопорушень водіями транспортних засобів.",
+        "date": "2020-01-29",
+        "imgUrl": "images/jimdo/news/n_070.jpg"
+    },
+    {
+        "id": "jimdo-71",
+        "title": "Навчальна екскурсія у \"Приватбанк\"",
+        "excerpt": "Вчителем курсу за вибором \"Фінасова грамотність\" Петром Мойсяком разом із працівниками \"Приватбанку\" була організована та проведена навчальна екскурсія у районне відділення банку в м....",
+        "content": "Вчителем курсу за вибором \"Фінасова грамотність\" Петром Мойсяком разом із працівниками \"Приватбанку\" була організована та проведена навчальна екскурсія у районне відділення банку в м. Надвірна. Учні ознайомилися з роботою відділення банку, пройшли тренінги та отримали сертифікати.",
+        "date": "2019-12-18",
+        "imgUrl": "images/jimdo/news/n_071.jpg"
+    },
+    {
+        "id": "jimdo-72",
+        "title": "Профорієнтаційне тестування",
+        "excerpt": "Протягом листопада місяця провідний фахівець Надвірнянського центру зайнятості Іроденко І.В. проводила з учнями 11 класів Делятинського МРЦ профорієнтаційні тестування на платформі...",
+        "content": "Протягом листопада місяця провідний фахівець Надвірнянського центру зайнятості Іроденко І.В. проводила з учнями 11 класів Делятинського МРЦ профорієнтаційні тестування на платформі профрієнтації та розвитку кар'єри Держаної служби зайнятості https://test.myprofession.com.ua/",
+        "date": "2019-12-05",
+        "imgUrl": "images/jimdo/news/n_072.jpg"
+    },
+    {
+        "id": "jimdo-73",
+        "title": "Всесвітня акція \"16 днів проти насилля\"",
+        "excerpt": "Делелятинський МРЦ долучився до всесвітньої акції \"16 днів проти насилля\", в рамках якої психологом ресурсного центру Янцюк Уляною були проведені тренінгові заняття з учнями, щодо...",
+        "content": "Делелятинський МРЦ долучився до всесвітньої акції \"16 днів проти насилля\", в рамках якої психологом ресурсного центру Янцюк Уляною були проведені тренінгові заняття з учнями, щодо протидії булінгу. Також представник \"Надвірнянського бюро правової допомоги\" Людмила Туєшин провела з учнями бесіду \"Твої права-твій надійний захист\".",
+        "date": "2019-12-02",
+        "imgUrl": "images/jimdo/news/n_073.jpg"
+    },
+    {
+        "id": "jimdo-76",
+        "title": "Тиждень знань з основ безпеки життєдіяльності",
+        "excerpt": "В Делятинському МРЦ пройшов \"Тиждень знань з основ безпеки життєдіяльності\". Протягом цього тижня учні відвідали Делятинську пожежну частину, де були ознайомленні з основними причинами...",
+        "content": "В Делятинському МРЦ пройшов \"Тиждень знань з основ безпеки життєдіяльності\". Протягом цього тижня учні відвідали Делятинську пожежну частину, де були ознайомленні з основними причинами пожеж, їх статистикою в нашому регіоні. Працівники ДСНС продемонстрували учням пожену техніку, засоби та спорядження. З учнями 11 класів був проведений конкурс \"Брейншторм - Безпека життєдіяльності\". Також учні відвідали Делятинську військову частину, де їм провели екскурсію. Під час екскурсії учні ознайомилися з основними правилами безпеки та відвідали обладнаний кабінет \"Охорони праці\". екскурсія до пожежної частини конкурс \"Брейншторм-безпека життєдіяльності\" Екскурсія у військову частину",
+        "date": "2019-10-25",
+        "imgUrl": "images/jimdo/news/n_076.jpg"
+    },
+    {
+        "id": "jimdo-84",
+        "title": "МІЖШКІЛЬНИЙ РЕСУРСНИЙ ЦЕНТР – ЗАКЛАД ОСВІТИ ДЛЯ ПРОФІЛЬНОГО, ПРОФЕСІЙНОГО НАВЧАННЯ І ГУРТКОВОЇ РОБОТИ В ОТГ",
+        "excerpt": "Замість міжшкільних навчально-виробничих комбінатів тепер утворюватимуть міжшкільні ресурсні центри (МРЦ). Положення про міжшкільний ресурсний центр затверджене Міністерством освіти і...",
+        "content": "Замість міжшкільних навчально-виробничих комбінатів тепер утворюватимуть міжшкільні ресурсні центри (МРЦ). Положення про міжшкільний ресурсний центр затверджене Міністерством освіти і науки України від 09.11.2018р. № 1221 (чинне з 15.02. 2019р.). Із набрання чинності Положення про МРЦ, втратив чинність наказ МОН від 30.11. 1993р. № 430 «Про затвердження Положення про міжшкільний навчально-виробничий комбінат» з 28.09.2022р. Тобто міжшкільні навчально-виробничі комбінати (МНВК) до 28. 09. 2022р. мають реорганізуватись в МРЦ. Міжшкільним ресурсним центром визначається юридична особа, яка здійснює ресурсне забезпечення освітнього процесу в шкільних закладах. МРЦ, який має ліцензію на провадження освітньої діяльності у сфері професійної (професійно-технічної) освіти, має право надавати відповідні освітні послуги, на договірній основі, за кошти фізичних, або юридичних осіб. Заклади освіти, які направляють учнів до ресурсного центру, передають останньому педагогічне навантаження з предметів навчального плану, в тому обсязі, що забезпечує якісне оволодіння обраного напрямку навчання. І як пояснила Міністр освіти і науки Лілія Гриневич: «Багатьом закладам на разі бракує ресурсів, обладнання, лабораторій, де учні могли б навчатися застосовувати набуті теоретичні знання на практиці. У міжшкільному ресурсному центрі можуть створювати умови для навчання учнів одразу з кількох закладів, проводити як шкільні, так і позашкільні заняття. Йдеться про обладнання стаціонарних та пересувних лабораторій, учнівських теплиць, зимових садів, виробничих майстерень, басейнів, спортивних майданчиків. Такий підхід дає можливість сконцентрувати ресурси та забезпечити кращі умови одразу для великої кількості дітей». Такий підхід МОН для створення МНЦ взятий з досвіду створення і роботи МНВК – де ще у 70-80-их роках ХХ ст. була створена міжшкільна навчальна база професійної підготовки учнів для подальшого працевлаштування їх на базових підприємствах. У 90 роки ХХ ст. і на початку ХХІ ст. також на базі комбінатів була створена база комп’ютерної техніки для вивчення предмету інформатика у загальноосвітніх школах. За новим освітнім законом, нова українська школа має бути профільною і її мають запустити не пізніше 2027 року, але закон також допускає, що 10-12 класи за новим стандартом можуть запустити раніше. І створення профільних класів в старшій школі спрямоване, перш за все на те, щоб якомога правильніше спрямувати школярів в майбутню професію. Вказати учневі правильний освітній шлях, та зорієнтувати на усвідомлений і відповідальний вибір свого майбутнього. Мета профільного навчання: забезпечення можливостей для рівного доступу учнівської молоді до здобуття загальноосвітньої профільної та початкової допрофесійної підготовки; гарантування неперервної освіти впродовж усього життя; виховання особистості, здатної до самореалізації, професійного зростання й мобільності в умовах реформування сучасного суспільства. Основними завданнями профільного навчання є: створення умов для врахування й розвитку навчально-пізнавальних і професійних інтересів, нахилів, здібностей і потреб учнів старшої школи в процесі їхньої загальної підготовки; виховання в учнів любові до праці, забезпечення умов для їхнього життєвого і професійного самовизначення, формування готовності до свідомого вибору й оволодіння майбутньою професією; формування соціальної, комунікативної, інформаційно-технічної, технологічної, компетенцій учнів на допрофільному рівні, спрямування підлітків щодо майбутньої професійної діяльності; забезпечення наступно-перспективних зв’язків між загальною середньою і професійною освітою відповідно до обраного профілю. Структура профільного навчання у новій українській школі передбачає п’ять основних напрямків профілізації: суспільно гуманітарний, природничо-математичний, технологічний, художньо-естетичний, спортивний. Для того, щоб старшокласники обрали у профільній школі потрібний їм предмет для поглибленого вивчення, школа має мати достатню кількість учнів для 3-4 паралельних класів. Про це розповів заступник міністра освіти і науки Павло Хобзей, а також він зазначив: «Найбільша проблема в тому, що мережа шкіл, яка є зараз, не дає нам можливість організувати профільне навчання. У більш ніж третини шкіл у сільській місцевості є один 10-ий клас, і в ньому навчаються не більше десяти учнів. Якщо кожен учень захоче вивчати інший предмет поглиблено, ми не зможем це зробити з фінансових причин. Ми думаємо прописати закон «Про загальну середню освіту,» що в профільній школі повинно бути не менше 100 учнів які навчаються у 10 класі. Тому, коли перейдемо до НУШ, мережа академічних ліцеїв повинна забезпечити мінімум 3-4 класи на паралелі». У комплексі заходів модернізації освіти в Україні велике значення надається розв’язанню проблем загальноосвітньої школи сільської місцевості, що завжди залишається важливою складовою освітньої системи, та покликана сприяти збереженню й розвитку національних традицій, моральних цінностей, зростанню унікального потенціалу вітчизняної культури. Основне завдання кожної сільської школи повинне базуватись на принципі – допомогти реалізувати кожному учневі його особистий вибір. Але якщо ми розглянемо профільне навчання як створення того чи іншого профільного класу, то сама ідея профільності старшої школи у сільській місцевості, а також і в селищі стає нереальною. В Делятинському ОТГ сільська (школа) ліцей – єдиний освітній заклад у селі. Крім того усі ліцеї ОТГ включаючи навіть селищні є малокомплектні, що не дає можливості створити декілька профільних класів. Базуючись на особливостях ліцеїв Делятинського ОТГ і досвіду роботи Делятинського МНВК з професійної підготовки учнів – для профільного навчання учнів закладів освіти ОТГ, найкраще підходить міжшкільний ресурсний центр, як модель опорної старшої школи. Ця модель навчання комбінатом застосовується вже понад тридцять років для професійного навчання учнів загальноосвітніх шкіл. Модель «Міжшкільний ресурсний центр», це єдиний освітній простір – який створюється шляхом об’єднання в єдиний освітній МРЦ з структурними підрозділами (школами) ліцеями філіалами. Години варіативної складової (шкіл) ліцеїв філіалів делегуються ресурсному центру, так як до тепер передаються МНВК. Таким чином МРЦ забезпечить профільний рівень виробничих предметів у повному обсязі, а також дасть можливість отримати одну із первинних професій усім бажаючим учням. Переваги цієї моделі: забезпечено освітній вибір учнів; розширено коло спілкування школярів; усунено негативну дію соціального та інформаційного чинників сільського середовища; зробить учнів більш самостійними і впевненими. З затвердженням Положення «Про міжшкільний ресурсний центр» місцева влада і відділ освіти отримали нові можливості для розбудови оптимальної сучасної інфраструктури навчальних закладів – природничих лабораторій, майстерень, комп’ютерних класів, спортивних майданчиків та інших можливостей для поглибленого вивчення предметів, професійного навчання та гурткової роботи. На даний час досвід природничих лабораторій має тільки Мала академія наук України. На базі МАН діє лабораторний комплекс природничого напрямку МанЛаб, покликаний допомагати талановитим українським учням у наукових та навчальних дослідженнях в дистанційному інтернетному та очному режимі. На жаль МанЛаб діють лише в кількох областях України, але вони мають дуже хороші результати з досконалення наукової освіти і в контексті шкільної освіти, і також позашкільної роботи. З відкриттям МРЦ появиться широкий спектр можливостей створити кращі умови для учнів не тільки для старшої профільної школи, але й для початкової і базової середньої. 15 серпня 2018р. у Житомирській області організовано Баранівський міжшкільний ресурсний центр, який є пілотним проектом для опробації спільно з МОН України нового підходу шкільної програми трудового навчання. Аналогів цього проекту ще не має в Україні, його інноваційність є мультьдоступність по принципу – «відкритий для усіх», тобто до обладнання, майстерень і класів матимуть доступ не тільки учні, а й будь-хто з мешканців ОТГ. В рамках проекту для учнів Баранівського міського ОТГ обладнані майстерні і комп’ютерний клас з 3D принтером, а також планується будівництво парника. Майстерні обладнані швейними машинами та іншим обладнанням, сучасними деревообробними і металообробними станками та іншими інструментами. Діти під керівництвом вчителів навчаються працювати у цих майстернях, а також на 3D принтері та оргтехніці, виробляють різні сувеніри та побутові речі і швейні вироби. Таким чином МРЦ дозволив створити умови для набуття досвіду роботи із різною технікою. Крім того, у вільний від навчання час техніку за невеликі кошти можуть брати в оренду місцеві мешканці, для виробництва різних товарів та виробів. Пілотний проект Баранівського МРЦ опробовується МОН у зв’язку з тим, що вже у 2022-2023 навчальному році учні 5 класів будуть навчатись за програмою трудового навчання нової української школи, і до 2022 року такі майстерні і класи мали би бути обладнанні у всіх ОТГ України бо це є вимога часу. Міжшкільні ресурсні центри (міжшкільні навчально-виробничі комбінати) крім профільного і професійного навчання мають право забезпечувати здобуття загальної середньої освіти - згідно розділу ІІ, частини третьої, статті 9 із змінами, внесеними згідно Закону України «Про загальну середню освіту» №2442-VI від 06.07.2010р; в редакції Закону № 2145-VIII від 05.09.2017р. Новітній навчальний заклад МРЦ для нової української школи просто необхідний, який в перспективі об’єднає: міжшкільний навчально-виробничий комбінат, центр дитячої творчості, станцію юних техніків, натуралістичний центр, та спортивну школу в єдиний ресурсний центр відділу освіти ОТГ.",
+        "date": "2019-07-07",
+        "imgUrl": "images/jimdo/news/n_084.jpg"
+    },
+    {
+        "id": "jimdo-85",
+        "title": "Каскадні навчання \"Протидія та попередження булінгу в закладах освіти\"",
+        "excerpt": "12 квітня на базі Делятинського МРЦ психолог ресурсного центру Янцюк Уляна провела каскадне навчання «Протидія та попередження булінгу в закладах освіти» для працівників психологічної...",
+        "content": "12 квітня на базі Делятинського МРЦ психолог ресурсного центру Янцюк Уляна провела каскадне навчання «Протидія та попередження булінгу в закладах освіти» для працівників психологічної служби закладів освіти Делятинської ОТГ.",
+        "date": "2019-04-12",
+        "imgUrl": "images/jimdo/news/n_085.jpg"
+    },
+    {
+        "id": "jimdo-86",
+        "title": "Конкурс \"Найкращий з професії\"",
+        "excerpt": "28 березня в Делятинському МРЦ відбувся конкурс професійної майстерності серед учнів, які навчаються для професії \"Водій транспортних засобів\" та \"Тракторист\". У конкурсі взяли учасників...",
+        "content": "28 березня в Делятинському МРЦ відбувся конкурс професійної майстерності серед учнів, які навчаються для професії \"Водій транспортних засобів\" та \"Тракторист\". У конкурсі взяли учасників навчальних груп 11- х класів, з Делятинського ліцею №1, Делятинського ліцею №2, Делятинського ліцею №3 та Чорнопотоківського ліцею. Укорочені між собою між собою знаки правил дорожнього руху, будови та технічної експлуатації автомобілів та тракторів і демонструють свої навички та професійні вміння керувати транспортними засобами. Всі учні продемонстрували відмінні результати. За підсумками конкурсу переможців у категорії \"Водій транспортних засобів категорії\" (вантажний автомобіль) здобуваємо Чорнопотоківського ліцею Остап'юк Василь, друзів місцевості зайнятих Чорнопотоківського ліцею Дячук Володимир. В категорії \"Категорія транспортних засобів\" (легковий автомобіль) перемогу здобула учениця Чорнопотоківського ліцею Василишин Ганна І місце, ІІ місце - учениця Делятинського ліцею №3 Степанюк Мар'яна, ІІІ місце - учениця Делятинського ліцею №2 Подольська Анастасія. В категорії \"Тракторист\" перемогу здобули учні Чорнопотоківського ліцею Колопенко Василь І місце, ІІ - місце - Тимінський Іван. Всі переможці отримали від адміністрації ресурсного центру цінні призи та грамоти. Завантажити фото",
+        "date": "2019-03-28",
+        "imgUrl": "images/jimdo/news/n_086.jpg"
+    },
+    {
+        "id": "jimdo-87",
+        "title": "Ярмарок професій",
+        "excerpt": "22 березня Делятинський МРЦ взяв участь у профорієнтаційному заході \"Ярмарок професій\", який організував Надвірнянський центр зайнятості на базі Делятинського ліцею №2. На ярмарок були...",
+        "content": "22 березня Делятинський МРЦ взяв участь у профорієнтаційному заході \"Ярмарок професій\", який організував Надвірнянський центр зайнятості на базі Делятинського ліцею №2. На ярмарок були запрошені представники вищих та професійно-технічних навчальних закладів Івано-Франківської області. В рамках заходу проводилися майстер-класи та профорієнтаційні бесіди. Працівники профорієнтаційної служби Делятинського МРЦ провели з учнями 9-х класів екскурсію по ресурсного центру.",
+        "date": "2019-03-22",
+        "imgUrl": "images/jimdo/news/n_087.jpg"
+    },
+    {
+        "id": "jimdo-89",
+        "title": "Тиждень спецкурсів \"Професійні проби\"",
+        "excerpt": "з 11 по 15 лютого в ресурсному центрі проходив тиждень спецкурсів \"Професійні проби\". Вчителі проводили майстер класи з художньої оброки матеріалів, розпису на склі, камені тощо. Учні...",
+        "content": "з 11 по 15 лютого в ресурсному центрі проходив тиждень спецкурсів \"Професійні проби\". Вчителі проводили майстер класи з художньої оброки матеріалів, розпису на склі, камені тощо. Учні демонстрували свої роботи.",
+        "date": "2019-02-17",
+        "imgUrl": "images/jimdo/news/n_089.jpg"
+    },
+    {
+        "id": "jimdo-91",
+        "title": "Святкування 30-річчя комбінату",
+        "excerpt": "Фотозвіт події «Святкування 30-річчя комбінату» (2018-10-28), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "content": "Фотозвіт події «Святкування 30-річчя комбінату» (2018-10-28), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "date": "2018-10-28",
+        "imgUrl": "images/jimdo/news/n_091.jpg"
+    },
+    {
+        "id": "jimdo-92",
+        "title": "30 - річчя Делятинського МНВК",
+        "excerpt": "Фотозвіт події «30 - річчя Делятинського МНВК» (2018-10-19), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "content": "Фотозвіт події «30 - річчя Делятинського МНВК» (2018-10-19), архів Делятинського МРЦ (зі старого сайту закладу).",
+        "date": "2018-10-19",
+        "imgUrl": "images/jimdo/news/n_092.jpg"
+    },
+    {
+        "id": "jimdo-95",
+        "title": "Випуск 2018!",
+        "excerpt": "В Делятинському МРЦ 20 червня відбулося вручення випускникам ресурсного центру свідоцтв про присвоєння робітничої кваліфікації. Вчителі вітали учнів з закінченням навчання в ресурсному...",
+        "content": "В Делятинському МРЦ 20 червня відбулося вручення випускникам ресурсного центру свідоцтв про присвоєння робітничої кваліфікації. Вчителі вітали учнів з закінченням навчання в ресурсному центрі, бажали успіхів в майбутньому життєвому шляху. Директор ресурсного центру Сергєєв Валерій Леонідович вітаючи випускників зазначив що, здобута ними, в стінах ресурсного центру, професія- це лише перша сходинка в їх професійній кар'єрі, побажав їм постійно вдосконалюватися, не стояти на місці, досягнути професійних вершин, а також знайти для себе таку професію, щоб вони з бажанням працювати, йшли зранку на роботу, із задоволенням від виконаної роботи поверталися до дому. У 2018 році Делятинський міжшкільний ресурсний центр підготував і випустив 179 кваліфікованих робітників з таких професій: Водій автотранспортних засобів категорії \"В\" - 49 чоловік. Водій автотранспортних засобів категорії \"С\" - 44 чоловіка. Тракторист - 34 чоловіка. Оператор комп'ютерного набору - 28 чоловік. Продавець продовольчих товарів - 17 чоловік. Екскурсовод - 7 чоловік.",
+        "date": "2018-06-20",
+        "imgUrl": "images/jimdo/news/n_095.jpg"
+    },
+    {
+        "id": "jimdo-102",
+        "title": "Конкурс \"Найкращий водій\"",
+        "excerpt": "28.03.2018 в Делятинському МРЦ відбувся конкурс професійної майстерності серед учнів, які навчаються за професією \"водій транспортних засобів\". В конкурсі взяли участь учні навчальних...",
+        "content": "28.03.2018 в Делятинському МРЦ відбувся конкурс професійної майстерності серед учнів, які навчаються за професією \"водій транспортних засобів\". В конкурсі взяли участь учні навчальних груп 11- х ресурсного центру класів, з Делятинського ліцею №1, Делятинського ліцею №2, Делятинського ліцею №3, Зарічанського та Чорнопотоківського ліцеїв, а також Білоославської ЗОШ І-ІІІ ст. Учні змагалися між собою в знанні правил дорожнього руху, будови та технічної експлуатації автомобіля та демонстрували свої навички та професійні вміння керування вантажним та легковим автомобілями. Всі учні продемонстрували відмінні результати. За підсумками конкурсу перемогу в категорії \"Водій транспортних засобів категорії С\" (вантажний автомобіль) здобув учень Делятинського ліцею №2 Станіщук Василь, друге місце зайняв учень Білоославської ЗОШ І-ІІІ ступенів Юрик Василь, третє - учень Зарічанського ліцею - Маковійчук Денис. В категорії \"Водій транспортних засобів категорії В\" (легковий автомобіль) перемогу здобули учениці Чорнопотоківського ліцею: Шовгенюк Марія - І місце, Тимінська Василина - ІІ місце, Шовгенюк Людмила - ІІІ місце. Всі переможці отримали від адміністрації ресурсного центру цінні призи та грамоти.",
+        "date": "2018-04-06",
+        "imgUrl": "images/jimdo/news/n_102.jpg"
+    }
+];
+
+
 let appState = {
     view: 'public',
     page: 'home',
@@ -180,7 +1562,8 @@ let appState = {
             content: "Викладачі Делятинського МРЦ провели цікавий майстер-клас для учнів 4-го класу — діти активно брали участь та знайомилися з практичними навичками. Дивіться відео в Instagram: https://www.instagram.com/delyatyn_dmrc/reel/De81e0Io4GV/",
             date: "2026-10-26",
             imgUrl: "images/ig/masterclass.jpg"
-        }
+        },
+        ...JIMDO_NEWS_ARCHIVE
     ],
     blocks: [
         {
@@ -202,9 +1585,9 @@ let appState = {
             data: {
                 items: [
                     { number: 44, suffix: "+", text: "Років досвіду" },
-                    { number: 5000, suffix: "+", text: "Випускників" },
-                    { number: 12, suffix: "", text: "Сучасних кабінетів" },
-                    { number: 100, suffix: "%", text: "Практики" }
+                    { number: 7293, suffix: "+", text: "Випускників (1989–2017)" },
+                    { number: 295, suffix: "", text: "Учнів у 2025–2026 н.р." },
+                    { number: 18, suffix: "", text: "Педагогічних працівників" }
                 ]
             }
         },
@@ -224,8 +1607,8 @@ let appState = {
             visible: true,
             data: {
                 heading: "Історія становлення ресурсного центру",
-                content: "Делятинський міжшкільний ресурсний центр (раніше — міжшкільний навчально-виробничий комбінат, МНВК) був організований 1 вересня 1982 року згідно рішення №420 виконавчого комітету Івано-Франківської обласної Ради народних депутатів від 14 листопада 1980 року. Майстерня організувалась на базі профілю «Автосправа» при Делятинській СШ №2. Завідувачем майстерні був призначений молодий педагог Сергєєв Валерій Леонідович, який і по теперішній час залишається директором ресурсного центру.",
-                imgUrl: "https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                content: "Делятинський міжшкільний ресурсний центр (раніше — міжшкільний навчально-виробничий комбінат, МНВК) веде свою історію з 1 вересня 1982 року (рішення №420 виконкому Івано-Франківської обласної Ради від 14 листопада 1980 р., реорганізований у МНВК рішенням Надвірнянської районної ради №126 від 14 вересня 1988 р.). Перший випуск — 29 учнів із посвідченням водія категорії «С». Засновником і багаторічним директором закладу був Валерій Леонідович Сергєєв. У 2025–2026 н.р. заклад очолює директор Наталія Романівна Морозова; триває перехід до оновленого формату Міжшкільного ресурсного центру (ДМРЦ).",
+                imgUrl: "images/jimdo/history/sergeyev_1982.jpg",
                 history: [
                     { year: "1982", title: "Заснування", text: "1 вересня 1982 року створено Делятинську міжшкільну навчально-виробничу майстерню згідно рішення виконкому Івано-Франківської обласної Ради. Перший випуск — 29 учнів з посвідченням водія категорії «С»." },
                     { year: "1982-1989", title: "Розвиток майстерні", text: "Навчання 480 учнів з шкіл Делятина за профілями: автосправа, меблеве виробництво, столярна справа, виробництво харчових продуктів. Тісна співпраця з Делятинським лісокомбінатом, деревообробною та харчосмаковою фабриками." },
@@ -265,11 +1648,23 @@ let appState = {
                     { title: "Столяр", desc: "Художня та практична робота з деревиною, виготовлення меблів та класичних столярних виробів у спеціалізованому цеху.", icon: "ph-ruler", color: "amber",
                       detail: { duration: "36 тижнів", price: "за кошти держбюджету", certificate: "Диплом державного зразка",
                         content: "Столярна справа — одна з найстаріших та найшанованіших професій. У Делятинському МРЦ учні опановують роботу з деревиною: різання, стругання, з'єднання, обробка та декорування. Спеціалізований столярний цех обладнаний усім необхідним для виготовлення меблів, дверей, вікон та декоративних виробів. Випускники стають кваліфікованими столярами, теслями або меблярами, здатними працювати на підприємствах чи відкрити власну майстерню.",
-                        images: ["https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=800&h=500&fit=crop", "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800&h=500&fit=crop", "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&h=500&fit=crop"] } }
+                        images: ["https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=800&h=500&fit=crop", "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800&h=500&fit=crop", "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&h=500&fit=crop"] } },
+                    { title: "Тракторист", desc: "Практична підготовка на тракторі Т-40М з причепом 2ПТС, основи будови, обслуговування та ПДР на власній базі й філії у Ланчині.", icon: "ph-tractor", color: "green",
+                      detail: { duration: "36 тижнів", price: "за кошти держбюджету", certificate: "Диплом державного зразка",
+                        content: "Професія тракториста — одна з традиційних і затребуваних у громаді. Навчання охоплює будову, технічне обслуговування тракторів, охорону праці, правила дорожнього руху та практичне керування трактором Т-40М на маневровому майданчику (зокрема у філії при Ланчинському ліцеї ім. Юрія Шкрумеляка).",
+                        images: ["images/jimdo/resources/res_08.jpg", "images/jimdo/history/sadjawka_2007.jpg", "images/jimdo/resources/res_02.jpg"] } },
+                    { title: "Перукар (перукар-модельєр)", desc: "Сучасна підготовка з перукарської справи, стрижки, укладання та догляду за волоссям в оновленій майстерні.", icon: "ph-sparkle", color: "rose",
+                      detail: { duration: "36 тижнів", price: "за кошти держбюджету", certificate: "Диплом державного зразка",
+                        content: "Напрям «Перукар (перукар-модельєр)» — один із найпопулярніших серед учнівської молоді згідно зі звітом за 2025–2026 н.р. У закладі проведено поточний ремонт майстерні перукарської справи, де учні відпрацьовують базові та сучасні практичні навички.",
+                        images: ["images/ig/masterclass.jpg", "images/jimdo/resources/res_10.jpg"] } },
+                    { title: "Продавець продовольчих товарів", desc: "Товарознавство, організація торговельних процесів, робота з вагами, касовими апаратами та сканерами штрих-кодів.", icon: "ph-shopping-cart", color: "amber",
+                      detail: { duration: "36 тижнів", price: "за кошти держбюджету", certificate: "Диплом державного зразка",
+                        content: "Підготовка за професією «Продавець продовольчих товарів» ведеться з використанням кабінету організації та технології торговельних процесів, лабораторії товарознавства, електронних ваг, контрольно-касових апаратів та сканерів штрих-кодів.",
+                        images: ["images/jimdo/history/trade_lesson.jpg", "images/jimdo/resources/res_10.jpg"] } }
                 ]
             }
         },
-        {
+                {
             id: "administration",
             type: "team",
             title: "Адміністрація",
@@ -278,12 +1673,12 @@ let appState = {
                 heading: "Керівництво ресурсного центру",
                 pageLink: "administration",
                 items: [
-                    { name: "Сергєєв Валерій Леонідович", role: "Директор", desc: "Вчитель автотракторної справи, вища категорія, вчитель-методист. Педагогічний стаж: 43 роки. Нагороджений нагрудним знаком «Відмінник освіти» та «Медаллю Макаренка».", imgUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Морозова Наталія Романівна", role: "Заступник директора з НВР", desc: "Вчитель автосправи, перша категорія. Педагогічний стаж: 14 років.", imgUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Сергєєва Мар'яна Валеріївна", role: "Заступник директора з виробничої роботи", desc: "Вчитель виробничого навчання, перша категорія. Педагогічний стаж: 25 років.", imgUrl: "https://images.unsplash.com/photo-1580894894513-541e068a3e2b?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Бублик Назар Іванович", role: "Заступник директора з АГР", desc: "Вчитель виробничого навчання, спеціаліст. Педагогічний стаж: 2 роки.", imgUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Поліщук Наталія Юріївна", role: "Методист з профорієнтації", desc: "Вчитель курсу «Побудова кар'єри», перша категорія. Педагогічний стаж: 20 років.", imgUrl: "https://images.unsplash.com/photo-1580894894513-541e068a3e2b?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Янцюк Уляна Михайлівна", role: "Психолог-профконсультант", desc: "Вчитель курсу «Психологія життєвого успіху», перша категорія. Педагогічний стаж: 12 років.", imgUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" }
+                    { name: "Морозова Наталія Романівна", role: "Директор (2025–2026 н.р.)", desc: "Вчитель автосправи, спеціаліст першої категорії. Педагогічний стаж: 14 років. Очолює заклад у період трансформації в Міжшкільний ресурсний центр.", imgUrl: "images/jimdo/teachers/morozova.jpg" },
+                    { name: "Сергєєв Валерій Леонідович", role: "Засновник, багаторічний директор (1982–2025)", desc: "Вчитель автотракторної справи, вища категорія, вчитель-методист. Педагогічний стаж: 46 років. Нагороджений нагрудним знаком «Відмінник освіти» та «Медаллю Макаренка».", imgUrl: "images/jimdo/teachers/sergeyev.jpg" },
+                    { name: "Сергєєва Мар'яна Валеріївна", role: "Заступник директора з навчально-виробничої роботи", desc: "Вчитель виробничого навчання та охорони праці, перша категорія. Педагогічний стаж: 25 років.", imgUrl: "images/jimdo/teachers/sergeyeva.jpg" },
+                    { name: "Бублик Назар Іванович", role: "Заступник директора з АГР", desc: "Вчитель технологій і виробничого навчання, спеціаліст. Педагогічний стаж: 2 роки.", imgUrl: "images/jimdo/teachers/bublyk.jpg" },
+                    { name: "Поліщук Наталія Юріївна", role: "Методист з профорієнтації", desc: "Вчитель курсу «Побудова кар'єри», перша категорія. Педагогічний стаж: 20 років.", imgUrl: "images/jimdo/teachers/polishchuk.jpg" },
+                    { name: "Янцюк Уляна Михайлівна", role: "Психолог-профконсультант", desc: "Практичний психолог, вчитель курсу «Психологія життєвого успіху», перша категорія. Педагогічний стаж: 12 років.", imgUrl: "images/jimdo/teachers/yantsiuk.jpg" }
                 ]
             }
         },
@@ -295,18 +1690,18 @@ let appState = {
             data: {
                 heading: "Наші викладачі та майстри",
                 items: [
-                    { name: "Сергєєв Валерій Леонідович", role: "Директор", desc: "Спеціаліст вищої категорії, вихователь-методист. Педагогічний стаж: 46 років. Гасло: «Вчитись, вчитись і ще раз вчитись». Освіта: Тернопільський державний педагогічний інститут, Івано-Франківський автотранспортний технікум.", imgUrl: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Морозова Наталія Романівна", role: "ЗДНВР, вчитель", desc: "Спеціаліст першої категорії. Викладає: водій автотранспортних засобів категорії «В». Педагогічний стаж: 14 років. Гасло: «Навчати та виховувати так, щоб у кожному дитячому серці запалити вогник пізнання, мислення та добра».", imgUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Сергєєва Мар'яна Валеріївна", role: "ЗДНВР, вчитель", desc: "Спеціаліст першої категорії. Викладає: охорона праці, виробниче навчання. Педагогічний стаж: 25 років. Гасло: «Навчу кожного, хто хоче вчитися».", imgUrl: "https://images.unsplash.com/photo-1580894894513-541e068a3e2b?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Бублик Назар Іванович", role: "ЗДАГР, вчитель технологій", desc: "Спеціаліст. Викладає: основи правових знань, будова тракторів, інформаційні технології. Педагогічний стаж: 2 роки. Гасло: «Без минулого немає майбутнього. Працюй сьогодні на завтра».", imgUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Поліщук Наталія Юріївна", role: "Методист з профорієнтації", desc: "Спеціаліст першої категорії. Викладає: побудова кар'єри. Педагогічний стаж: 20 років. Гасло: «Вік живи - вік учись! Роби добро і добро тобі вернеться!».", imgUrl: "https://images.unsplash.com/photo-1580894894513-541e068a3e2b?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Мойсяк Петро Ігорович", role: "Вчитель, майстер в/н", desc: "Спеціаліст першої категорії, майстер виробничого навчання І категорії. Викладає: фінансова грамотність, оператор ЕОМ. Педагогічний стаж: 11 років.", imgUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Паневник Христина Євгеніана", role: "Лікар по випуску водіїв", desc: "Спеціаліст. Викладає: забезпечення безпеки дорожнього руху. Педагогічний стаж: 12 років. Гасло: «Здоровий водій - запорука безпеки на дорозі».", imgUrl: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Дикан Василь Васильович", role: "Майстер практичного водіння", desc: "Спеціаліст. Викладає: водій категорії «В», будова автомобіля. Педагогічний стаж: 13 років. Гасло: «Допомогти дитині знайти себе в світі та світ у собі».", imgUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Мисюк Богдан Васильович", role: "Майстер в/н, інструктор", desc: "Спеціаліст, майстер виробничого навчання I категорії. Викладає: водій категорії «В». Педагогічний стаж: 4 роки.", imgUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Дунець Ігор Романович", role: "Майстер в/н, інструктор", desc: "Спеціаліст вищої категорії, майстер виробничого навчання I категорії. Викладає: практичне водіння. Педагогічний стаж: 16 років. Гасло: «Щоб мати право вчити інших, потрібно вчитися самому».", imgUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Пліщук Микола Михайлович", role: "Інструктор", desc: "Спеціаліст вищої категорії. Викладає: водіння автомобіля. Педагогічний стаж: 31 рік. Гасло: «Найбільша радість для інструктора — коли похвалять його учня».", imgUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" },
-                    { name: "Кухтарук Володимир Юрійович", role: "Інструктор", desc: "Спеціаліст вищої категорії, майстер виробничого навчання I категорії. Викладає: водій категорії «В». Педагогічний стаж: 16 років.", imgUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&auto=format&fit=crop&w=256&q=80" }
+                    { name: "Сергєєв Валерій Леонідович", role: "Засновник, багаторічний директор (1982–2025)", desc: "Спеціаліст вищої категорії, вихователь-методист. Педагогічний стаж: 46 років. Гасло: «Вчитись, вчитись і ще раз вчитись». Освіта: Тернопільський державний педагогічний інститут, Івано-Франківський автотранспортний технікум.", imgUrl: "images/jimdo/teachers/sergeyev.jpg" },
+                    { name: "Морозова Наталія Романівна", role: "Директор, вчитель автосправи", desc: "Спеціаліст першої категорії. Викладає: водій автотранспортних засобів категорії «В». Педагогічний стаж: 14 років. Гасло: «Навчати та виховувати так, щоб у кожному дитячому серці запалити вогник пізнання, мислення та добра».", imgUrl: "images/jimdo/teachers/morozova.jpg" },
+                    { name: "Сергєєва Мар'яна Валеріївна", role: "ЗДНВР, вчитель", desc: "Спеціаліст першої категорії. Викладає: охорона праці, виробниче навчання. Педагогічний стаж: 25 років. Гасло: «Навчу кожного, хто хоче вчитися».", imgUrl: "images/jimdo/teachers/sergeyeva.jpg" },
+                    { name: "Бублик Назар Іванович", role: "ЗДАГР, вчитель технологій", desc: "Спеціаліст. Викладає: основи правових знань, будова тракторів, інформаційні технології. Педагогічний стаж: 2 роки. Гасло: «Без минулого немає майбутнього. Працюй сьогодні на завтра».", imgUrl: "images/jimdo/teachers/bublyk.jpg" },
+                    { name: "Поліщук Наталія Юріївна", role: "Методист з профорієнтації", desc: "Спеціаліст першої категорії. Викладає: побудова кар'єри. Педагогічний стаж: 20 років. Гасло: «Вік живи - вік учись! Роби добро і добро тобі вернеться!».", imgUrl: "images/jimdo/teachers/polishchuk.jpg" },
+                    { name: "Мойсяк Петро Ігорович", role: "Вчитель, майстер в/н", desc: "Спеціаліст першої категорії, майстер виробничого навчання І категорії. Викладає: фінансова грамотність, оператор ЕОМ. Педагогічний стаж: 11 років.", imgUrl: "images/jimdo/teachers/moisiak.jpg" },
+                    { name: "Паневник Христина Євгеніана", role: "Лікар по випуску водіїв", desc: "Спеціаліст. Викладає: забезпечення безпеки дорожнього руху. Педагогічний стаж: 12 років. Гасло: «Здоровий водій - запорука безпеки на дорозі».", imgUrl: "images/jimdo/teachers/panevnyk.jpg" },
+                    { name: "Дикан Василь Васильович", role: "Майстер практичного водіння", desc: "Спеціаліст. Викладає: водій категорії «В», будова автомобіля. Педагогічний стаж: 13 років. Гасло: «Допомогти дитині знайти себе в світі та світ у собі».", imgUrl: "images/jimdo/teachers/dykan.jpg" },
+                    { name: "Мисюк Богдан Васильович", role: "Майстер в/н, інструктор", desc: "Спеціаліст, майстер виробничого навчання I категорії. Викладає: водій категорії «В». Педагогічний стаж: 4 роки.", imgUrl: "images/jimdo/teachers/mysiuk.jpg" },
+                    { name: "Дунець Ігор Романович", role: "Майстер в/н, інструктор", desc: "Спеціаліст вищої категорії, майстер виробничого навчання I категорії. Викладає: практичне водіння. Педагогічний стаж: 16 років. Гасло: «Щоб мати право вчити інших, потрібно вчитися самому».", imgUrl: "images/jimdo/teachers/dunets.jpg" },
+                    { name: "Пліщук Микола Михайлович", role: "Інструктор", desc: "Спеціаліст вищої категорії. Викладає: водіння автомобіля. Педагогічний стаж: 31 рік. Гасло: «Найбільша радість для інструктора — коли похвалять його учня».", imgUrl: "images/jimdo/teachers/plishchuk.jpg" },
+                    { name: "Кухтарук Володимир Юрійович", role: "Інструктор", desc: "Спеціаліст вищої категорії, майстер виробничого навчання I категорії. Викладає: водій категорії «В». Педагогічний стаж: 16 років.", imgUrl: "images/jimdo/teachers/kukhtaruk.jpg" }
                 ]
             }
         },
@@ -333,8 +1728,8 @@ let appState = {
             visible: true,
             data: {
                 heading: "Матеріально-технічна база",
-                content: "Для якісного забезпечення навчального процесу Делятинський МРЦ володіє потужною базою: спеціалізовані кабінети, сучасні майстерні, власний автопарк з навчальними автомобілями та автодром, комп'ютерні класи та швейні майстерні. 4 шкільні автобуси забезпечують підвіз учнів з сільських шкіл.",
-                imgUrl: "https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                content: "Для якісного забезпечення навчального процесу Делятинський МРЦ володіє потужною базою: спеціалізовані кабінети, сучасні майстерні, власний автопарк (у 2025 р. поповнений навчальним автомобілем Volkswagen Golf) та автодром, комп'ютерні класи (та новий ноутбук Asus Vivobook), оновлена майстерня перукарської справи. 4 шкільні автобуси забезпечують підвіз учнів із сіл громади.",
+                imgUrl: "images/jimdo/resources/res_01.jpg",
                 categories: [
                     { title: "Водій автотранспортних засобів", icon: "ph-steering-wheel", color: "blue", items: [
                         "Кабінет будови, технічного обслуговування, експлуатації автомобіля та охорони праці",
@@ -378,20 +1773,76 @@ let appState = {
                 ]
             }
         },
-        {
+                {
             id: "documents",
             type: "list",
             title: "Документи",
             visible: true,
             data: {
-                heading: "Нормативно-правова база",
+                heading: "Нормативно-правова база та звіти",
                 items: [
-                    "Статут Делятинського міжшкільного ресурсного центру.",
-                    "Ліцензії Міністерства освіти і науки України на право надання освітніх послуг.",
-                    "Правила внутрішнього розпорядку та прийому на навчання.",
-                    "Щорічні звіти керівника та кошториси закладу.",
-                    "Освітні програми за кожною професією."
+                    "Звіт директора Наталії Морозової за 2025–2026 н.р. (включно з фінансовим звітом за 2025 рік).",
+                    "Статут Делятинського МРЦ (архівна назва в чинному бланку — Делятинський МНВК).",
+                    "Виписка з Єдиного державного реєстру юридичних осіб.",
+                    "Сертифікат про державну акредитацію (підготовка водіїв ТЗ).",
+                    "Свідоцтво про атестацію Міністерства освіти і науки України.",
+                    "Ліцензія МОН України, молоді та спорту та додаток до ліцензії."
                 ]
+            }
+        },
+        {
+            id: "cyber-safety",
+            type: "article",
+            title: "«Кібер Брама» — безпека в Інтернеті",
+            visible: true,
+            data: {
+                heading: "«Кібер Брама» — безпека в Інтернеті",
+                content: "Інформаційно-просвітницький проєкт у сфері цифрової безпеки, спрямований на підвищення обізнаності дітей, молоді, педагогів та батьків щодо безпечної поведінки в Інтернеті. На платформі зібрано матеріали про кібербулінг, кібергігієну, захист персональних даних, онлайн-шахрайство та небезпечні контакти.",
+                imgUrl: "images/jimdo/cyber/cyber_01.jpg"
+            }
+        },
+        {
+            id: "occupational-safety",
+            type: "article",
+            title: "Охорона праці",
+            visible: true,
+            data: {
+                heading: "Охорона праці",
+                content: "Навчальні та контрольні матеріали з предмета «Охорона праці» для здобувачів освіти Делятинського МРЦ: правові та організаційні основи, електробезпека, пожежна безпека та підсумкові контрольні тести.",
+                imgUrl: "images/jimdo/resources/res_07.jpg"
+            }
+        },
+        {
+            id: "legislation",
+            type: "article",
+            title: "Основи законодавства",
+            visible: true,
+            data: {
+                heading: "Основи законодавства",
+                content: "Матеріали та варіанти контрольної роботи з основ законодавства про дорожній рух і правового регулювання транспортної діяльності.",
+                imgUrl: "images/jimdo/resources/res_10.jpg"
+            }
+        },
+        {
+            id: "methodical",
+            type: "article",
+            title: "Методична робота",
+            visible: true,
+            data: {
+                heading: "Методична робота педагогічного колективу",
+                content: "Педагоги Делятинського МРЦ постійно підвищують кваліфікацію на платформах EdEra, Prometheus, Всеосвіта та «На урок», беруть участь у педагогічних студіях, семінарах і тренінгах, опановують цифрову грамотність, інклюзивну освіту та методи розвитку критичного мислення.",
+                imgUrl: "images/ig/banner_speech.jpg"
+            }
+        },
+        {
+            id: "procurement",
+            type: "article",
+            title: "Публічні закупівлі",
+            visible: true,
+            data: {
+                heading: "Публічні закупівлі у системі Prozorro",
+                content: "Делятинський МРЦ здійснює публічні закупівлі відкрито та прозоро через систему Prozorro та майданчик SmartTender.biz. Нижче наведено таблицю планів і закупівель закладу.",
+                imgUrl: "images/jimdo/resources/res_01.jpg"
             }
         },
         {
@@ -402,7 +1853,7 @@ let appState = {
             data: {
                 heading: "Психологічна служба",
                 content: "Психологічна служба у закладі освіти передбачає: соціально-педагогічний патронаж, створений для сприяння взаємодії закладів освіти, сім'ї та суспільства у вихованні здобувачів освіти, їх адаптації до умов соціального середовища, забезпечення консультативної допомоги батькам. Згода батьків на роботу психологічної служби з їх дітьми є обов'язковою. У системі освіти з 2018 року за новим змістом діє психологічна служба, що забезпечує своєчасне і систематичне вивчення психофізичного розвитку здобувачів освіти, мотивів їх поведінки й діяльності.",
-                imgUrl: "https://images.unsplash.com/photo-1573497620053-ea5300f94f21?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                imgUrl: "images/ig/speaker_nov23.jpg"
             }
         },
         {
@@ -413,7 +1864,7 @@ let appState = {
             data: {
                 heading: "Протидія булінгу",
                 content: "У Делятинському МРЦ розроблено та затверджено порядок реагування на випадки булінгу. Профілактика булінгу: Розпізнай! Розкажи! Розрули! Повідомити про булінг можна на анонімну електронну скриньку. План заходів спрямованих на запобігання та протидію булінгу включає: діагностику стану психологічного клімату класу, консультаційну роботу з учасниками освітнього процесу, профілактично-просвітницьку роботу, створення морально безпечного освітнього простору, круглий стіл «Стоп булінг!», тренінг «Толерантне спілкування», зустрічі з представниками поліції.",
-                imgUrl: "https://images.unsplash.com/photo-1577962917302-cd874c4e31d2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                imgUrl: "images/ig/banner_speech.jpg"
             }
         },
         {
@@ -424,7 +1875,7 @@ let appState = {
             data: {
                 heading: "Протидія торгівлі людьми",
                 content: "Міжшкільний ресурсний центр звертає увагу учнів на важливість попередження домашнього насильства, торгівлі людьми та гендерної дискримінації. Домашнє насильство — це фізичний або психологічний тиск у сім'ї чи між близькими людьми. Торгівля людьми — це злочин, який полягає у використанні людей для примусової праці або експлуатації. Національна гаряча лінія: 0 800 500 335 (безкоштовно, цілодобово). Для дітей та молоді: 0 800 500 225 або 116 111.",
-                imgUrl: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                imgUrl: "images/jimdo/trafficking/trafficking_01.png"
             }
         },
         {
@@ -435,7 +1886,7 @@ let appState = {
             data: {
                 heading: "Ментальне здоров'я",
                 content: "У межах Всеукраїнської програми ментального здоров'я «Ти як?», ініціативи першої леді України Олени Зеленської, у Делятинському МРЦ психологом Уляною Янцюк був проведений захід з питань психічного здоров'я з учнями. Під час заняття був використаний анімований комікс «Ден і Рора проти корпорації», який розповідає про важливість піклування про ментальне здоров'я. Учні з психологом пропрацювали практики в реальному часі, які допоможуть дбати про свій внутрішній стан.",
-                imgUrl: "https://images.unsplash.com/photo-1544027993-37dbfe43562a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                imgUrl: "images/jimdo/mental/mental_02.jpg"
             }
         },
         {
@@ -446,7 +1897,7 @@ let appState = {
             data: {
                 heading: "Курси з автосправи",
                 content: "Делятинський МРЦ запрошує на навчання водіїв транспортних засобів за категоріями: «В», «С» і «С1», а також на перепідготовку водіїв категорії «В» та «С1». Наші викладачі та інструктори з водіння забезпечують гнучкий графік навчання. Теоретичні заняття проводяться в кабінетах, обладнаних комп'ютерами, проектором, стендами, плакатами та макетами світлофорів та перехресть. Терміни навчання: категорія «В» — 12 тижнів (18+ років) або 36 тижнів (неповнолітні); категорія «С» і «С1» — 36 тижнів.",
-                imgUrl: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                imgUrl: "images/jimdo/resources/res_02.jpg"
             }
         },
         {
@@ -457,7 +1908,7 @@ let appState = {
             data: {
                 heading: "Профорієнтаційна робота",
                 content: "У Делятинському МРЦ з учнями працюють методист з профорієнтації та практичний психолог, які допомагають дітям обрати майбутню професію. Вони проводять тестування, конкурси, добирають напрямки та предмети, знайомлять з вимогами до вступу, розповідають про плюси і мінуси професії. Профорієнтація та навчання впродовж життя — ось наш девіз.",
-                imgUrl: "https://images.unsplash.com/photo-1521737711867-e3b97375f902?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                imgUrl: "images/jimdo/career/career_01.jpg"
             }
         },
         {
@@ -468,7 +1919,7 @@ let appState = {
             data: {
                 heading: 'Конкурс "Кращий з професії"',
                 content: "Щорічно у Делятинському МРЦ проводиться конкурс «Кращий з професії» серед учнів. Завдання для конкурсу включають теоретичні та практичні завдання з професії: водій транспортних засобів категорій «В» та «С», тракторист. Конкурс сприяє підвищенню якості підготовки кваліфікованих робітників, підвищенню престижу робітничих професій та виявленню талановитих учнів.",
-                imgUrl: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                imgUrl: "images/jimdo/news/n_027.jpg"
             }
         },
         {
@@ -479,7 +1930,7 @@ let appState = {
             data: {
                 heading: "Правила дорожнього руху",
                 content: "Правила дорожнього руху — це не набір обмежень, а алгоритм виживання. Кожен пункт ПДР написаний чиїмось болем чи чиїмось життям. Вивчення правил — це не підготовка до іспиту, а побудова моделі поведінки, яка дозволить вам залишитись живими та не зламати чуже життя.",
-                imgUrl: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                imgUrl: "images/jimdo/resources/res_02.jpg",
                 topics: [
                     { title: "Кермо = Відповідальність", desc: "Отримання прав — це не лише свобода, а й юридична та моральна відповідальність за життя інших. Автомобіль важить 1-2 тонни і рухається зі швидкістю 60-120 км/год. Це не іграшка." },
                     { title: "Час реакції та гальмівний шлях", desc: "Середній час реакції водія — 0.7-1.5 секунди. На швидкості 60 км/год за цей час автомобіль проїжджає 12-25 метрів. Гальмівний шлях на мокрій дорозі збільшується на 50-70%." },
@@ -502,7 +1953,7 @@ let appState = {
             data: {
                 heading: "Будова автомобіля",
                 content: "Вивчення будови автомобіля — необхідна складова підготовки водія. Учні вивчають пристрій двигуна, трансмісії, ходової частини, гальмівної системи, системи керування та електрообладнання. Практичні заняття проводяться у спеціалізованій майстерні з використанням навчальних стендів та розібраних вузлів автомобілів. Ці знання дозволяють водієві правильно експлуатувати транспортний засіб та виконувати поточний ремонт.",
-                imgUrl: "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                imgUrl: "images/jimdo/resources/res_04.jpg",
                 topics: [
                     { title: "Загальна будова автомобіля", desc: "Основні вузли та механізми: кузов, двигун, трансмісія, ходова частина, системи автомобіля." },
                     { title: "Двигун внутрішнього згоряння", desc: "Пристрій та принцип роботи ДВЗ. Системи: живлення, змащення, охолодження, запалювання, випуску." },
@@ -521,7 +1972,7 @@ let appState = {
             data: {
                 heading: "Основи безпеки дорожнього руху",
                 content: "Безпека дорожнього руху — це комплекс заходів, спрямованих на запобігання дорожньо-транспортним пригодам та зменшення їх наслідків. У Делятинському МРЦ учні вивчають основи безпечного водіння, правила поведінки в складних дорожніх умовах, надання першої медичної допомоги при ДТП, а також психологічні аспекти водіння. Навчання включає практичні заняття з маневрування, гальмування та керування на маневровому майданчику.",
-                imgUrl: "https://images.unsplash.com/photo-1549317661-bd32c8ce0afa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                imgUrl: "images/jimdo/resources/res_05.jpg",
                 topics: [
                     { title: "Фактори безпеки", desc: "Технічний стан автомобіля, стан водія, дорожні умови, погодні умови, організація руху." },
                     { title: "Гальмівний шлях", desc: "Фактори, що впливають на гальмівний шлях. Прийоми безпечного гальмування: екстрене, послідовне, переривчасте." },
@@ -555,7 +2006,10 @@ let appState = {
                     { url: "images/ig/reel_3.jpg", alt: "Резиденція Святого Миколая у Делятинській громаді", category: "Події" },
                     { url: "images/ig/reel_2.jpg", alt: "Набір на курси в Делятинському МРЦ", category: "Навчання" },
                     { url: "images/ig/speaker_nov23.jpg", alt: "Психологічний тренінг «Чому я боюся думки інших?»", category: "Психологія" },
-                    { url: "images/ig/banner_speech.jpg", alt: "Виступ викладача Делятинського МРЦ", category: "Психологія" }
+                    { url: "images/ig/banner_speech.jpg", alt: "Виступ викладача Делятинського МРЦ", category: "Психологія" },
+                    { url: "images/jimdo/resources/res_01.jpg", alt: "Шкільні автобуси Делятинського МРЦ", category: "Ресурси" },
+                    { url: "images/jimdo/resources/res_02.jpg", alt: "Навчальний автотранспорт закладу", category: "Автосправа" },
+                    { url: "images/jimdo/news/n_027.jpg", alt: "Конкурс «Найкращий водій» (архів 2023)", category: "Події" }
                 ]
             }
         },
@@ -630,11 +2084,19 @@ appState.page = initialHash;
 function renderPublicSite() {
     let html = renderHeader();
     
-    // Якщо це сторінка статті — показуємо тільки її
-    const contentPages = ['psychology', 'anti-bullying', 'anti-trafficking', 'mental-health', 'auto-courses', 'career-guidance', 'contests', 'news'];
+    // Якщо це #quiz (вимкнений розділ) — перенаправляємо на головну
+    if (appState.page === 'quiz') {
+        appState.page = 'home';
+        try { window.history.replaceState(null, '', window.location.pathname + window.location.search); } catch(e) {}
+    }
+
+    // Якщо це сторінка статті/розділу — показуємо тільки її
+    const contentPages = ['psychology', 'cyber-safety', 'anti-bullying', 'anti-trafficking', 'mental-health', 'auto-courses', 'career-guidance', 'contests', 'news', 'documents', 'methodical', 'procurement', 'occupational-safety', 'legislation'];
     if (contentPages.includes(appState.page)) {
         if (appState.page === 'news') {
             html += renderNewsPage();
+        } else if (appState.page === 'documents') {
+            html += renderDocumentsPage();
         } else {
             const block = appState.blocks.find(b => b.id === appState.page);
             if (block) {
@@ -676,9 +2138,6 @@ function renderPublicSite() {
     } else if (appState.page === 'benefactors') {
         const bBlock = appState.blocks.find(b => b.id === 'benefactors') || DEFAULT_BENEFACTORS_BLOCK;
         html += renderBenefactorsSection(bBlock, true);
-    } else if (appState.page === 'quiz') {
-        html += renderQuizPage();
-        setTimeout(initQuizTopics, 100);
     } else {
         // Головна сторінка — рендеримо блоки
         let teamCombined = [];
@@ -691,7 +2150,7 @@ function renderPublicSite() {
                 return;
             }
             // Блоки які НЕ показуються на головній (тільки через меню)
-            const menuOnly = ['documents', 'psychology', 'anti-bullying', 'anti-trafficking', 'mental-health', 'auto-courses', 'career-guidance', 'contests', 'contact-form', 'video', 'traffic-rules', 'car-structure', 'road-safety'];
+            const menuOnly = ['documents', 'psychology', 'cyber-safety', 'anti-bullying', 'anti-trafficking', 'mental-health', 'auto-courses', 'career-guidance', 'contests', 'contact-form', 'video', 'traffic-rules', 'occupational-safety', 'car-structure', 'road-safety', 'legislation', 'methodical', 'procurement'];
             if (menuOnly.includes(block.id)) return;
             blocksOnHome.push(block);
         });
@@ -723,14 +2182,298 @@ function renderPublicSite() {
         if (!appState.blocks.some(b => b.id === 'benefactors')) {
             html += renderBenefactorsSection(DEFAULT_BENEFACTORS_BLOCK, false);
         }
-        // Блок тестування після FAQ
-        html += renderQuizPreview();
+        // Розділ «Тестування ПДР» вимкнено
     }
 
     html += renderFloatingContactBtn();
     html += renderVisitCounter();
     html += renderFooter();
     return html;
+}
+
+
+function renderPdfCard(doc, accent = 'primary') {
+    const hl = doc.highlight ? 'border-gold-500/60 bg-gradient-to-br from-gold-50/60 to-white ring-1 ring-gold-500/20' : 'border-slate-200 bg-white';
+    const badgeCls = doc.highlight ? 'bg-gold-500 text-primary-900' : 'bg-primary-50 text-primary-700';
+    return `
+    <div class="rounded-2xl p-5 border ${hl} shadow-soft hover:shadow-hover transition-all flex flex-col sm:flex-row sm:items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+            <i class="ph-fill ph-file-pdf text-2xl"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+                ${doc.badge ? `<span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full ${badgeCls}">${esc(doc.badge)}</span>` : ''}
+                <span class="text-xs text-slate-400 font-semibold">${esc(doc.size || 'PDF')}</span>
+            </div>
+            <h3 class="font-bold text-slate-900 leading-snug">${esc(doc.title)}</h3>
+            ${doc.subtitle ? `<p class="text-xs text-slate-500 mt-0.5">${esc(doc.subtitle)}</p>` : ''}
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="${escapeAttr(doc.file)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold transition-colors">
+                <i class="ph-bold ph-eye"></i> Відкрити
+            </a>
+            <a href="${escapeAttr(doc.file)}" download class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" title="Завантажити PDF" aria-label="Завантажити ${escapeAttr(doc.title)}">
+                <i class="ph-bold ph-download-simple"></i>
+            </a>
+        </div>
+    </div>`;
+}
+
+function renderEduTestsHtml(eduKey, heading = 'Контрольні роботи та завдання (Google Forms)') {
+    const sections = EDU_TESTS[eduKey] || [];
+    if (!sections.length) return '';
+    return `
+    <div class="mt-12 bg-slate-50 rounded-3xl p-6 md:p-8 border border-slate-200/80">
+        <h2 class="text-2xl font-bold text-slate-900 mb-6 heading-display flex items-center gap-2">
+            <i class="ph-bold ph-exam text-primary-600"></i> ${esc(heading)}
+        </h2>
+        <div class="space-y-4">
+            ${sections.map(s => `
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <h3 class="font-bold text-slate-800 mb-3 text-sm md:text-base">${esc(s.title)}</h3>
+                <div class="flex flex-wrap gap-2">
+                    ${s.links.map(l => `
+                    <a href="${escapeAttr(l.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary-50 hover:bg-primary-600 text-primary-700 hover:text-white text-xs font-bold transition-colors border border-primary-100">
+                        <i class="ph-bold ph-arrow-square-out"></i> ${esc(l.label)}
+                    </a>`).join('')}
+                </div>
+            </div>`).join('')}
+        </div>
+    </div>`;
+}
+
+function renderDocumentsPage() {
+    const r = DIRECTOR_REPORT_SUMMARY;
+    return `
+    <section class="pt-32 pb-24 min-h-screen bg-gradient-to-b from-slate-50 to-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <button onclick="navigateTo('home');closeMobileMenu()" class="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 font-semibold mb-6 transition-colors">
+                <i class="ph-bold ph-arrow-left"></i> Назад на головну
+            </button>
+            <nav class="breadcrumb mb-6" aria-label="Хлібні крихти">
+                <a href="#" onclick="navigateTo('home');closeMobileMenu()">Головна</a>
+                <span class="breadcrumb-sep">/</span>
+                <span class="text-slate-500">Документи</span>
+            </nav>
+            <div class="mb-10 reveal">
+                <span class="text-primary-600 font-black tracking-widest uppercase text-xs mb-2 block">Офіційна інформація</span>
+                <h1 class="text-4xl md:text-5xl font-black text-slate-900 heading-display mb-4">Документи та звітність</h1>
+                <p class="text-slate-600 text-lg max-w-3xl">Усі установчі, ліцензійні та звітні документи закладу розміщено локально у форматі PDF — доступні для перегляду й завантаження. В окремих архівних бланках зазначено попередню юридичну назву закладу (МНВК) до завершення перейменування на ДМРЦ.</p>
+            </div>
+            <div class="space-y-4 mb-12 reveal">
+                ${DMRC_DOCS.map(d => renderPdfCard(d)).join('')}
+            </div>
+            <div class="rounded-3xl bg-gradient-to-br from-primary-900 via-primary-600 to-primary-700 text-white p-6 md:p-10 shadow-xl border border-gold-500/30 reveal">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-gold-400 text-xs font-black uppercase tracking-widest">Коротко зі звіту директора</span>
+                        <h2 class="text-2xl md:text-3xl font-black heading-display mt-1">${esc(r.year)} — ${esc(r.director)}</h2>
+                    </div>
+                    <a href="docs/zvit-dyrektora-2025-2026.pdf" target="_blank" rel="noopener" class="bg-gold-500 hover:bg-gold-400 text-primary-900 px-5 py-2.5 rounded-xl font-bold text-sm transition-colors">
+                        Читати повний PDF <i class="ph-bold ph-arrow-up-right ml-1"></i>
+                    </a>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white/10 rounded-2xl p-4"><div class="text-3xl font-black text-gold-400">${r.studentsTotal}</div><div class="text-xs text-white/80 mt-1">Учнів (10 кл: ${r.grade10}, 11 кл: ${r.grade11})</div></div>
+                    <div class="bg-white/10 rounded-2xl p-4"><div class="text-3xl font-black text-gold-400">${r.teachersTotal}</div><div class="text-xs text-white/80 mt-1">Педагогічних працівників</div></div>
+                    <div class="bg-white/10 rounded-2xl p-4"><div class="text-3xl font-black text-gold-400">${r.inclusive}</div><div class="text-xs text-white/80 mt-1">Учнів на інклюзивному навчанні (ІПР)</div></div>
+                    <div class="bg-white/10 rounded-2xl p-4"><div class="text-lg font-black text-gold-400 leading-tight">${r.budgetGeneral}</div><div class="text-xs text-white/80 mt-1">Загальний фонд 2025 р.</div></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-slate-100">
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/10"><strong class="text-gold-400 block mb-1">Придбано за 2025 р.:</strong>${esc(r.acquired)}. Спецфонд: ${esc(r.budgetSpecial)}, програма «Шкільний автобус»: ${esc(r.schoolBusFund)}.</div>
+                    <div class="bg-white/5 rounded-2xl p-4 border border-white/10"><strong class="text-gold-400 block mb-1">Оновлення бази:</strong>${esc(r.repairs)}. Пріоритети розвитку: облаштування ресурсної кімнати, тверде покриття автодрому та дах корпусу №1.</div>
+                </div>
+            </div>
+        </div>
+    </section>`;
+}
+
+function renderFullPageExtras(block) {
+    if (block.id === 'psychology') {
+        return `
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button onclick="navigateTo('cyber-safety')" class="text-left p-5 rounded-2xl bg-slate-50 hover:bg-primary-50 border border-slate-200 transition-colors"><div class="font-bold text-primary-700 mb-1"><i class="ph-bold ph-shield-check mr-1"></i> «Кібер Брама» — безпека в Інтернеті</div><p class="text-xs text-slate-500">Захист персональних даних, кібергігієна, презентація PDF і QR-код.</p></button>
+            <button onclick="navigateTo('anti-bullying')" class="text-left p-5 rounded-2xl bg-slate-50 hover:bg-primary-50 border border-slate-200 transition-colors"><div class="font-bold text-primary-700 mb-1"><i class="ph-bold ph-hand-palm mr-1"></i> Протидія булінгу</div><p class="text-xs text-slate-500">10 документів PDF, анонімна скринька, план заходів та корисні ресурси.</p></button>
+            <button onclick="navigateTo('anti-trafficking')" class="text-left p-5 rounded-2xl bg-slate-50 hover:bg-primary-50 border border-slate-200 transition-colors"><div class="font-bold text-primary-700 mb-1"><i class="ph-bold ph-lifebuoy mr-1"></i> Протидія торгівлі людьми</div><p class="text-xs text-slate-500">Гарячі лінії 116 123 / 116 111, контакти підтримки та плакати.</p></button>
+            <button onclick="navigateTo('mental-health')" class="text-left p-5 rounded-2xl bg-slate-50 hover:bg-primary-50 border border-slate-200 transition-colors"><div class="font-bold text-primary-700 mb-1"><i class="ph-bold ph-heart mr-1"></i> Ментальне здоров’я («Ти як?»)</div><p class="text-xs text-slate-500">Матеріали занять психолога, відеоплейлист та фото.</p></button>
+        </div>
+        <div class="mt-10 bg-white rounded-3xl p-6 md:p-8 border border-slate-200 space-y-6 text-slate-700 text-sm md:text-base leading-relaxed">
+            <div><h3 class="text-lg font-bold text-slate-900 mb-2">Основні напрями роботи психологічної служби</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Психологічне забезпечення освітнього процесу, яке здійснює практичний психолог.</li>
+                    <li>Консультативна та профорієнтаційна допомога всім учасникам освітнього процесу в умовах воєнного стану.</li>
+                    <li>Участь в освітній діяльності, спрямованій на всебічний розвиток здобувачів освіти.</li>
+                    <li>Попередження будь-яких видів і форм насильства, булінгу та конфліктів.</li>
+                </ul>
+            </div>
+            <div><h3 class="text-lg font-bold text-slate-900 mb-2">Обов’язки практичного психолога</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Консультативна допомога учням, батькам і педагогам.</li>
+                    <li>Супровід і підтримка дітей, які постраждали від насильства.</li>
+                    <li>Формування небайдужого ставлення та безпечного освітнього середовища.</li>
+                </ul>
+            </div>
+            <div><h3 class="text-lg font-bold text-slate-900 mb-2">Затверджений порядок реагування на випадки булінгу</h3>
+                <p class="text-slate-600">Правила поведінки учнів, порядки подання/розгляду заяв і реагування на доведені випадки булінгу, застосування заходів виховного впливу, діяльність комісії, план заходів та зразок заяви опубліковані в розділі <a href="#anti-bullying" onclick="navigateTo('anti-bullying')" class="text-primary-600 font-bold underline">«Протидія булінгу»</a>.</p>
+            </div>
+        </div>`;
+    }
+    if (block.id === 'cyber-safety') {
+        return `
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-slate-50 rounded-3xl p-6 border border-slate-200">
+                <h3 class="font-bold text-slate-900 text-lg mb-3">Що можна знайти на платформі «Кібер Брама»</h3>
+                <ul class="space-y-2 text-sm text-slate-700">
+                    <li>• Кібербулінг та протидія онлайн-цькуванню</li>
+                    <li>• Безпека дітей в Інтернеті</li>
+                    <li>• Захист персональних даних і приватності</li>
+                    <li>• Кібергігієна та безпечне спілкування в мережі</li>
+                    <li>• Розпізнавання онлайн-шахрайства та фішингу</li>
+                    <li>• Навчальні матеріали та рекомендації</li>
+                </ul>
+            </div>
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 flex flex-col items-center text-center">
+                <img src="${CYBER_QR_IMG}" alt="QR-код Кібер Брама" class="w-48 h-48 object-contain border border-slate-100 rounded-xl p-2 bg-white mb-3">
+                <p class="text-sm font-semibold text-slate-600">Скануйте QR-код та переходьте до матеріалів «Кібер Брама»</p>
+            </div>
+        </div>
+        <div class="mt-8 space-y-3">
+            ${renderPdfCard({ title: 'Презентація «Кібер Брама — безпека в Інтернеті»', subtitle: 'Локальна копія презентації у PDF', file: CYBER_PRESENTATION_PDF, size: '5,2 МБ', badge: 'Презентація', highlight: true })}
+        </div>
+        <div class="mt-6 flex flex-wrap gap-3">
+            <a href="https://stopfraud.gov.ua/" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm">Портал «Кібер Брама» <i class="ph-bold ph-arrow-up-right ml-1"></i></a>
+            <a href="https://stopfraud.gov.ua/cybersecurity-in-education" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">Кібербезпека в освіті <i class="ph-bold ph-arrow-up-right ml-1"></i></a>
+            <a href="https://stopfraud.gov.ua/cybersecurity-in-life/shahrajski-shemy" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm">Шахрайські схеми <i class="ph-bold ph-arrow-up-right ml-1"></i></a>
+        </div>`;
+    }
+    if (block.id === 'anti-bullying') {
+        return `
+        <div class="mt-8 p-6 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0"><i class="ph-fill ph-envelope-open text-2xl"></i></div>
+            <div>
+                <h3 class="font-bold text-slate-900">Анонімна електронна скринька для повідомлень про булінг</h3>
+                <p class="text-sm text-slate-700 mt-0.5">Розпізнай! Розкажи! Розрули! Напишіть на <a href="mailto:${ANON_BULLYING_EMAIL}" class="font-bold text-primary-700 underline">${ANON_BULLYING_EMAIL}</a></p>
+            </div>
+        </div>
+        <div class="mt-10">
+            <h2 class="text-2xl font-bold text-slate-900 mb-4 heading-display">Документи 2026 р. (Запобігання насильству та булінгу)</h2>
+            <div class="space-y-3">${BULLYING_DOCS_2026.map(d => renderPdfCard({ ...d, badge: '2026', highlight: true })).join('')}</div>
+        </div>
+        <div class="mt-10">
+            <h2 class="text-2xl font-bold text-slate-900 mb-4 heading-display">Нормативні документи з протидії булінгу</h2>
+            <div class="space-y-3">${BULLYING_DOCS_ARCHIVE.map(d => renderPdfCard({ ...d, badge: 'PDF' })).join('')}</div>
+        </div>
+        <div class="mt-10 overflow-x-auto bg-white rounded-3xl border border-slate-200 shadow-soft">
+            <h2 class="text-xl font-bold text-slate-900 px-6 pt-6 pb-3 heading-display">План заходів із запобігання та протидії булінгу</h2>
+            <table class="w-full text-left text-sm">
+                <thead class="bg-slate-50 text-slate-600 uppercase text-xs">
+                    <tr><th class="px-4 py-3">№</th><th class="px-4 py-3">Захід</th><th class="px-4 py-3">Аудиторія</th><th class="px-4 py-3">Термін</th><th class="px-4 py-3">Відповідальні</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    ${BULLYING_PLAN.map(r => `<tr><td class="px-4 py-3 font-bold">${r.num}</td><td class="px-4 py-3 font-medium text-slate-800">${esc(r.title)}</td><td class="px-4 py-3 text-slate-600">${esc(r.aud)}</td><td class="px-4 py-3 text-slate-600">${esc(r.term)}</td><td class="px-4 py-3 text-slate-600">${esc(r.resp)}</td></tr>`).join('')}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-10 bg-slate-50 rounded-3xl p-6 md:p-8 border border-slate-200">
+            <h2 class="text-xl font-bold text-slate-900 mb-4 heading-display">Корисні посилання для учнів, батьків і педагогів</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${BULLYING_LINKS.map(l => `<a href="${escapeAttr(l.url)}" target="_blank" rel="noopener" class="p-3.5 bg-white rounded-xl border border-slate-100 hover:border-primary-300 text-sm font-semibold text-primary-700 flex items-center gap-2 transition-colors"><i class="ph-bold ph-arrow-square-out shrink-0"></i><span>${esc(l.title)}</span></a>`).join('')}
+            </div>
+        </div>`;
+    }
+    if (block.id === 'anti-trafficking') {
+        return `
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-6 rounded-2xl bg-primary-900 text-white border border-gold-500/30">
+                <span class="text-gold-400 text-xs font-black uppercase">Цілодобово • Безкоштовно • Анонімно</span>
+                <h3 class="text-xl font-bold mt-1 mb-2">Національна гаряча лінія з попередження насильства, торгівлі людьми та дискримінації</h3>
+                <p class="text-2xl font-black text-gold-400">0 800 500 335 / 116 123</p>
+            </div>
+            <div class="p-6 rounded-2xl bg-primary-600 text-white">
+                <span class="text-gold-100 text-xs font-black uppercase">Цілодобово • Для дітей та молоді</span>
+                <h3 class="text-xl font-bold mt-1 mb-2">Національна дитяча гаряча лінія</h3>
+                <p class="text-2xl font-black text-gold-400">0 800 500 225 / 116 111</p>
+            </div>
+        </div>
+        <div class="mt-6 p-6 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-700 space-y-2">
+            <p><strong>Електронні канали консультування:</strong> <a href="mailto:hotline@la-strada.org.ua" class="text-primary-700 font-bold underline">hotline@la-strada.org.ua</a></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+                <a href="https://t.me/NHL116123" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-semibold text-primary-700">Telegram @NHL116123</a>
+                <a href="https://t.me/CHL116111" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-semibold text-primary-700">Telegram @CHL116111</a>
+                <a href="https://www.instagram.com/childhotline_ua/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-semibold text-primary-700">Instagram @childhotline_ua</a>
+                <a href="https://www.facebook.com/childhotline.ukraine/" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 font-semibold text-primary-700">Facebook childhotline.ukraine</a>
+            </div>
+            <p class="pt-2">Ви також завжди можете звернутися до психолога закладу <strong>Уляни Янцюк</strong> або адміністрації.</p>
+        </div>
+        <div class="mt-10">
+            <h2 class="text-2xl font-bold text-slate-900 mb-5 heading-display">Інформаційні матеріали та пам’ятки</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                ${JIMDO_TRAFFICKING_POSTERS.map(p => `<img src="${p.url}" alt="${escapeAttr(p.alt)}" class="w-full rounded-2xl border border-slate-200 shadow-soft clickable-image bg-white" data-full-src="${p.url}" loading="lazy">`).join('')}
+            </div>
+        </div>`;
+    }
+    if (block.id === 'mental-health') {
+        return `
+        <div class="mt-8 flex flex-wrap gap-3">
+            <a href="https://www.youtube.com/playlist?list=PLC_UdmXsjq2ceMYVM6IUZVl2GLi1zFpw" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm"><i class="ph-fill ph-youtube-logo text-xl"></i> Дивитися комікс «Ден і Рора проти корпорації»</a>
+        </div>
+        <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            ${JIMDO_MENTAL_PHOTOS.map(p => `<img src="${p.url}" alt="${escapeAttr(p.alt)}" class="w-full h-72 object-cover rounded-2xl border border-slate-200 shadow-soft clickable-image" data-full-src="${p.url}" loading="lazy">`).join('')}
+        </div>`;
+    }
+    if (block.id === 'occupational-safety') return renderEduTestsHtml('ohrana');
+    if (block.id === 'legislation') return renderEduTestsHtml('zakon');
+    if (block.id === 'contests') return renderEduTestsHtml('contest', 'Варіанти конкурсних завдань (Google Forms)');
+    if (block.id === 'career-guidance') {
+        return `
+        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            ${JIMDO_CAREER_ITEMS.map(c => `
+            <div class="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-soft flex flex-col">
+                <img src="${c.img}" alt="${escapeAttr(c.title)}" class="w-full h-44 object-cover" loading="lazy">
+                <div class="p-5 flex-1 flex flex-col">
+                    <h3 class="font-bold text-slate-900 text-lg mb-2">${esc(c.title)}</h3>
+                    <p class="text-sm text-slate-600 flex-1 mb-4">${esc(c.desc)}</p>
+                    <a href="${escapeAttr(c.url)}" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm">${esc(c.btn)} <i class="ph-bold ph-arrow-up-right"></i></a>
+                </div>
+            </div>`).join('')}
+        </div>`;
+    }
+    if (block.id === 'auto-courses') {
+        return `
+        <div class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-2xl bg-primary-50 border border-primary-100"><div class="font-black text-primary-700 text-lg mb-1">Категорія «B» (18+)</div><p class="text-sm text-slate-700">12 тижнів (3 місяці). Легковий автомобіль.</p></div>
+            <div class="p-5 rounded-2xl bg-primary-50 border border-primary-100"><div class="font-black text-primary-700 text-lg mb-1">Категорія «B» (до 18 р.)</div><p class="text-sm text-slate-700">36 тижнів (9 місяців). Умови: на момент закінчення виповниться 17 років.</p></div>
+            <div class="p-5 rounded-2xl bg-primary-50 border border-primary-100"><div class="font-black text-primary-700 text-lg mb-1">Категорії «C», «C1»</div><p class="text-sm text-slate-700">36 тижнів (9 місяців). Вантажний автомобіль та перепідготовка.</p></div>
+        </div>
+        <div class="mt-8 rounded-3xl overflow-hidden border border-slate-200 shadow-soft h-72 bg-slate-100">
+            <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=24.61%2C48.45%2C24.64%2C48.47&layer=mapnik&marker=48.4625%2C24.6208" style="width:100%;height:100%;border:0;" loading="lazy" title="Карта розташування Делятинського МРЦ"></iframe>
+        </div>`;
+    }
+    if (block.id === 'methodical') {
+        return `
+        <div class="mt-10 space-y-4">
+            <h2 class="text-2xl font-bold text-slate-900 heading-display">Індивідуальні методичні теми педагогів</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${Object.entries(JIMDO_TEACHER_EXTRAS).map(([name, info]) => `
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                    <div class="font-bold text-slate-900">${esc(name)}</div>
+                    <div class="text-xs text-primary-600 font-semibold mt-0.5">${esc(info.subject)}</div>
+                    <p class="text-sm text-slate-600 mt-2"><strong>Тема:</strong> ${esc(info.method)}</p>
+                </div>`).join('')}
+            </div>
+        </div>`;
+    }
+    if (block.id === 'procurement') {
+        return `
+        <div class="mt-8 mb-6 flex flex-wrap gap-3">
+            <a href="${PROCUREMENT_URL}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold shadow-md"><i class="ph-bold ph-shopping-bag-open text-xl"></i> Переглянути на SmartTender / Prozorro <i class="ph-bold ph-arrow-up-right"></i></a>
+        </div>
+        <div class="rounded-3xl overflow-hidden border border-slate-200 shadow-soft bg-white">
+            <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 text-sm font-bold text-slate-700">Оприлюднена таблиця публічних закупівель закладу</div>
+            <iframe src="${PROCUREMENT_SHEET_EMBED}" class="w-full h-[640px] border-0" loading="lazy" title="Публічні закупівлі Делятинського МРЦ у системі Prozorro"></iframe>
+        </div>`;
+    }
+    return '';
 }
 
 // Повноцінна сторінка статті
@@ -753,6 +2496,7 @@ function renderFullPage(block) {
                 <div class="prose prose-lg max-w-none text-slate-700 leading-relaxed font-medium text-lg">
                     <p>${block.data.content}</p>
                 </div>
+                ${renderFullPageExtras(block)}
                 <div class="mt-8 pt-6 border-t border-slate-200">
                     <p class="text-sm font-bold text-slate-500 mb-3">Поділитися:</p>
                     <div class="flex gap-3">
@@ -768,8 +2512,50 @@ function renderFullPage(block) {
 }
 
 // Сторінка новин
+window.openNewsArticle = function(id) {
+    const item = appState.siteNews.find(n => n.id === id);
+    if (!item) return;
+    document.getElementById('news-reader-modal')?.remove();
+    const srcUrl = NEWS_SOURCE_LINKS[item.id];
+    const modal = document.createElement('div');
+    modal.id = 'news-reader-modal';
+    modal.className = 'fixed inset-0 z-[100] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4';
+    modal.onclick = (e) => { if (e.target === modal) modal.remove(); };
+    modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+            ${item.imgUrl ? `<img src="${escapeAttr(item.imgUrl)}" alt="${escapeAttr(item.title)}" class="w-full max-h-80 object-cover object-top rounded-t-3xl">` : ''}
+            <div class="p-6 md:p-8">
+                <div class="flex items-center justify-between gap-4 mb-3">
+                    <span class="text-xs font-bold text-primary-700 bg-primary-50 px-3 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                    <button onclick="document.getElementById('news-reader-modal').remove()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="ph-bold ph-x"></i></button>
+                </div>
+                <h2 class="text-2xl font-black text-slate-900 heading-display mb-4">${esc(item.title)}</h2>
+                <p class="text-slate-700 leading-relaxed whitespace-pre-line">${esc(item.content)}</p>
+                ${srcUrl ? `<a href="${escapeAttr(srcUrl)}" target="_blank" rel="noopener" class="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm">Відкрити оригінал <i class="ph-bold ph-arrow-up-right"></i></a>` : ''}
+            </div>
+        </div>`;
+    document.body.appendChild(modal);
+};
+
+window.filterNewsArchive = function(year) {
+    document.querySelectorAll('.archive-year-btn').forEach(btn => {
+        const active = btn.dataset.year === year;
+        btn.classList.toggle('bg-primary-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-600', !active);
+    });
+    document.querySelectorAll('#jimdo-archive-grid .archive-news-card').forEach(card => {
+        card.style.display = (year === 'all' || card.dataset.year === year) ? '' : 'none';
+    });
+};
+
 function renderNewsPage() {
-    const siteNewsHtml = appState.siteNews.map((item, i) => `
+    const freshNews = appState.siteNews.filter(n => !String(n.id || '').startsWith('jimdo-'));
+    const archiveNews = appState.siteNews.filter(n => String(n.id || '').startsWith('jimdo-'));
+    const archiveYears = [...new Set(archiveNews.map(n => String(n.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+
+    const siteNewsHtml = freshNews.map((item, i) => `
         <article class="reveal bg-white rounded-3xl overflow-hidden shadow-soft hover:shadow-hover transition-all duration-300 group" style="transition-delay: ${i * 0.1}s">
             <div class="relative overflow-hidden">
                 <img src="${item.imgUrl}" alt="${escapeAttr(item.title)}" class="w-full h-56 object-cover object-top group-hover:scale-105 transition-transform duration-500 clickable-image" data-full-src="${item.imgUrl}" loading="lazy">
@@ -848,6 +2634,32 @@ function renderNewsPage() {
                     </div>
                 </aside>
             </div>
+
+            ${archiveNews.length ? `
+            <div class="mt-20 pt-14 border-t border-slate-200/80 reveal">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="text-primary-600 font-black tracking-widest uppercase text-xs mb-2 block">Збережено зі старого сайту</span>
+                        <h2 class="text-3xl font-black text-slate-900 heading-display">Архів новин та подій (2018–2024)</h2>
+                        <p class="text-slate-500 text-sm mt-1">Усі фотографії збережено локально. Натисніть на картку, щоб прочитати повний текст.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterNewsArchive('all')" data-year="all" class="archive-year-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary-600 text-white border border-slate-200">Всі (${archiveNews.length})</button>
+                        ${archiveYears.map(y => `<button onclick="filterNewsArchive('${y}')" data-year="${y}" class="archive-year-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100">${y}</button>`).join('')}
+                    </div>
+                </div>
+                <div id="jimdo-archive-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${archiveNews.map(item => `
+                    <article class="archive-news-card bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-hover transition-all flex flex-col cursor-pointer border border-slate-100" data-year="${esc(String(item.date || '').slice(0, 4))}" onclick="openNewsArticle('${escapeAttr(item.id)}')">
+                        ${item.imgUrl ? `<div class="relative overflow-hidden h-44"><img src="${escapeAttr(item.imgUrl)}" alt="${escapeAttr(item.title)}" class="w-full h-full object-cover object-top" loading="lazy"><span class="absolute top-3 left-3 bg-primary-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-full">${new Date(item.date).toLocaleDateString('uk-UA')}</span></div>` : ''}
+                        <div class="p-5 flex-1 flex flex-col">
+                            <h3 class="font-bold text-slate-900 mb-2 line-clamp-2">${esc(item.title)}</h3>
+                            <p class="text-slate-500 text-sm line-clamp-2 flex-1">${esc(item.excerpt)}</p>
+                            <span class="mt-3 text-xs font-bold text-primary-600 inline-flex items-center gap-1">Читати повністю <i class="ph-bold ph-arrow-right"></i></span>
+                        </div>
+                    </article>`).join('')}
+                </div>
+            </div>` : ''}
         </div>
     </section>
     `;
@@ -865,118 +2677,10 @@ function renderNotFound() {
     `;
 }
 
-// Сторінка тестування ПДР
-function renderQuizPage() {
-    return `
-    <section class="pt-32 pb-24 min-h-screen bg-gradient-to-b from-slate-50 to-white">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <button onclick="navigateTo('home');closeMobileMenu()" class="inline-flex items-center gap-2 text-primary-600 hover:text-primary-700 font-semibold mb-6 transition-colors">
-                <i class="ph-bold ph-arrow-left"></i> Назад на головну
-            </button>
-            <nav class="breadcrumb mb-6" aria-label="Хлібні крихти">
-                <a href="#" onclick="navigateTo('home');closeMobileMenu()">Головна</a>
-                <span class="breadcrumb-sep">/</span>
-                <span class="text-slate-500">Тестування ПДР</span>
-            </nav>
-            
-            <div class="text-center mb-12 reveal">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-green-100 text-green-700 font-bold text-sm mb-6">
-                    <i class="ph-bold ph-exam text-lg"></i> Тестування
-                </div>
-                <h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 heading-display mb-4">Тест з правил дорожнього руху</h1>
-                <p class="text-slate-500 text-lg font-medium max-w-2xl mx-auto">Перевірте свої знання ПДР України. Офіційні питання МВС для складання теоретичного іспиту.</p>
-            </div>
-
-            <div id="quiz-container">
-                <!-- Вибір теми -->
-                <div id="quiz-select">
-                    <div class="bg-white rounded-3xl shadow-soft border border-slate-100 p-8 mb-6 reveal">
-                        <h2 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2"><i class="ph-bold ph-list-checks text-primary-600"></i> Оберіть тему</h2>
-                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3" id="quiz-topics"></div>
-                    </div>
-                    <div class="flex gap-4 reveal" style="transition-delay: 0.1s">
-                        <button onclick="startQuiz('random')" class="flex-1 bg-gradient-to-r from-primary-600 to-blue-600 text-white py-4 rounded-2xl font-bold hover:shadow-lg hover:shadow-primary-600/30 transition-all flex items-center justify-center gap-2 text-lg">
-                            <i class="ph-bold ph-shuffle"></i> Випадкові (20)
-                        </button>
-                        <button onclick="startQuiz('all')" class="flex-1 bg-slate-100 text-slate-700 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all flex items-center justify-center gap-2 text-lg">
-                            <i class="ph-bold ph-list-numbers"></i> Всі питання
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Тест -->
-                <div id="quiz-active" class="hidden">
-                    <div class="bg-white rounded-3xl shadow-soft border border-slate-100 p-8">
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="flex items-center gap-3">
-                                <span id="quiz-progress" class="text-sm font-bold text-slate-500">1 / 20</span>
-                                <div class="w-40 h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-primary-500 to-blue-500 rounded-full transition-all duration-500" style="width: 5%"></div>
-                                </div>
-                            </div>
-                            <div id="quiz-timer" class="text-lg font-bold text-slate-700 flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-xl">
-                                <i class="ph-bold ph-clock text-primary-500"></i> <span id="quiz-time">00:00</span>
-                            </div>
-                        </div>
-                        
-                        <div id="quiz-question" class="mb-8">
-                            <div class="bg-slate-50 rounded-2xl p-6 mb-6">
-                                <h3 id="quiz-q-text" class="text-xl font-bold text-slate-900 leading-relaxed"></h3>
-                            </div>
-                            <div id="quiz-options" class="space-y-3"></div>
-                        </div>
-
-                        <div class="flex gap-4">
-                            <button id="quiz-next" onclick="nextQuestion()" class="flex-1 bg-primary-600 text-white py-4 rounded-2xl font-bold hover:bg-primary-700 transition-all flex items-center justify-center gap-2 disabled:opacity-50 text-lg shadow-lg shadow-primary-600/20" disabled>
-                                Наступне <i class="ph-bold ph-arrow-right"></i>
-                            </button>
-                            <button id="quiz-finish" onclick="finishQuiz()" class="hidden flex-1 bg-green-600 text-white py-4 rounded-2xl font-bold hover:bg-green-700 transition-all flex items-center justify-center gap-2 text-lg shadow-lg shadow-green-600/20">
-                                <i class="ph-bold ph-check-circle"></i> Завершити
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Результати -->
-                <div id="quiz-results" class="hidden">
-                    <div class="bg-white rounded-3xl shadow-soft border border-slate-100 p-8 text-center">
-                        <div id="quiz-result-icon" class="w-24 h-24 mx-auto rounded-full flex items-center justify-center text-5xl mb-6"></div>
-                        <h2 id="quiz-result-title" class="text-3xl font-bold mb-2 heading-display"></h2>
-                        <p id="quiz-result-text" class="text-slate-500 text-lg mb-8"></p>
-                        
-                        <div class="grid grid-cols-3 gap-4 mb-8">
-                            <div class="bg-green-50 rounded-2xl p-5 border border-green-100">
-                                <div id="quiz-correct" class="text-4xl font-black text-green-600">0</div>
-                                <div class="text-xs font-bold text-green-700 uppercase tracking-wide">Правильно</div>
-                            </div>
-                            <div class="bg-red-50 rounded-2xl p-5 border border-red-100">
-                                <div id="quiz-wrong" class="text-4xl font-black text-red-600">0</div>
-                                <div class="text-xs font-bold text-red-700 uppercase tracking-wide">Неправильно</div>
-                            </div>
-                            <div class="bg-primary-50 rounded-2xl p-5 border border-primary-100">
-                                <div id="quiz-percent" class="text-4xl font-black text-primary-600">0%</div>
-                                <div class="text-xs font-bold text-primary-700 uppercase tracking-wide">Результат</div>
-                            </div>
-                        </div>
-
-                        <div id="quiz-review" class="text-left mb-8 max-h-96 overflow-y-auto rounded-2xl border border-slate-100 p-4"></div>
-
-                        <div class="flex gap-4">
-                            <button onclick="resetQuiz()" class="flex-1 bg-primary-600 text-white py-4 rounded-2xl font-bold hover:bg-primary-700 transition-all text-lg shadow-lg shadow-primary-600/20">Пройти знову</button>
-                            <button onclick="navigateTo('traffic-rules')" class="flex-1 bg-slate-100 text-slate-700 py-4 rounded-2xl font-bold hover:bg-slate-200 transition-all text-lg">Навчання</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    `;
-}
-
 // Сторінка професії
 function renderProfessionPage(prof) {
     const d = prof.detail || {};
-    const colorMap = { blue: 'from-blue-600 to-blue-700', rose: 'from-rose-600 to-rose-700', purple: 'from-purple-600 to-purple-700', amber: 'from-amber-600 to-amber-700' };
+    const colorMap = { blue: 'from-blue-600 to-blue-700', rose: 'from-rose-600 to-rose-700', purple: 'from-purple-600 to-purple-700', amber: 'from-amber-600 to-amber-700', green: 'from-emerald-600 to-emerald-700' };
     const gradient = colorMap[prof.color] || colorMap.blue;
     const images = d.images || [];
 
@@ -1136,76 +2840,6 @@ function renderCountdown(block) {
                 <div class="skeleton w-20 h-24 rounded-xl"></div>
                 <div class="skeleton w-20 h-24 rounded-xl"></div>
                 <div class="skeleton w-20 h-24 rounded-xl"></div>
-            </div>
-        </div>
-    </section>
-    `;
-}
-
-// Блок тестування на головній сторінці
-function renderQuizPreview() {
-    return `
-    <section class="py-24 bg-gradient-to-br from-slate-900 via-slate-800 to-primary-900 text-white relative overflow-hidden">
-        <div class="absolute inset-0 opacity-10">
-            <div class="absolute top-10 left-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
-            <div class="absolute bottom-10 right-10 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000"></div>
-        </div>
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                <div class="reveal">
-                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 text-white font-bold text-sm mb-6 backdrop-blur-sm">
-                        <i class="ph-bold ph-exam"></i> Перевір свої знання
-                    </div>
-                    <h2 class="text-3xl md:text-4xl font-black heading-display mb-6 leading-tight">Тест з Правил<br>Дорожнього Руху</h2>
-                    <p class="text-slate-300 text-lg mb-8 leading-relaxed">Офіційні питання МВС для складання теоретичного іспиту. Перевірте свої знання перед початком навчання.</p>
-                    <div class="flex flex-wrap gap-4 mb-8">
-                        <div class="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-xl backdrop-blur-sm">
-                            <i class="ph-bold ph-check-circle text-green-400"></i>
-                            <span class="font-semibold">307 питань</span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-xl backdrop-blur-sm">
-                            <i class="ph-bold ph-clock text-blue-400"></i>
-                            <span class="font-semibold">З таймером</span>
-                        </div>
-                        <div class="flex items-center gap-2 bg-white/10 px-4 py-2 rounded-xl backdrop-blur-sm">
-                            <i class="ph-bold ph-chart-line-up text-purple-400"></i>
-                            <span class="font-semibold">З результатами</span>
-                        </div>
-                    </div>
-                    <button onclick="navigateTo('quiz')" class="inline-flex items-center gap-3 bg-white text-slate-900 px-8 py-4 rounded-2xl font-bold text-lg hover:shadow-2xl hover:shadow-white/20 transition-all hover:-translate-y-1">
-                        <i class="ph-bold ph-play-circle text-xl"></i> Розпочати тестування
-                    </button>
-                </div>
-                <div class="relative reveal" style="transition-delay: 0.2s">
-                    <div class="bg-white/10 backdrop-blur-sm rounded-3xl p-8 border border-white/10">
-                        <div class="space-y-4">
-                            <div class="bg-white/5 rounded-2xl p-5 border border-white/10">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center text-green-400"><i class="ph-bold ph-check"></i></div>
-                                    <span class="font-bold">Загальні положення</span>
-                                </div>
-                                <p class="text-slate-400 text-sm">Ознаки, поняття, учасники руху</p>
-                            </div>
-                            <div class="bg-white/5 rounded-2xl p-5 border border-white/10">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <div class="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400"><i class="ph-bold ph-signpost"></i></div>
-                                    <span class="font-bold">Дорожні знаки та розмітка</span>
-                                </div>
-                                <p class="text-slate-400 text-sm">Попереджувальні, заборонні, наказові знаки</p>
-                            </div>
-                            <div class="bg-white/5 rounded-2xl p-5 border border-white/10">
-                                <div class="flex items-center gap-3 mb-3">
-                                    <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400"><i class="ph-bold ph-steering-wheel"></i></div>
-                                    <span class="font-bold">Безпека руху</span>
-                                </div>
-                                <p class="text-slate-400 text-sm">Гальмівний шлях, дистанція, захисне водіння</p>
-                            </div>
-                        </div>
-                        <div class="mt-6 text-center">
-                            <span class="text-slate-400 text-sm font-medium">та ще 29 тем...</span>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
@@ -1481,7 +3115,7 @@ function renderHeader() {
                                 <a href="#administration" onclick="navigateTo('administration')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Адміністрація</a>
                                 <a href="#teachers" onclick="navigateTo('teachers')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Педагогічний колектив</a>
                                 <a href="#resources" onclick="navigateTo('resources')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Ресурси центру</a>
-                                <a href="#documents" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Документи</a>
+                                <a href="#documents" onclick="navigateTo('documents')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Документи</a>
                             </div>
                         </div>
                     </div>
@@ -1496,23 +3130,26 @@ function renderHeader() {
                                 <a href="#professions" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Всі професії (Загальне)</a>
                                 <div class="h-px bg-slate-100 my-1"></div>
                                 <a href="#psychology" onclick="navigateTo('psychology')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Психологічна служба</a>
+                                <a href="#cyber-safety" onclick="navigateTo('cyber-safety')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">«Кібер Брама» (безпека)</a>
                                 <a href="#anti-bullying" onclick="navigateTo('anti-bullying')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Протидія булінгу</a>
                                 <a href="#anti-trafficking" onclick="navigateTo('anti-trafficking')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Протидія торгівлі людьми</a>
                                 <a href="#mental-health" onclick="navigateTo('mental-health')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Ментальне здоров'я</a>
                                 <a href="#auto-courses" onclick="navigateTo('auto-courses')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Курси з автосправи</a>
+                                <a href="#methodical" onclick="navigateTo('methodical')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Методична робота</a>
                                 <a href="#career-guidance" onclick="navigateTo('career-guidance')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Профорієнтаційна робота</a>
-                                <a href="#contests" onclick="navigateTo('contests')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Конкурси</a>
+                                <a href="#contests" onclick="navigateTo('contests')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Конкурс «Кращий з професії»</a>
                                 <div class="h-px bg-slate-100 my-1"></div>
                                 <p class="px-4 py-1 text-xs font-bold text-slate-400 uppercase">Навчальний процес</p>
                                 <a href="#traffic-rules" onclick="navigateTo('traffic-rules')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Правила дорожнього руху</a>
-                                <a href="#car-structure" onclick="navigateTo('car-structure')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Будова автомобіля</a>
+                                <a href="#occupational-safety" onclick="navigateTo('occupational-safety')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Охорона праці</a>
                                 <a href="#road-safety" onclick="navigateTo('road-safety')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Основи безпеки дорожнього руху</a>
-                                <a href="#quiz" onclick="navigateTo('quiz')" class="block px-4 py-2 text-primary-600 hover:bg-primary-50 font-bold transition-colors font-medium flex items-center gap-2"><i class="ph-bold ph-exam"></i> Тестування ПДР</a>
+                                <a href="#car-structure" onclick="navigateTo('car-structure')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Будова автомобіля</a>
+                                <a href="#legislation" onclick="navigateTo('legislation')" class="block px-4 py-2 text-slate-600 hover:bg-primary-50 hover:text-primary-600 transition-colors font-medium">Основи законодавства</a>
                             </div>
                         </div>
                     </div>
                     
-                    <a href="#quiz" onclick="navigateTo('quiz')" class="text-slate-600 hover:text-primary-600 font-semibold px-3 py-2 transition-colors link-underline">Тестування ПДР</a>
+                    <a href="#procurement" onclick="navigateTo('procurement')" class="text-slate-600 hover:text-primary-600 font-semibold px-2.5 py-2 transition-colors link-underline whitespace-nowrap">Закупівлі</a>
                 </nav>
                 
                 <div class="hidden md:flex items-center space-x-4">
@@ -1549,7 +3186,7 @@ function renderHeader() {
                         <a href="#administration" onclick="navigateTo('administration')" class="block py-2 text-sm font-medium text-slate-600">Адміністрація</a>
                         <a href="#teachers" onclick="navigateTo('teachers')" class="block py-2 text-sm font-medium text-slate-600">Педагогічний колектив</a>
                         <a href="#resources" onclick="navigateTo('resources')" class="block py-2 text-sm font-medium text-slate-600">Ресурси центру</a>
-                        <a href="#documents" class="block py-2 text-sm font-medium text-slate-600">Документи</a>
+                        <a href="#documents" onclick="navigateTo('documents');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Документи</a>
                     </div>
                 </details>
 
@@ -1561,21 +3198,25 @@ function renderHeader() {
                     <div class="pl-6 pb-2 space-y-2 max-h-64 overflow-y-auto">
                         <a href="#professions" onclick="closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Всі професії</a>
                         <a href="#psychology" onclick="navigateTo('psychology');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Психологічна служба</a>
+                        <a href="#cyber-safety" onclick="navigateTo('cyber-safety');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">«Кібер Брама» (безпека)</a>
                         <a href="#anti-bullying" onclick="navigateTo('anti-bullying');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Протидія булінгу</a>
                         <a href="#anti-trafficking" onclick="navigateTo('anti-trafficking');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Протидія торгівлі людьми</a>
                         <a href="#mental-health" onclick="navigateTo('mental-health');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Ментальне здоров'я</a>
                         <a href="#auto-courses" onclick="navigateTo('auto-courses');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Курси з автосправи</a>
+                        <a href="#methodical" onclick="navigateTo('methodical');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Методична робота</a>
                         <a href="#career-guidance" onclick="navigateTo('career-guidance');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Профорієнтаційна робота</a>
-                        <a href="#contests" onclick="navigateTo('contests');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Конкурси</a>
+                        <a href="#contests" onclick="navigateTo('contests');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Конкурс «Кращий з професії»</a>
                         <div class="h-px bg-slate-100 my-1"></div>
                         <p class="px-2 py-1 text-xs font-bold text-slate-400 uppercase">Навчальний процес</p>
                         <a href="#traffic-rules" onclick="navigateTo('traffic-rules');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Правила дорожнього руху</a>
-                        <a href="#car-structure" onclick="navigateTo('car-structure');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Будова автомобіля</a>
+                        <a href="#occupational-safety" onclick="navigateTo('occupational-safety');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Охорона праці</a>
                         <a href="#road-safety" onclick="navigateTo('road-safety');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Основи безпеки дорожнього руху</a>
+                        <a href="#car-structure" onclick="navigateTo('car-structure');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Будова автомобіля</a>
+                        <a href="#legislation" onclick="navigateTo('legislation');closeMobileMenu()" class="block py-2 text-sm font-medium text-slate-600">Основи законодавства</a>
                     </div>
                 </details>
 
-                <a href="#quiz" onclick="navigateTo('quiz');closeMobileMenu()" class="mobile-menu-item block px-3 py-3 text-base font-semibold text-slate-700 hover:text-primary-600 hover:bg-primary-50 rounded-lg">Тестування ПДР</a>
+                <a href="#procurement" onclick="navigateTo('procurement');closeMobileMenu()" class="mobile-menu-item block px-3 py-3 text-base font-semibold text-slate-700 hover:text-primary-600 hover:bg-primary-50 rounded-lg">Публічні закупівлі</a>
                 <a href="#footer" class="block mt-4 text-center bg-gradient-to-r from-primary-600 to-primary-500 text-white px-3 py-3 rounded-xl font-bold shadow-md">Контакти</a>
                 <div class="flex items-center justify-center gap-3 mt-4 pt-4 border-t border-slate-100">
                     <span class="text-sm text-slate-500 font-medium">Темна тема</span>
@@ -1760,6 +3401,38 @@ function renderArticle(block) {
     const isFullPage = ['history', 'resources', 'traffic-rules', 'car-structure', 'road-safety'].includes(appState.page);
     const showFull = isFullPage && appState.page === block.id;
     
+    let jimdoExtraHtml = '';
+    if (showFull && block.id === 'history') {
+        jimdoExtraHtml = `
+        <div class="mt-16">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6 heading-display text-center reveal">Архівні світлини та документи історії</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                ${JIMDO_HISTORY_PHOTOS.map(p => `
+                <figure class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-soft">
+                    <img src="${p.url}" alt="${escapeAttr(p.alt)}" class="w-full h-56 object-cover object-top clickable-image" data-full-src="${p.url}" loading="lazy">
+                    <figcaption class="p-3 text-xs font-semibold text-slate-600">${esc(p.alt)}</figcaption>
+                </figure>`).join('')}
+            </div>
+        </div>`;
+    } else if (showFull && block.id === 'resources') {
+        jimdoExtraHtml = `
+        <div class="mt-16">
+            <h2 class="text-2xl font-bold text-slate-900 mb-6 heading-display text-center reveal">Фотогалерея ресурсів та автопарку</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                ${JIMDO_RESOURCE_PHOTOS.map(p => `
+                <div class="rounded-2xl overflow-hidden border border-slate-200 shadow-soft bg-white">
+                    <img src="${p.url}" alt="${escapeAttr(p.alt)}" class="w-full h-52 object-cover clickable-image" data-full-src="${p.url}" loading="lazy">
+                </div>`).join('')}
+            </div>
+        </div>`;
+    } else if (showFull && block.id === 'traffic-rules') {
+        jimdoExtraHtml = renderEduTestsHtml('pdr', 'Контрольні роботи з ПДР (Google Forms / Drive)');
+    } else if (showFull && block.id === 'car-structure') {
+        jimdoExtraHtml = renderEduTestsHtml('budova', 'Тести з будови автомобіля (Google Forms)');
+    } else if (showFull && block.id === 'road-safety') {
+        jimdoExtraHtml = renderEduTestsHtml('obdr', 'Навчальні матеріали з ОБДР');
+    }
+
     let timelineHtml = '';
     if (showFull && block.data.history && block.data.history.length > 0) {
         timelineHtml = `
@@ -1911,14 +3584,15 @@ function renderArticle(block) {
             ${resourcesHtml}
             ${transportHtml}
             ${topicsHtml}
+            ${jimdoExtraHtml}
         </div>
     </section>
     `;
 }
 
 function renderProfessionsGrid(block) {
-    const colors = { blue: 'text-blue-600 bg-blue-100 group-hover:shadow-[0_10px_30px_rgba(37,99,235,0.2)]', rose: 'text-rose-600 bg-rose-100 group-hover:shadow-[0_10px_30px_rgba(225,29,72,0.2)]', purple: 'text-purple-600 bg-purple-100 group-hover:shadow-[0_10px_30px_rgba(147,51,234,0.2)]', amber: 'text-amber-600 bg-amber-100 group-hover:shadow-[0_10px_30px_rgba(217,119,6,0.2)]' };
-    const bgColors = { blue: 'bg-blue-50', rose: 'bg-rose-50', purple: 'bg-purple-50', amber: 'bg-amber-50' };
+    const colors = { blue: 'text-blue-600 bg-blue-100 group-hover:shadow-[0_10px_30px_rgba(37,99,235,0.2)]', rose: 'text-rose-600 bg-rose-100 group-hover:shadow-[0_10px_30px_rgba(225,29,72,0.2)]', purple: 'text-purple-600 bg-purple-100 group-hover:shadow-[0_10px_30px_rgba(147,51,234,0.2)]', amber: 'text-amber-600 bg-amber-100 group-hover:shadow-[0_10px_30px_rgba(217,119,6,0.2)]', green: 'text-emerald-600 bg-emerald-100 group-hover:shadow-[0_10px_30px_rgba(5,150,105,0.2)]' };
+    const bgColors = { blue: 'bg-blue-50', rose: 'bg-rose-50', purple: 'bg-purple-50', amber: 'bg-amber-50', green: 'bg-emerald-50' };
 
     let cards = block.data.items.map((item, index) => {
         const iconClass = {
@@ -1929,7 +3603,7 @@ function renderProfessionsGrid(block) {
         }[item.icon] || 'icon-animated';
         
         return `
-        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden flex flex-col h-full reveal card-glow tilt-card ${colors[item.color] || colors.blue}" style="transition-delay: ${index * 0.1}s">
+        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:-translate-y-2 transition-all duration-300 group relative overflow-hidden flex flex-col h-full reveal card-glow tilt-card ${index === 0 && block.data.items.length === 7 ? 'md:col-span-2 lg:col-span-3' : ''} ${colors[item.color] || colors.blue}" style="transition-delay: ${index * 0.08}s">
             <div class="absolute top-0 right-0 w-32 h-32 ${bgColors[item.color] || bgColors.blue} rounded-bl-full -z-10 transition-transform duration-500 group-hover:scale-[1.5] group-hover:opacity-50"></div>
             <div class="w-16 h-16 ${bgColors[item.color] || bgColors.blue} ${colors[item.color] ? colors[item.color].split(' ')[0] : 'text-blue-600'} rounded-2xl flex items-center justify-center text-4xl mb-6 shadow-sm border border-white transform ${iconClass} transition-all duration-300">
                 <i class="${item.icon}"></i>
@@ -1950,7 +3624,7 @@ function renderProfessionsGrid(block) {
                 <span class="text-primary-600 font-black tracking-widest uppercase text-xs mb-3 block">Каталог</span>
                 <h2 class="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 mb-4 heading-display">${block.data.heading}</h2>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 ${block.data.items.length > 4 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'} gap-8">
                 ${cards}
             </div>
         </div>
@@ -1967,7 +3641,7 @@ function renderTeam(block) {
     let cards = items.map((item, index) => `
         <div class="reveal bg-white rounded-3xl p-8 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 text-center group card-glow" style="transition-delay: ${index * 0.15}s">
             <div class="w-32 h-32 mx-auto rounded-full overflow-hidden mb-6 border-4 border-primary-50 group-hover:border-primary-200 transition-colors relative shadow-inner">
-                <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top transform group-hover:scale-110 transition-transform duration-500">
             </div>
             <h3 class="text-xl font-bold text-slate-900 mb-1">${item.name}</h3>
             <p class="text-primary-600 font-bold text-sm uppercase tracking-wide mb-4">${item.role}</p>
@@ -2005,7 +3679,7 @@ function renderPeopleCombined(allItems) {
         <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.12}s">
             <div class="flex gap-4 items-start">
                 <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm">
-                    <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover">
+                    <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top">
                 </div>
                 <div class="flex-1 min-w-0">
                     <h3 class="font-bold text-slate-900 mb-0.5">${item.name}</h3>
@@ -2051,12 +3725,18 @@ function renderTeamPage(blockId) {
         <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.08}s">
             <div class="flex gap-5">
                 <div class="w-24 h-24 rounded-2xl overflow-hidden shrink-0 border-2 border-primary-100 group-hover:border-primary-300 transition-colors shadow-md">
-                    <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500">
+                    <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top transform group-hover:scale-110 transition-transform duration-500">
                 </div>
                 <div class="flex-1 min-w-0">
                     <h3 class="text-lg font-bold text-slate-900 mb-1">${item.name}</h3>
                     <p class="text-primary-600 font-bold text-xs uppercase tracking-wide mb-2">${item.role}</p>
                     <p class="text-slate-500 text-sm font-medium leading-relaxed">${item.desc}</p>
+                    ${(JIMDO_TEACHER_EXTRAS[item.name] && blockId === 'teachers') ? `
+                    <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 space-y-1">
+                        ${!item.desc.includes('Освіта:') ? `<p><strong>Освіта:</strong> ${esc(JIMDO_TEACHER_EXTRAS[item.name].education)}</p>` : ''}
+                        <p><strong>Методична тема:</strong> ${esc(JIMDO_TEACHER_EXTRAS[item.name].method)}</p>
+                        ${!item.desc.includes('Гасло:') ? `<p class="italic text-primary-700">«${esc(JIMDO_TEACHER_EXTRAS[item.name].motto)}»</p>` : ''}
+                    </div>` : ''}
                 </div>
             </div>
         </div>
@@ -2067,8 +3747,9 @@ function renderTeamPage(blockId) {
     let teachersHtml = cards;
     
     if (blockId === 'administration') {
-        const leadership = block.data.items.filter(i => i.role.includes('Директор') || i.role.includes('Заступник'));
-        const other = block.data.items.filter(i => !i.role.includes('Директор') && !i.role.includes('Заступник'));
+        const isLead = r => /директор|заступник/i.test(r);
+        const leadership = block.data.items.filter(i => isLead(i.role));
+        const other = block.data.items.filter(i => !isLead(i.role));
         
         leadershipHtml = leadership.length > 0 ? `
             <div class="mb-10">
@@ -2077,7 +3758,7 @@ function renderTeamPage(blockId) {
                     ${leadership.map((item, i) => `
                     <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft text-center card-glow" style="transition-delay: ${i * 0.1}s">
                         <div class="w-28 h-28 mx-auto rounded-full overflow-hidden mb-4 border-3 border-primary-100 shadow-md">
-                            <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover">
+                            <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top">
                         </div>
                         <h3 class="text-lg font-bold text-slate-900 mb-1">${item.name}</h3>
                         <p class="text-primary-600 font-bold text-xs uppercase tracking-wide mb-3">${item.role}</p>
@@ -2090,7 +3771,7 @@ function renderTeamPage(blockId) {
             <div class="reveal bg-white rounded-3xl p-6 border border-slate-100 shadow-soft hover:shadow-hover transition-all duration-300 group card-glow" style="transition-delay: ${index * 0.05}s">
                 <div class="flex gap-4 items-start">
                     <div class="w-20 h-20 rounded-xl overflow-hidden shrink-0 border-2 border-slate-100 group-hover:border-primary-200 transition-colors shadow-sm">
-                        <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover">
+                        <img src="${item.imgUrl}" alt="${item.name}" class="w-full h-full object-cover object-top">
                     </div>
                     <div class="flex-1 min-w-0">
                         <h3 class="font-bold text-slate-900 mb-0.5">${item.name}</h3>
@@ -2428,14 +4109,14 @@ function renderFooter() {
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-8">
                         <div class="flex gap-4"><div class="bg-slate-800 p-3 rounded-lg text-gold-400 shrink-0"><i class="ph-bold ph-map-pin text-xl"></i></div><div><p class="text-white font-bold mb-1">Адреса</p><p class="text-slate-400 text-sm font-medium">${appState.settings.address}</p></div></div>
                         <div class="flex gap-4"><div class="bg-slate-800 p-3 rounded-lg text-gold-400 shrink-0"><i class="ph-bold ph-clock text-xl"></i></div><div><p class="text-white font-bold mb-1">Графік</p><p class="text-slate-400 text-sm font-medium">${appState.settings.schedule}</p></div></div>
-                        <div class="flex gap-4"><div class="bg-slate-800 p-3 rounded-lg text-gold-400 shrink-0"><i class="ph-bold ph-phone text-xl"></i></div><div><p class="text-white font-bold mb-1">Телефони</p><p class="text-slate-400 text-sm font-medium">${appState.settings.phone1}<br>${appState.settings.phone2}</p></div></div>
+                        <div class="flex gap-4"><div class="bg-slate-800 p-3 rounded-lg text-gold-400 shrink-0"><i class="ph-bold ph-phone text-xl"></i></div><div><p class="text-white font-bold mb-1">Телефони</p><p class="text-slate-400 text-sm font-medium">${appState.settings.phone1}<br>${appState.settings.phone2} <span class="text-xs text-slate-400">(Пліщук Олександра, секретар)</span></p></div></div>
                         <div class="flex gap-4"><div class="bg-slate-800 p-3 rounded-lg text-gold-400 shrink-0"><i class="ph-bold ph-envelope-simple text-xl"></i></div><div><p class="text-white font-bold mb-1">Email</p><p class="text-slate-400 text-sm font-medium">${appState.settings.email}</p></div></div>
                     </div>
                 </div>
             </div>
             <div class="pt-8 pr-16 md:pr-20 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4 text-sm font-medium text-slate-400">
                 <p>&copy; 2026 Делятинський МРЦ. Всі права захищені.</p>
-                <div class="flex flex-wrap items-center gap-5"><a href="#benefactors" onclick="navigateTo('benefactors')" class="text-gold-400 hover:text-gold-100 transition-colors flex items-center gap-1.5 font-bold"><i class="ph-fill ph-hand-heart"></i> Благодійники / Допомогти</a><button data-action="open-admin" class="hover:text-white transition-colors flex items-center gap-2"><i class="ph-bold ph-gear"></i> Вхід для адміністратора</button></div>
+                <div class="flex flex-wrap items-center gap-5"><a href="#documents" onclick="navigateTo('documents')" class="hover:text-white transition-colors">Документи</a><a href="#procurement" onclick="navigateTo('procurement')" class="hover:text-white transition-colors">Закупівлі</a><a href="#anti-bullying" onclick="navigateTo('anti-bullying')" class="hover:text-white transition-colors">Протидія булінгу</a><a href="#benefactors" onclick="navigateTo('benefactors')" class="text-gold-400 hover:text-gold-100 transition-colors flex items-center gap-1.5 font-bold"><i class="ph-fill ph-hand-heart"></i> Благодійники / Допомогти</a><button data-action="open-admin" class="hover:text-white transition-colors flex items-center gap-2"><i class="ph-bold ph-gear"></i> Вхід для адміністратора</button></div>
             </div>
         </div>
     </footer>
@@ -2690,7 +4371,7 @@ function renderAdminPanel() {
                             <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Сторінок</span><span class="font-bold text-slate-800">${appState.blocks.filter(b => b.visible).length}</span></div>
                             <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Новин</span><span class="font-bold text-slate-800">${appState.siteNews.length}</span></div>
                             <div class="flex justify-between items-center"><span class="text-sm text-slate-600">FAQ</span><span class="font-bold text-slate-800">${appState.faq.length}</span></div>
-                            <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Тестів ПДР</span><span class="font-bold text-slate-800">1774</span></div>
+                            <div class="flex justify-between items-center"><span class="text-sm text-slate-600">PDF-документів</span><span class="font-bold text-slate-800">17</span></div>
                             <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Адміністрація</span><span class="font-bold text-slate-800">${(appState.blocks.find(b=>b.id==='administration')||{}).data?.items?.length||0}</span></div>
                             <div class="flex justify-between items-center"><span class="text-sm text-slate-600">Випускники</span><span class="font-bold text-slate-800">${(appState.blocks.find(b=>b.id==='graduates')||{}).data?.items?.length||0}</span></div>
                         </div>
@@ -2809,7 +4490,7 @@ function renderAdminPanel() {
                     <h3 class="font-bold text-slate-800 mb-4">Google Preview</h3>
                     <div class="seo-preview">
                         <div class="seo-title" id="seo-preview-title">Делятинський МРЦ - Офіційний сайт</div>
-                        <div class="seo-url">delyatynmnvk.jimdofree.com</div>
+                        <div class="seo-url">dmrc-4bi.pages.dev</div>
                         <div class="seo-desc" id="seo-preview-desc">Делятинський міжшкільний ресурсний центр. Професійна підготовка...</div>
                     </div>
                 </div>
@@ -3242,7 +4923,7 @@ function initTypewriter() {
     const el = document.getElementById('typewriter');
     if (!el) return;
 
-    const words = ['Водій', 'Кравець', 'Оператор ПК', 'Столяр'];
+    const words = ['Водій', 'Тракторист', 'Перукар-модельєр', 'Продавець', 'Оператор ПК', 'Кравець', 'Столяр'];
     let wordIndex = 0, charIndex = 0, isDeleting = false;
 
     function tick() {
@@ -3809,7 +5490,12 @@ const seoData = {
     administration: { title: 'Адміністрація - Делятинський МРЦ', desc: 'Керівництво Делятинського МРЦ' },
     teachers: { title: 'Педагогічний колектив - Делятинський МРЦ', desc: 'Викладачі та майстри Делятинського МРЦ' },
     resources: { title: 'Ресурси центру - Делятинський МРЦ', desc: 'Матеріально-технічна база ресурсного центру' },
-    quiz: { title: 'Тестування ПДР - Делятинський МРЦ', desc: 'Тест з правил дорожнього руху для складання іспиту' },
+    documents: { title: 'Документи та звітність - Делятинський МРЦ', desc: 'Статут, ліцензії, акредитація та звіт директора Делятинського МРЦ за 2025–2026 н.р.' },
+    'cyber-safety': { title: '«Кібер Брама» — безпека в Інтернеті - Делятинський МРЦ', desc: 'Цифрова безпека, кібергігієна та презентація «Кібер Брама».' },
+    'occupational-safety': { title: 'Охорона праці - Делятинський МРЦ', desc: 'Навчальні тести та матеріали з охорони праці.' },
+    legislation: { title: 'Основи законодавства - Делятинський МРЦ', desc: 'Контрольні завдання з основ законодавства.' },
+    methodical: { title: 'Методична робота - Делятинський МРЦ', desc: 'Методичні теми та підвищення кваліфікації педагогів.' },
+    procurement: { title: 'Публічні закупівлі (Prozorro) - Делятинський МРЦ', desc: 'Відкриті публічні закупівлі Делятинського МРЦ у системі Prozorro.' },
     'traffic-rules': { title: 'Правила дорожнього руху - Делятинський МРЦ', desc: 'Вивчення правил дорожнього руху' },
     'car-structure': { title: 'Будова автомобіля - Делятинський МРЦ', desc: 'Вивчення будови автомобіля' },
     'road-safety': { title: 'Основи безпеки дорожнього руху - Делятинський МРЦ', desc: 'Безпека дорожнього руху' },
@@ -5153,7 +6839,7 @@ function triggerAutoSave() {
     const dot = document.querySelector('.autosave-dot');
     if (dot) { dot.classList.add('saving'); setTimeout(() => dot.classList.remove('saving'), 1000); }
     // Зберігаємо в localStorage як резерв
-    try { localStorage.setItem('mnvk-autosave', JSON.stringify({ ...appState, stateVersion: 'mrc-2026-12-v2' })); } catch(e) {}
+    try { localStorage.setItem('mnvk-autosave', JSON.stringify({ ...appState, stateVersion: 'mrc-2026-12-v3' })); } catch(e) {}
     // Зберігаємо в Firebase (з затримкою для економії)
     clearTimeout(window._firebaseSaveTimer);
     window._firebaseSaveTimer = setTimeout(() => saveToFirebase(), 3000);
@@ -5203,180 +6889,7 @@ function handleChanges(e) {
 }
 
 // Запуск додатку при завантаженні сторінки
-// === QUIZ SYSTEM ===
-// quizData завантажується з ./quiz-data.js
-
-let quizState = { questions: [], current: 0, answers: [], startTime: null, timer: null, selected: -1 };
-
-function initQuizTopics() {
-    const container = document.getElementById('quiz-topics');
-    if (!container) return;
-    const topics = [...new Set(quizData.map(q => q.s))];
-    container.innerHTML = topics.map(t => `
-        <button onclick="startQuiz('${t}')" class="text-left px-4 py-3 rounded-xl bg-slate-50 hover:bg-primary-50 hover:text-primary-600 transition-all font-medium text-sm border border-slate-100 hover:border-primary-200">
-            <i class="ph-bold ph-folder text-slate-400 mr-2"></i>${t}
-        </button>
-    `).join('');
-}
-
-function startQuiz(topic) {
-    let qs;
-    if (topic === 'random') {
-        qs = [...quizData].sort(() => Math.random() - 0.5).slice(0, 20);
-    } else if (topic === 'all') {
-        qs = [...quizData];
-    } else {
-        qs = quizData.filter(q => q.s === topic);
-        if (qs.length === 0) qs = [...quizData].sort(() => Math.random() - 0.5).slice(0, 20);
-    }
-    
-    quizState = { questions: qs, current: 0, answers: new Array(qs.length).fill(-1), startTime: Date.now(), timer: null, selected: -1 };
-    
-    document.getElementById('quiz-select').classList.add('hidden');
-    document.getElementById('quiz-active').classList.remove('hidden');
-    document.getElementById('quiz-results').classList.add('hidden');
-    
-    quizState.timer = setInterval(updateTimer, 1000);
-    showQuestion();
-}
-
-function showQuestion() {
-    const q = quizState.questions[quizState.current];
-    const total = quizState.questions.length;
-    
-    document.getElementById('quiz-progress').textContent = `${quizState.current + 1} / ${total}`;
-    document.getElementById('quiz-progress-bar').style.width = `${((quizState.current + 1) / total) * 100}%`;
-    document.getElementById('quiz-q-text').textContent = q.q;
-    
-    const optionsHtml = q.o.map((opt, i) => `
-        <button onclick="selectAnswer(${i})" class="quiz-option w-full text-left p-4 rounded-xl border-2 transition-all font-medium ${quizState.selected === i ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-slate-200 hover:border-primary-300 hover:bg-slate-50'}" id="opt-${i}">
-            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm mr-3 ${quizState.selected === i ? 'bg-primary-500 text-white' : ''}">${String.fromCharCode(65 + i)}</span>
-            ${opt}
-        </button>
-    `).join('');
-    document.getElementById('quiz-options').innerHTML = optionsHtml;
-    
-    document.getElementById('quiz-next').disabled = quizState.selected === -1;
-    
-    if (quizState.current === quizState.questions.length - 1) {
-        document.getElementById('quiz-next').classList.add('hidden');
-        document.getElementById('quiz-finish').classList.remove('hidden');
-    } else {
-        document.getElementById('quiz-next').classList.remove('hidden');
-        document.getElementById('quiz-finish').classList.add('hidden');
-    }
-}
-
-function selectAnswer(idx) {
-    quizState.selected = idx;
-    quizState.answers[quizState.current] = idx;
-    
-    // Show visual feedback
-    const options = document.querySelectorAll('.quiz-option');
-    options.forEach((opt, i) => {
-        opt.classList.remove('quiz-correct', 'quiz-wrong', 'selected');
-        if (i === idx) {
-            opt.classList.add('selected');
-            // Check if correct
-            if (idx === quizState.questions[quizState.current].a) {
-                opt.classList.add('quiz-correct');
-            } else {
-                opt.classList.add('quiz-wrong');
-            }
-        }
-        // Show correct answer
-        if (i === quizState.questions[quizState.current].a && i !== idx) {
-            setTimeout(() => opt.classList.add('quiz-correct'), 500);
-        }
-    });
-    
-    document.getElementById('quiz-next').disabled = false;
-}
-
-function nextQuestion() {
-    if (quizState.selected === -1) return;
-    quizState.current++;
-    quizState.selected = quizState.answers[quizState.current] !== undefined ? quizState.answers[quizState.current] : -1;
-    showQuestion();
-}
-
-function finishQuiz() {
-    if (quizState.selected === -1) return;
-    clearInterval(quizState.timer);
-    
-    const correct = quizState.answers.filter((a, i) => a === quizState.questions[i].a).length;
-    const total = quizState.questions.length;
-    const percent = Math.round((correct / total) * 100);
-    const elapsed = Math.floor((Date.now() - quizState.startTime) / 1000);
-    const mins = Math.floor(elapsed / 60);
-    const secs = elapsed % 60;
-    
-    document.getElementById('quiz-active').classList.add('hidden');
-    document.getElementById('quiz-results').classList.remove('hidden');
-    
-    const icon = document.getElementById('quiz-result-icon');
-    const title = document.getElementById('quiz-result-title');
-    const text = document.getElementById('quiz-result-text');
-    
-    if (percent >= 90) {
-        icon.className = 'w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-6 bg-green-100';
-        icon.innerHTML = '<i class="ph-fill ph-trophy text-green-600"></i>';
-        title.textContent = 'Відмінний результат!';
-        title.className = 'text-2xl font-bold text-green-700 mb-2';
-        text.textContent = `Ви відповіли правильно на ${correct} з ${total} питань за ${mins}:${String(secs).padStart(2,'0')}`;
-    } else if (percent >= 70) {
-        icon.className = 'w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-6 bg-blue-100';
-        icon.innerHTML = '<i class="ph-fill ph-check-circle text-blue-600"></i>';
-        title.textContent = 'Гарний результат!';
-        title.className = 'text-2xl font-bold text-blue-700 mb-2';
-        text.textContent = `Ви відповіли правильно на ${correct} з ${total} питань за ${mins}:${String(secs).padStart(2,'0')}`;
-    } else {
-        icon.className = 'w-20 h-20 mx-auto rounded-full flex items-center justify-center text-4xl mb-6 bg-red-100';
-        icon.innerHTML = '<i class="ph-fill ph-x-circle text-red-600"></i>';
-        title.textContent = 'Потрібно ще вчитися';
-        title.className = 'text-2xl font-bold text-red-700 mb-2';
-        text.textContent = `Ви відповіли правильно на ${correct} з ${total} питань за ${mins}:${String(secs).padStart(2,'0')}`;
-    }
-    
-    document.getElementById('quiz-correct').textContent = correct;
-    document.getElementById('quiz-wrong').textContent = total - correct;
-    document.getElementById('quiz-percent').textContent = percent + '%';
-    
-    // Review
-    let reviewHtml = '<h3 class="font-bold text-slate-900 mb-4">Перегляд відповідей:</h3>';
-    quizState.questions.forEach((q, i) => {
-        const isCorrect = quizState.answers[i] === q.a;
-        reviewHtml += `
-        <div class="mb-4 p-4 rounded-xl ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}">
-            <div class="flex items-start gap-2">
-                <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5 ${isCorrect ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}">
-                    <i class="ph-bold ${isCorrect ? 'ph-check' : 'ph-x'}"></i>
-                </span>
-                <div>
-                    <p class="font-medium text-slate-900 text-sm">${i+1}. ${q.q}</p>
-                    <p class="text-xs mt-1 ${isCorrect ? 'text-green-700' : 'text-red-700'}">Ваша відповідь: ${q.o[quizState.answers[i]] || 'Не обрано'}</p>
-                    ${!isCorrect ? `<p class="text-xs text-green-700 font-bold">Правильна: ${q.o[q.a]}</p>` : ''}
-                </div>
-            </div>
-        </div>`;
-    });
-    document.getElementById('quiz-review').innerHTML = reviewHtml;
-}
-
-function resetQuiz() {
-    document.getElementById('quiz-select').classList.remove('hidden');
-    document.getElementById('quiz-active').classList.add('hidden');
-    document.getElementById('quiz-results').classList.add('hidden');
-}
-
-function updateTimer() {
-    const elapsed = Math.floor((Date.now() - quizState.startTime) / 1000);
-    const mins = Math.floor(elapsed / 60);
-    const secs = elapsed % 60;
-    const el = document.getElementById('quiz-time');
-    if (el) el.textContent = `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
-}
-
+// === QUIZ SYSTEM (вимкнено; quiz-data.js збережено в репо як резерв) ===
 // Запуск додатку при завантаженні сторінки
 document.addEventListener('DOMContentLoaded', async function() {
     // Спочатку завантажуємо з Firebase
@@ -5387,7 +6900,7 @@ document.addEventListener('DOMContentLoaded', async function() {
             const saved = localStorage.getItem('mnvk-autosave');
             if (saved) {
                 const data = JSON.parse(saved);
-                if (data.stateVersion === 'mrc-2026-12-v2') {
+                if (data.stateVersion === 'mrc-2026-12-v3') {
                     Object.assign(appState, data);
                 } else {
                     localStorage.removeItem('mnvk-autosave');
@@ -5397,4 +6910,4 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     renderApp();
 });
-document.addEventListener('DOMContentLoaded', initQuizTopics);
+

@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Делятинський МРЦ - Офіційний сайт</title>
-    <meta name="description" content="Делятинський міжшкільний ресурсний центр. Професійна підготовка: водій, кравець, оператор ПК, столяр. Набір на навчання.">
+    <meta name="description" content="Делятинський міжшкільний ресурсний центр. Професійна підготовка: водій категорій B/C/C1, тракторист, перукар-модельєр, продавець продовольчих товарів, кравець, оператор ПК, столяр.">
     <meta name="keywords" content="МРЦ, ДМРЦ, міжшкільний ресурсний центр, Делятин, професійна освіта, водій, кравець, столяр, навчання">
     <meta property="og:title" content="Делятинський МРЦ - Офіційний сайт">
     <meta property="og:description" content="Професійна підготовка для успішного майбутнього. Практичне навчання, досвідчені викладачі.">
     <meta property="og:image" content="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200&h=630&fit=crop">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="canonical" href="https://delyatynmnvk.jimdofree.com">
+    <link rel="canonical" href="https://dmrc-4bi.pages.dev/">
     <link rel="icon" type="image/png" href="logo.png">
     <link rel="apple-touch-icon" href="logo.png">
     
@@ -23,7 +23,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="quiz-data.js"></script>
     
     <script>
         tailwind.config = {
@@ -52,7 +51,6 @@
 
 
     <link rel="stylesheet" href="styles.css">
-</head>
 </head>
 <body class="text-slate-800 antialiased overflow-x-hidden" id="app-root">
 
@@ -99,11 +97,6 @@
         <p class="text-sm flex-1">Цей сайт використовує файли cookie для покращення роботи. Продовжуючи перегляд, ви погоджуєтесь з цим.</p>
         <button onclick="acceptCookies()" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2 rounded-lg font-bold text-sm whitespace-nowrap transition-colors">Прийняти</button>
     </div>
-
-    <!-- Back to Top -->
-    <button id="back-to-top" class="back-to-top" aria-label="Повернутися нагору">
-        <i class="ph-bold ph-caret-up text-lg"></i>
-    </button>
 
     <!-- Toast Container -->
     <div id="toast-container" class="toast-container"></div>
